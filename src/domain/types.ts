@@ -136,3 +136,27 @@ export type RecordCandidate = Omit<
   RecordAggregate,
   "storageVersion" | "updatedAt" | "lastCommandId" | "lastCommandDigest"
 >;
+export type Intent =
+  | "PROPOSE"
+  | "CHECK_ANSWER"
+  | "DECISION"
+  | "COUNTER_OFFER"
+  | "STOP"
+  | "HELP"
+  | "REPEAT"
+  | "UNKNOWN";
+export type Candidate = {
+  intent: Intent;
+  patch: Partial<Terms>;
+  fieldSources: Partial<Record<keyof Terms, Source>>;
+  missing: (keyof Terms)[];
+  ambiguous: string[];
+  status: "READY" | "CLARIFY" | "UNSUPPORTED";
+  source: Source;
+  reason: string | null;
+};
+export type AnswerCandidate = {
+  amountPaise: number | null;
+  unit: "DAY" | "TOTAL" | null;
+  source: Source;
+};
