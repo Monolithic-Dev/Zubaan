@@ -17,6 +17,8 @@ import {
 } from "../domain/reducer";
 import { prepareRevision } from "../domain/revision";
 import type { RecordRepository } from "../persistence/recordRepository";
+import type { InputEvent, TurnContext } from "../voice/types";
+import { candidateFromInput } from "../dialogue/integration";
 export function createSessionController(deps: {
   repo: RecordRepository;
   newId: () => UUID;
@@ -95,6 +97,21 @@ export function createSessionController(deps: {
           (Object.fromEntries(
             Object.keys(fixture.terms).map((k) => [k, "SAMPLE"]),
           ) as Partial<Record<keyof Terms, Source>>),
+      });
+      return result();
+    },
+    submitVoice(input: InputEvent, context: TurnContext) {
+      if (
+        !state ||
+        input.context.turnId !== context.turnId ||
+        input.context.generation !== context.generation
+      )
+        return result(false);
+      const candidate = candidateFromInput(input, state.draft, context);
+      dispatch({
+        type: "SET_FIELDS",
+        fields: candidate.patch,
+        sources: candidate.fieldSources,
       });
       return result();
     },
