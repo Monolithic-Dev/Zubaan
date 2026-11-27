@@ -1,1 +1,21 @@
 # Zubaan
+
+Zubaan is a worker-first concept for making short daily-rate work terms easier to understand. **Phase 01** provides a synthetic, fictional home screen and browser voice feasibility check. It does not parse, approve, save, or export agreements.
+
+## Start
+
+Use Docker Desktop with Linux containers and an available `localhost:8080` port:
+
+```sh
+docker compose up --build
+```
+
+Open `http://localhost:8080`. The first image pull and dependency install require internet. No `.env`, account, database, or API key is required. Stop with `docker compose down`.
+
+Desktop Chrome on localhost is the intended voice test environment. Browser speech recognition can depend on provider/network availability and may send audio to a provider. Speech synthesis voices depend on the device. The app does not keep audio, transcripts, or consent after reload. Typed input and fixed sample input remain distinctly marked; neither is evidence of real microphone recognition. The home screen is usable without permission.
+
+## Development and verification
+
+Use Node 24.13.0 and npm 11.6.2. Run `npm ci`, then `npm run dev`. Checks: `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm run test`, `npm run test:coverage`, `npm run build`, and `npm run test:e2e` after `npm exec -- playwright install chromium`. End-to-end tests use deterministic sample and text input. For a built container on a different local port, set `E2E_BASE_URL` explicitly.
+
+The manual physical microphone and audible prompt protocol is in [tests/live-protocol.md](tests/live-protocol.md). Automated speech mocks never count as live results. See [Phase 01 handoff](docs/implementation/PHASE_01_HANDOFF.md) for current gates and limitations. The canonical approved documents are in [docs/architecture](docs/architecture); the seven phase specifications are in [phases](phases).

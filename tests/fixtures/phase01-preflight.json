@@ -1,0 +1,98 @@
+[
+  {
+    "id": "P01-L01",
+    "category": "HI",
+    "locale": "hi-IN",
+    "text": "तीन दिन पेंटिंग, सात सौ रुपये रोज़।",
+    "requiredFacts": ["3 days", "₹700/day"],
+    "purpose": "Hindi duration and daily unit"
+  },
+  {
+    "id": "P01-L02",
+    "category": "HI",
+    "locale": "hi-IN",
+    "text": "पाँच सौ रुपये अग्रिम देने का प्रस्ताव है।",
+    "requiredFacts": ["₹500 proposed", "not received"],
+    "purpose": "Proposed advance"
+  },
+  {
+    "id": "P01-L03",
+    "category": "HI",
+    "locale": "hi-IN",
+    "text": "सात दिसंबर से काम शुरू होगा।",
+    "requiredFacts": ["7 December start"],
+    "purpose": "Start day and month"
+  },
+  {
+    "id": "P01-L04",
+    "category": "HI",
+    "locale": "hi-IN",
+    "text": "रविवार नहीं, शनिवार तक भुगतान चाहिए।",
+    "requiredFacts": ["Saturday instead of Sunday"],
+    "purpose": "Negated due date"
+  },
+  {
+    "id": "P01-L05",
+    "category": "EN",
+    "locale": "en-IN",
+    "text": "Three days of painting at seven hundred rupees per day.",
+    "requiredFacts": ["3 days", "₹700/day"],
+    "purpose": "English duration and daily unit"
+  },
+  {
+    "id": "P01-L06",
+    "category": "EN",
+    "locale": "en-IN",
+    "text": "The advance is five hundred, but it has not been paid.",
+    "requiredFacts": ["₹500", "not paid"],
+    "purpose": "Negated payment"
+  },
+  {
+    "id": "P01-L07",
+    "category": "EN",
+    "locale": "en-IN",
+    "text": "Start on seventh December and pay by thirteenth December.",
+    "requiredFacts": ["7 December start", "13 December due"],
+    "purpose": "Two dates"
+  },
+  {
+    "id": "P01-L08",
+    "category": "EN",
+    "locale": "en-IN",
+    "text": "I want seven hundred for each day, not for the whole job.",
+    "requiredFacts": ["₹700 daily", "not total"],
+    "purpose": "Rate unit repair"
+  },
+  {
+    "id": "P01-L09",
+    "category": "MIXED",
+    "locale": "hi-IN",
+    "text": "Teen din painting, saat sau roz, paanch sau advance.",
+    "requiredFacts": ["3 days", "₹700/day", "₹500 advance amount"],
+    "purpose": "Roman Hindi and English"
+  },
+  {
+    "id": "P01-L10",
+    "category": "MIXED",
+    "locale": "hi-IN",
+    "text": "Payment Sunday nahi, Saturday tak chahiye.",
+    "requiredFacts": ["Saturday correction", "not Sunday"],
+    "purpose": "Code switched negation"
+  },
+  {
+    "id": "P01-L11",
+    "category": "MIXED",
+    "locale": "en-IN",
+    "text": "Seven hundred per day, teen din kaam.",
+    "requiredFacts": ["₹700/day", "3 days"],
+    "purpose": "English and Roman Hindi"
+  },
+  {
+    "id": "P01-L12",
+    "category": "MIXED",
+    "locale": "hi-IN",
+    "text": "Advance abhi mila nahi, five hundred ka proposal hai.",
+    "requiredFacts": ["₹500 proposed", "not received"],
+    "purpose": "Code switched advance status"
+  }
+]
