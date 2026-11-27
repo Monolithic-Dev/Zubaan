@@ -1,0 +1,123 @@
+@import "tailwindcss";
+:root {
+  font-family:
+    system-ui,
+    -apple-system,
+    Segoe UI,
+    sans-serif;
+  color: #192a37;
+  background: #f4f7f6;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+button,
+textarea {
+  font: inherit;
+}
+button {
+  min-height: 44px;
+  padding: 0.65rem 1rem;
+  border: 2px solid #075d53;
+  border-radius: 0.6rem;
+  background: #075d53;
+  color: #fff;
+  cursor: pointer;
+  font-weight: 650;
+}
+button.secondary {
+  background: #fff;
+  color: #075d53;
+}
+button:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+button:focus-visible,
+a:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid #ad4e13;
+  outline-offset: 3px;
+}
+.skip {
+  position: absolute;
+  top: -100px;
+  left: 1rem;
+  background: white;
+  padding: 0.5rem;
+}
+.skip:focus {
+  top: 1rem;
+}
+.site-header,
+footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem max(1rem, calc((100vw - 900px) / 2));
+  background: #e1eee9;
+}
+main {
+  max-width: 900px;
+  margin: auto;
+  padding: 2rem 1rem 4rem;
+}
+.stack > * + * {
+  margin-top: 1.25rem;
+}
+h1 {
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  line-height: 1.1;
+}
+h2 {
+  font-size: 1.3rem;
+}
+.eyebrow {
+  font-weight: 700;
+  color: #075d53;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+.card,
+.notice {
+  background: #fff;
+  border: 1px solid #b7d0c5;
+  border-radius: 1rem;
+  padding: 1.25rem;
+}
+.notice {
+  border-color: #ad4e13;
+}
+textarea {
+  display: block;
+  width: 100%;
+  padding: 0.7rem;
+  border: 1px solid #4f6d68;
+  border-radius: 0.5rem;
+}
+dt {
+  font-weight: 700;
+  margin-top: 0.7rem;
+}
+dd {
+  margin-left: 0;
+}
+footer {
+  display: block;
+}
+@media (max-width: 400px) {
+  .site-header {
+    display: block;
+  }
+  .actions button {
+    width: 100%;
+  }
+}

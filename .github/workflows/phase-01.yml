@@ -1,0 +1,43 @@
+name: Phase 01 checks
+on:
+  push:
+    branches: ["feat/phase-01-foundation-voice-feasibility"]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24.13.0
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run typecheck
+      - run: npm run test:coverage
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - run: npm audit --omit=dev
+      - run: npm audit
+      - run: docker compose config --quiet
+      - run: docker compose up --build -d
+      - name: Verify static service
+        run: |
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8080/healthz >/dev/null; then break; fi
+            sleep 2
+          done
+          node -e "fetch('http://127.0.0.1:8080/healthz').then(async r => { if (r.status !== 200 || await r.text() !== 'ok\n') process.exit(1) }).catch(() => process.exit(1))"
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/api/anything)" = 404
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/assets/missing.js)" = 404
+          test "$(curl -s -X POST -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/)" = 405
+          docker compose exec -T web id
+          docker compose exec -T web nginx -t
+      - run: E2E_BASE_URL=http://127.0.0.1:8080 npm run test:e2e
+      - if: always()
+        run: docker compose down
