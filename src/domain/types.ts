@@ -52,3 +52,87 @@ export type Result<T> =
       retryable: boolean;
       field?: keyof Terms;
     };
+
+export type RevisionBody = {
+  schemaVersion: 1;
+  recordId: UUID;
+  revisionId: UUID;
+  revisionNo: number;
+  parentRevisionId: UUID | null;
+  parentDigest: Digest | null;
+  terms: Terms;
+  changedFields: (keyof Terms)[];
+  fieldSources: Record<keyof Terms, Source>;
+  proposedBy: Role;
+  source: Source;
+  createdAt: Instant;
+};
+export type Revision = RevisionBody & { digest: Digest };
+export type Decision = {
+  decisionId: UUID;
+  revisionId: UUID;
+  revisionDigest: Digest;
+  role: Role;
+  turnId: UUID;
+  sessionId: UUID;
+  outcome: "ACCEPT" | "DECLINE";
+  check: "MATCH" | "MISMATCH" | "UNKNOWN" | "SKIPPED";
+  checkKey: "RATE_UNIT" | "ADVANCE_STATUS" | "DUE_DATE" | null;
+  source: Source;
+  locale: Locale;
+  readbackId: UUID | null;
+  readbackMode: "TTS" | "TEXT" | null;
+  checkSource: Source | null;
+  sharedConsentId: UUID;
+  createdAt: Instant;
+};
+export type PersonalReview = {
+  reviewId: UUID;
+  revisionId: UUID;
+  revisionDigest: Digest;
+  role: "WORKER";
+  turnId: UUID;
+  sessionId: UUID;
+  readbackId: UUID;
+  readbackMode: "TTS" | "TEXT";
+  source: Source;
+  locale: Locale;
+  createdAt: Instant;
+};
+export type Consent = {
+  consentId: UUID;
+  sessionId: UUID;
+  role: Role;
+  scope: "MIC" | "SHARED_REVIEW" | "SAVE" | "EXPORT";
+  noticeVersion: "v1";
+  acceptedAt: Instant;
+  source: Source;
+};
+export type LedgerEvent = never;
+export type EventReview = never;
+export type RecordAggregate = {
+  schemaVersion: 1;
+  recordId: UUID;
+  storageVersion: number;
+  path: Path;
+  synthetic: true;
+  referenceDate: DateISO;
+  clockMode: "FIXED_DEMO" | "DEVICE";
+  createdAt: Instant;
+  updatedAt: Instant;
+  currentRevisionId: UUID;
+  revisions: Revision[];
+  decisions: Decision[];
+  consents: Consent[];
+  personalConfirmedRevisionId: UUID | null;
+  personalReviews: PersonalReview[];
+  sharedReviewedRevisionId: UUID | null;
+  ledgerEvents: [];
+  eventReviews: [];
+  lastCommandId: UUID;
+  lastCommandDigest: Digest;
+};
+export type RecordCandidate = Omit<
+  RecordAggregate,
+  "storageVersion" | "updatedAt" | "lastCommandId" | "lastCommandDigest"
+>;
