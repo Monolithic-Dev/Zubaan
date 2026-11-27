@@ -15,6 +15,7 @@ Merge: not performed
 - IndexedDB `zubaan-demo` v1 migration with `meta`, `records`, and `settings` stores plus required indexes.
 - Typed repository boundary with open/control/save/get/list/delete/reset operations, epoch/version guards, and integrity validation on reads.
 - Unit coverage for Phase 02 validation, revision diff, selectors, canonical serialization, migration shape, plus all Phase 01 regression tests.
+- Added a pure reducer and injected session controller with consent, structured manual/sample fields, revision preparation, personal confirmation, shared handover/check/decision guards, discard, and repository save boundary.
 
 ## Verification
 
@@ -22,14 +23,14 @@ Merge: not performed
 |---|---|
 | `npm run typecheck` | PASS |
 | `npm run lint` | PASS |
-| `npm run test` | PASS, 8 files / 22 tests |
+| `npm run test` | PASS, 11 files / 26 tests |
 | `npm run build` | PASS on merged predecessor before Phase 02 changes; rerun required before PR finalization |
 | `npm run test:e2e` | Predecessor 3 deterministic tests passed; Phase 02 persistence E2E remains pending |
 | Docker smoke | Pending; preserve Phase 01 static contract |
 
 ## Scope limitations requiring reviewer decision
 
-The complete controller/reducer-driven conversation UI, personal/shared role decision flow, patch preview, save/reload E2E, and phase-specific session race tests remain to be completed before this phase can be approved. No Phase 02 feature is exposed as a saved agreement in the UI yet. No ledger, NLP, live voice interpretation, export, or backend was added. This handoff intentionally does not claim P02-01–17 completion.
+The structured controller is implemented as a reusable domain boundary, but the thin Conversation/Review/Record UI, patch preview, save/reload E2E, and full phase-specific session race tests remain to be completed before this phase can be approved. No Phase 02 feature is exposed as a saved agreement in the UI yet. No ledger, NLP, live voice interpretation, export, or backend was added. This handoff intentionally does not claim P02-01–17 completion.
 
 ## Security and privacy
 
