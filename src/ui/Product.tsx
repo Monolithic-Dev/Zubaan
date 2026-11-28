@@ -950,25 +950,29 @@ export function AgreementFlow({
                       try again.
                     </p>
                   )}
-                  <label htmlFor="rate-check">
-                    What is the amount for one full day? Include “per day”.
-                  </label>
-                  <input
-                    id="rate-check"
-                    value={answer}
-                    onChange={(e) => setAnswer(e.target.value)}
-                    placeholder="700 per day"
-                  />
-                  <button onClick={submitCheck} disabled={!answer.trim()}>
-                    Check my understanding
-                  </button>
-                  <button
-                    className="secondary"
-                    onClick={() => listen("CHECK")}
-                    disabled={!micConsent && !currentHasMicConsent}
-                  >
-                    Speak my answer
-                  </button>
+                  <div className="review-check">
+                    <label htmlFor="rate-check">
+                      What is the amount for one full day? Include “per day”.
+                    </label>
+                    <input
+                      id="rate-check"
+                      value={answer}
+                      onChange={(e) => setAnswer(e.target.value)}
+                      placeholder="700 per day"
+                    />
+                    <div className="review-actions">
+                      <button onClick={submitCheck} disabled={!answer.trim()}>
+                        Check my understanding
+                      </button>
+                      <button
+                        className="secondary"
+                        onClick={() => listen("CHECK")}
+                        disabled={!micConsent && !currentHasMicConsent}
+                      >
+                        Speak my answer
+                      </button>
+                    </div>
+                  </div>
                 </>
               ) : null}
               {current.stage === "REVIEWING" &&
@@ -983,20 +987,25 @@ export function AgreementFlow({
                 )}
             </>
           )}
-          {current.stage === "REVIEWING" && (
+          <div className="review-stop-actions">
+            {current.stage === "REVIEWING" && (
+              <button
+                className="text-button danger-button"
+                onClick={() => {
+                  const result = controller.decide("DECLINE");
+                  if (!result.ok) setError("The review could not be stopped.");
+                }}
+              >
+                Decline shared review and stop
+              </button>
+            )}
             <button
-              className="text-button danger-button"
-              onClick={() => {
-                const result = controller.decide("DECLINE");
-                if (!result.ok) setError("The review could not be stopped.");
-              }}
+              className="text-button"
+              onClick={() => controller.discard()}
             >
-              Decline shared review and stop
+              Cancel and discard this unsaved conversation
             </button>
-          )}
-          <button className="text-button" onClick={() => controller.discard()}>
-            Cancel and discard this unsaved conversation
-          </button>
+          </div>
         </div>
       )}
       {current.stage.includes("SAVED") && (
