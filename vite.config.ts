@@ -5,6 +5,9 @@ import tailwindcss from "@tailwindcss/vite";
 export default defineConfig({
   base: "/",
   plugins: [react(), tailwindcss()],
+  server: {
+    proxy: { "/api/voice": "http://127.0.0.1:8081" },
+  },
   test: {
     environment: "node",
     include: ["tests/unit/**/*.test.ts"],
