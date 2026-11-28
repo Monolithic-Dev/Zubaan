@@ -3,13 +3,10 @@ import type { Locale, RecordAggregate, Terms } from "../domain/types";
 import { createSessionController } from "../app/sessionController";
 import { DEMO_REFERENCE_DATE } from "../app/config";
 import { createRecordRepository } from "../persistence/recordRepository";
-import { BrowserAsrAdapter } from "../voice/browserAsr";
-import { browserRecognitionEnvironment } from "../voice/webSpeechTypes";
-import type { AsrEvent, TurnContext } from "../voice/types";
+import type { TurnContext } from "../voice/types";
 import { readbackText } from "../dialogue/prompts";
 import { makeExport, toDownloadText, verifyExport } from "../export/snapshot";
 import { extractAnswer } from "../nlp/answer";
-import { BrowserTtsAdapter, selectVoice } from "../voice/browserTts";
 
 const newId = () => {
   if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();
@@ -122,6 +119,8 @@ export function AgreementFlow({
     localStorage.getItem("zubaan-locale-v1") === "en-IN" ? "en-IN" : "hi-IN",
   );
   const [phrase, setPhrase] = useState("");
+  const recorderRef = useRef<MediaRecorder | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
   const [phraseSource, setPhraseSource] = useState<
     "SAMPLE" | "TEXT" | "LIVE_ASR" | "MANUAL"
   >("MANUAL");
@@ -133,21 +132,22 @@ export function AgreementFlow({
   const [error, setError] = useState("");
   const [form, setForm] = useState<Partial<Terms>>({});
   const [answer, setAnswer] = useState("");
-  const [asr] = useState(
-    () => new BrowserAsrAdapter(browserRecognitionEnvironment()),
-  );
-  const [tts] = useState(
-    () =>
-      new BrowserTtsAdapter(
-        "speechSynthesis" in window ? window.speechSynthesis : null,
-      ),
-  );
   const [ttsPlayedKey, setTtsPlayedKey] = useState<string | null>(null);
   const revisionKey = currentRevisionKey(state);
   const ttsPlayed = ttsPlayedKey === revisionKey;
   useEffect(() => {
-    tts.cancel();
-  }, [revisionKey, state?.role, tts]);
+    if (state?.stage === "READBACK") {
+      document.querySelector(".agreement-page")?.scrollIntoView({
+        block: "start",
+        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? "instant"
+          : "smooth",
+      });
+    }
+  }, [state?.stage]);
+  useEffect(() => {
+    audioRef.current?.pause();
+  }, [revisionKey, state?.role]);
   useEffect(() => {
     const unsubscribe = controller.subscribe(() =>
       setState(controller.snapshot()),
@@ -158,10 +158,11 @@ export function AgreementFlow({
   }, [controller]);
   useEffect(
     () => () => {
-      asr.abort();
+      recorderRef.current?.stop();
+      audioRef.current?.pause();
       controller.dispose();
     },
-    [asr, controller],
+    [controller],
   );
 
   const start = async () => {
@@ -266,62 +267,124 @@ export function AgreementFlow({
       referenceDate: updated.referenceDate,
     };
     setError("");
-    setListening(true);
     setMessage(
-      "Listening through your browser speech service. It may send microphone audio to its provider.",
+      "Listening. The selected speech provider processes this short audio turn; Zubaan does not retain the audio.",
     );
-    const result = asr.start(context, (event: AsrEvent) => {
-      if (event.type === "INTERIM")
-        setMessage(event.text ? `Listening: ${event.text}` : "Listening…");
-      if (event.type === "FINAL") {
-        setListening(false);
-        if (expected === "CHECK") {
-          const result = controller.check(
-            extractAnswer(event.input.text, "LIVE_ASR"),
-            context,
-          );
-          if (!result.ok) {
-            setMessage(
-              "I could not confirm the daily amount and unit from that response. Review the terms, then try again or type your answer.",
-            );
-          } else {
-            setMessage(
-              "Daily rate and unit match this version. That check is separate from accepting it.",
-            );
-          }
-          return;
-        }
-        const accepted = controller.submitVoice(event.input, context);
-        if (!accepted.ok) {
-          setError(
-            "This voice turn could not be applied. You can type the phrase instead.",
-          );
-          return;
-        }
-        setPhrase(event.input.text);
-        setPhraseSource("LIVE_ASR");
-        setForm((current) => ({
-          ...current,
-          ...(controller.snapshot()?.draft ?? {}),
-          rateUnit: "DAY",
-          currency: "INR",
-        }));
-        setMessage(
-          "Final transcript received. Check all terms below; recognition does not confirm agreement.",
-        );
-      }
-      if (event.type === "ERROR") {
-        setListening(false);
+    void listenWithProvider(context, expected);
+  };
+  const listenWithProvider = async (
+    context: TurnContext,
+    expected: "PROPOSAL" | "CHECK",
+  ) => {
+    if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
+      setError(
+        "Microphone capture is unavailable here. Type your response or use the fictional sample.",
+      );
+      return;
+    }
+    let stream: MediaStream | null = null;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const mimeType = [
+        "audio/webm;codecs=opus",
+        "audio/webm",
+        "audio/mp4",
+      ].find((type) => MediaRecorder.isTypeSupported(type));
+      const recorder = new MediaRecorder(
+        stream,
+        mimeType ? { mimeType } : undefined,
+      );
+      const chunks: BlobPart[] = [];
+      setListening(true);
+      setMessage("Recording this turn (maximum 15 seconds)…");
+      recorder.ondataavailable = (event) => {
+        if (event.data.size) chunks.push(event.data);
+      };
+      recorder.onerror = () =>
         setError(
-          `Voice input failed (${event.code}). Try again or use typed input.`,
+          "Microphone capture failed. You can type your response instead.",
         );
-      }
-      if (event.type === "ENDED") setListening(false);
-    });
-    if (!result.ok) {
+      recorder.onstop = async () => {
+        stream?.getTracks().forEach((track) => track.stop());
+        setListening(false);
+        const audio = new Blob(chunks, {
+          type: recorder.mimeType || "audio/webm",
+        });
+        if (audio.size > 5 * 1024 * 1024) {
+          setError(
+            "This voice turn exceeded the 5 MB upload limit. Please try a shorter phrase.",
+          );
+          return;
+        }
+        try {
+          const response = await fetch("/api/voice/transcribe", {
+            method: "POST",
+            headers: {
+              "Content-Type": audio.type,
+              "X-Voice-Locale": context.locale,
+            },
+            body: audio,
+          });
+          const payload = (await response.json()) as {
+            transcript?: string;
+            message?: string;
+            provider?: string;
+          };
+          if (!response.ok || !payload.transcript?.trim())
+            throw new Error(payload.message || "No speech was recognized.");
+          if (expected === "CHECK") {
+            const checked = controller.check(
+              extractAnswer(payload.transcript, "LIVE_ASR"),
+              context,
+            );
+            setMessage(
+              checked.ok
+                ? "Daily rate and unit match this version. That check is separate from accepting it."
+                : "I could not confirm the daily amount and unit. Review the terms or type your answer.",
+            );
+            return;
+          }
+          const input = {
+            context,
+            text: payload.transcript.trim(),
+            confidence: null,
+            isFinal: true,
+          };
+          const accepted = controller.submitVoice(input, context);
+          if (!accepted.ok)
+            throw new Error(
+              "This voice turn could not be applied. Type the phrase instead.",
+            );
+          setPhrase(input.text);
+          setPhraseSource("LIVE_ASR");
+          setForm((current) => ({
+            ...current,
+            ...(controller.snapshot()?.draft ?? {}),
+            rateUnit: "DAY",
+            currency: "INR",
+          }));
+          setMessage(
+            `Transcript received from ${payload.provider ?? "speech service"}. Check every term; recognition does not confirm agreement.`,
+          );
+        } catch (cause) {
+          setMessage("");
+          setError(
+            cause instanceof Error
+              ? cause.message
+              : "Voice transcription failed. You can type your response instead.",
+          );
+        }
+      };
+      recorder.start();
+      recorderRef.current = recorder;
+      window.setTimeout(() => {
+        if (recorder.state !== "inactive") recorder.stop();
+      }, 15000);
+    } catch {
+      stream?.getTracks().forEach((track) => track.stop());
       setListening(false);
       setError(
-        `Voice input could not start (${result.code}). Use typed input or the sample.`,
+        "Microphone access was not granted. Type your response or use the fictional sample.",
       );
     }
   };
@@ -370,44 +433,49 @@ export function AgreementFlow({
   };
   const speakReadback = async () => {
     if (!terms || !state) return;
-    const rev = state.revisions.at(-1);
-    const voice = selectVoice(tts.voices(), state.locale);
-    if (!voice) {
-      setError(
-        `No ${state.locale} browser voice is available. Read the visible terms instead.`,
-      );
-      return;
-    }
-    const token = {
-      sessionId: state.sessionId,
-      generation: state.generation,
-      turnId: newId(),
-      expected: "READBACK" as const,
-      role: state.role,
-      locale: state.locale,
-      revisionId: rev?.revisionId ?? null,
-      revisionDigest: state.currentDigest,
-      eventId: null,
-      eventDigest: null,
-    };
     setError("");
     setMessage(
-      `Speaking this revision with ${voice.name}. Your browser voice may process the text remotely.`,
+      "Preparing spoken read-back with the configured speech provider…",
     );
-    const spoken = await tts.speak(
-      readbackText(terms, state.locale),
-      state.locale,
-      token,
-    );
-    if (spoken.ok) {
+    try {
+      const response = await fetch("/api/voice/synthesize", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          text: readbackText(terms, state.locale),
+          locale: state.locale,
+        }),
+      });
+      if (!response.ok) {
+        const payload = (await response.json()) as { message?: string };
+        throw new Error(payload.message || "Speech synthesis is unavailable.");
+      }
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      audioRef.current?.pause();
+      if (audioRef.current?.src.startsWith("blob:"))
+        URL.revokeObjectURL(audioRef.current.src);
+      const audio = new Audio(url);
+      audioRef.current = audio;
+      await audio.play();
+      await new Promise<void>((resolve, reject) => {
+        audio.onended = () => resolve();
+        audio.onerror = () =>
+          reject(new Error("The generated audio could not be played."));
+      });
+      URL.revokeObjectURL(url);
       setTtsPlayedKey(revisionKey);
       setMessage(
-        "The browser reported playback complete. Confirm that you heard and reviewed the current version.",
+        "Read-back playback completed. Confirm that you heard and reviewed the current version.",
       );
-    } else
+    } catch (cause) {
+      setMessage("");
       setError(
-        `Spoken read-back failed (${spoken.code}). Review the visible text or try again.`,
+        cause instanceof Error
+          ? cause.message
+          : "Read-back audio failed. Review the visible terms instead.",
       );
+    }
   };
   const save = async () => {
     controller.grantConsent("SAVE");
@@ -509,9 +577,10 @@ export function AgreementFlow({
         <div className="product-card">
           <h2>Start with one phrase</h2>
           <p>
-            Microphone audio may be processed by your browser’s speech provider.
-            Typed and sample modes remain available. Raw audio is not saved by
-            Zubaan.
+            Hindi voice uses Sarvam and English voice uses Deepgram. Audio is
+            sent only after you choose to speak, is limited to 15 seconds, and
+            is not stored by Zubaan. Typed and fictional sample modes remain
+            available.
           </p>
           <label className="check-label">
             <input
@@ -519,32 +588,29 @@ export function AgreementFlow({
               checked={micConsent}
               onChange={(e) => setMicConsent(e.target.checked)}
             />
-            I understand and agree to use browser speech recognition for this
-            fictional turn.
+            I understand this short voice turn will be sent to our configured
+            speech provider for transcription.
           </label>
           <div className="product-actions">
             {listening ? (
               <button
                 className="secondary"
                 onClick={() => {
-                  asr.abort();
+                  recorderRef.current?.stop();
                   setListening(false);
-                  setMessage("Voice capture cancelled.");
+                  setMessage(
+                    "Recording stopped. Sending this short turn for transcription…",
+                  );
                 }}
               >
-                Stop listening
+                Stop and transcribe
               </button>
             ) : (
               <button
                 onClick={() => listen("PROPOSAL")}
-                disabled={
-                  !asr.capabilities().supported ||
-                  (!micConsent && !currentHasMicConsent)
-                }
+                disabled={!micConsent && !currentHasMicConsent}
               >
-                {asr.capabilities().supported
-                  ? "Speak a proposal"
-                  : "Microphone unavailable"}
+                Speak a proposal
               </button>
             )}
             <button
@@ -716,7 +782,8 @@ export function AgreementFlow({
           </dl>
           <p className="privacy-note">
             The planned total assumes every planned day is worked. It is not a
-            payment balance.
+            payment balance. If you choose spoken read-back, Sarvam receives
+            this text to generate speech; Zubaan does not store the audio.
           </p>
           <div className="product-actions">
             <button className="secondary" onClick={() => void speakReadback()}>
@@ -816,8 +883,8 @@ export function AgreementFlow({
                     checked={micConsent}
                     onChange={(e) => setMicConsent(e.target.checked)}
                   />
-                  I consent to browser speech capture for this role’s fictional
-                  response.
+                  I consent to send this role’s fictional voice response to the
+                  configured speech provider for transcription.
                 </label>
               )}
               {!controller.hasCurrentReadback() && (
@@ -876,10 +943,7 @@ export function AgreementFlow({
                   <button
                     className="secondary"
                     onClick={() => listen("CHECK")}
-                    disabled={
-                      !asr.capabilities().supported ||
-                      (!micConsent && !currentHasMicConsent)
-                    }
+                    disabled={!micConsent && !currentHasMicConsent}
                   >
                     Speak my answer
                   </button>
