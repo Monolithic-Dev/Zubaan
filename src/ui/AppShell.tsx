@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 function BrandMark() {
   return (
@@ -64,29 +64,30 @@ export function AppShell({ children }: { children: ReactNode }) {
         ? "dark"
         : "light";
   });
-  const [accountMode, setAccountMode] = useState<"Log in" | "Sign up">(
-    "Log in",
-  );
-  const account = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     localStorage.setItem("zubaan-theme", theme);
   }, [theme]);
-  const openAccount = (mode: typeof accountMode) => {
-    setAccountMode(mode);
-    account.current?.showModal();
-  };
   return (
     <>
       <a className="skip" href="#main">
         Skip to main content
       </a>
       <header className="site-header">
-        <a href="./" className="wordmark">
+        <a href="/" className="wordmark">
           <BrandMark />
           <span>Zubaan</span>
         </a>
         <nav className="actions" aria-label="Main navigation">
+          <a className="header-link" href="/app">
+            Workspace
+          </a>
+          <a className="header-link" href="/app/records">
+            My agreements
+          </a>
+          <a className="header-link" href="/app/settings">
+            Settings
+          </a>
           <button
             type="button"
             className="theme-toggle secondary"
@@ -100,10 +101,6 @@ export function AppShell({ children }: { children: ReactNode }) {
             <ThemeIcon theme={theme} />
             <span>{theme === "dark" ? "Light" : "Dark"}</span>
           </button>
-          <button className="secondary" onClick={() => openAccount("Log in")}>
-            Log in
-          </button>
-          <button onClick={() => openAccount("Sign up")}>Sign up</button>
         </nav>
       </header>
       <main id="main">{children}</main>
@@ -112,21 +109,6 @@ export function AppShell({ children }: { children: ReactNode }) {
         <p>A fictional demo for clearer daily-rate work conversations.</p>
         <a href="https://github.com/Monolithic-Dev/Zubaan">Source on GitHub</a>
       </footer>
-      <dialog
-        ref={account}
-        aria-labelledby="account-title"
-        className="account-dialog"
-      >
-        <p className="eyebrow">Account preview</p>
-        <h2 id="account-title">{accountMode}</h2>
-        <p>
-          Accounts are unavailable in this demo. You can explore the voice
-          experience as a guest.
-        </p>
-        <form method="dialog">
-          <button>Continue as guest</button>
-        </form>
-      </dialog>
     </>
   );
 }

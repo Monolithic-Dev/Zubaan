@@ -35,5 +35,6 @@ it("invalidates generation on shared handover and decline", () => {
   expect(s.role).toBe("HIRER");
   expect(s.generation).toBe(2);
   s = reduce(s, { type: "DECIDE", outcome: "DECLINE", decision: {} });
-  expect(s.stage).toBe("DISCARDED");
+  expect(s.stage).toBe("DECLINED");
+  expect(s.generation).toBe(3);
 });

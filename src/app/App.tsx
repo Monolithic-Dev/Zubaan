@@ -1,5 +1,4 @@
-import { useState } from "react";
-import type { Route } from "./routes";
+import { useEffect, useMemo } from "react";
 import { AppShell } from "../ui/AppShell";
 import { Home } from "../ui/Home";
 import { Help } from "../ui/Help";
@@ -9,6 +8,14 @@ import { BrowserTtsAdapter, selectVoice } from "../voice/browserTts";
 import { browserRecognitionEnvironment } from "../voice/webSpeechTypes";
 import { createPreflightTurnManager } from "../voice/turnManager";
 import type { Locale } from "../domain/types";
+import {
+  AgreementFlow,
+  makeRepository,
+  RecordDetail,
+  Records,
+  Settings,
+  Workspace,
+} from "../ui/Product";
 
 const prompts: Record<Locale, string> = {
   "en-IN":
@@ -21,45 +28,82 @@ const fixtures = {
   "P01-L05": "Three days of painting at seven hundred rupees per day.",
   "P01-L09": "Teen din painting, saat sau roz, paanch sau advance.",
 };
+
 export function App() {
-  const [route, setRoute] = useState<Route>("HOME");
-  const [manager, setManager] = useState<ReturnType<
-    typeof createPreflightTurnManager
-  > | null>(null);
-  const enter = () => {
+  const path = window.location.pathname.replace(/\/$/, "") || "/";
+  const repo = useMemo(() => makeRepository(), []);
+  const manager = useMemo(() => {
+    if (path !== "/app/settings/voice") return null;
     const tts = new BrowserTtsAdapter(
       "speechSynthesis" in window ? window.speechSynthesis : null,
     );
     const asr = new BrowserAsrAdapter(browserRecognitionEnvironment());
-    setManager(
-      createPreflightTurnManager({
-        asr,
-        tts,
-        newId: () => globalThis.crypto?.randomUUID?.() ?? "unavailable",
-        isSecure: () => window.isSecureContext,
-        cryptoAvailable: () => !!globalThis.crypto?.randomUUID,
-        speechIdle: () => tts.idle(),
-        selectedVoice: (locale) => selectVoice(tts.voices(), locale),
-        fixtures,
-        prompts,
-      }),
+    return createPreflightTurnManager({
+      asr,
+      tts,
+      newId: () => globalThis.crypto?.randomUUID?.() ?? "unavailable",
+      isSecure: () => window.isSecureContext,
+      cryptoAvailable: () => !!globalThis.crypto?.randomUUID,
+      speechIdle: () => tts.idle(),
+      selectedVoice: (locale) => selectVoice(tts.voices(), locale),
+      fixtures,
+      prompts,
+    });
+  }, [path]);
+  useEffect(() => () => manager?.dispose(), [manager]);
+
+  let content;
+  if (path === "/") {
+    content = (
+      <Home
+        onStart={() => window.location.assign("/app")}
+        onDemo={() => window.location.assign("/app/new?demo=1")}
+        onHelp={() => window.location.assign("/help")}
+      />
     );
-    setRoute("PREFLIGHT");
-  };
-  const leave = () => {
-    manager?.dispose();
-    setManager(null);
-    setRoute("HOME");
-  };
-  return (
-    <AppShell>
-      {route === "HOME" ? (
-        <Home onPreflight={enter} onHelp={() => setRoute("HELP")} />
-      ) : route === "HELP" ? (
-        <Help onBack={() => setRoute("HOME")} />
-      ) : manager ? (
-        <VoicePreflight manager={manager} prompts={prompts} onBack={leave} />
-      ) : null}
-    </AppShell>
-  );
+  } else if (path === "/app") {
+    content = <Workspace onNew={() => window.location.assign("/app/new")} />;
+  } else if (path === "/app/new") {
+    content = (
+      <AgreementFlow
+        repo={repo}
+        onSaved={(id) =>
+          window.location.assign(`/app/records/${encodeURIComponent(id)}`)
+        }
+      />
+    );
+  } else if (path === "/app/records") {
+    content = <Records repo={repo} />;
+  } else if (path.startsWith("/app/records/")) {
+    const id = decodeURIComponent(path.slice("/app/records/".length));
+    content = <RecordDetail repo={repo} id={id} />;
+  } else if (path === "/app/settings") {
+    content = (
+      <Settings
+        repo={repo}
+        onVoice={() => window.location.assign("/app/settings/voice")}
+      />
+    );
+  } else if (path === "/app/settings/voice" && manager) {
+    content = (
+      <VoicePreflight
+        manager={manager}
+        prompts={prompts}
+        onBack={() => window.location.assign("/app/settings")}
+      />
+    );
+  } else if (path === "/help") {
+    content = <Help onBack={() => window.location.assign("/")} />;
+  } else {
+    content = (
+      <section className="product-page">
+        <p className="eyebrow">Page not found</p>
+        <h1>This page isn’t here.</h1>
+        <a className="button-link" href="/app">
+          Open workspace
+        </a>
+      </section>
+    );
+  }
+  return <AppShell>{content}</AppShell>;
 }
