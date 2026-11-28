@@ -137,3 +137,7 @@ Expanded-access verification completed on the rebuilt Docker app:
 - Desktop and mobile screenshots were visually inspected in light/dark themes. The mobile navbar keeps all controls within the 390 px viewport; compact labels preserve accessible names.
 
 The live credentials were not used for upstream requests. Acoustic quality in the expanded languages and voice pronunciation still require human listening checks before claiming production-ready multilingual agreement support.
+
+### PR delivery correction (28 November 2026)
+
+The delivery-gate section above reflects the initial recovery checkpoint. The repository owner merged PR #15 at merge commit `16b9152` at 13:23 UTC. The voice gateway, UI refinements, permission lifecycle fix, and language studio commits were pushed after that merge, so they are not in `main` from PR #15. They have been collected on `feat/multilingual-speech-expansion` for a separate owner-review PR. The failed checks shown on PR #15 had no execution steps and do not cover these follow-up commits.
