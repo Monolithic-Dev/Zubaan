@@ -11,6 +11,13 @@ export default defineConfig({
   test: {
     environment: "node",
     include: ["tests/unit/**/*.test.ts"],
-    coverage: { provider: "v8", include: ["src/**/*.ts"] },
+    coverage: {
+      provider: "v8",
+      include: ["src/**/*.ts"],
+      thresholds: {
+        "src/domain/**/*.ts": { branches: 80 },
+        "src/nlp/**/*.ts": { branches: 80 },
+      },
+    },
   },
 });
