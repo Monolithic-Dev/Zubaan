@@ -1,33 +1,9 @@
+import { Icon } from "./Icon";
+
 function FeatureIcon({ kind }: { kind: "language" | "microphone" | "sound" }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.6"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      {kind === "language" && (
-        <>
-          <circle cx="12" cy="12" r="9" />
-          <path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" />
-        </>
-      )}
-      {kind === "microphone" && (
-        <>
-          <rect x="9" y="3" width="6" height="12" rx="3" />
-          <path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6" />
-        </>
-      )}
-      {kind === "sound" && (
-        <>
-          <path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4" />
-        </>
-      )}
-    </svg>
-  );
+  const icon =
+    kind === "language" ? "globe" : kind === "microphone" ? "mic" : "volume";
+  return <Icon name={icon} size={25} />;
 }
 
 export function Home({
@@ -42,7 +18,7 @@ export function Home({
       <section className="hero">
         <div className="hero-copy">
           <p className="eyebrow">
-            <span className="sparkle">✳</span> A clearer way to talk about work
+            <Icon name="sparkles" size={17} /> A clearer way to talk about work
           </p>
           <h1>
             Work begins
@@ -134,18 +110,68 @@ export function Home({
           </article>
         </div>
       </section>
-      <section className="closing-section reveal">
-        <p className="eyebrow">The details make the difference</p>
-        <h2>
-          More clarity.
-          <br />
-          <em>More confidence.</em>
-        </h2>
-        <p>
-          From the daily rate to the day payment is due, bring the important
-          details into the conversation.
-        </p>
-        <button onClick={onPreflight}>Explore the voice demo</button>
+      <section
+        className="closing-section reveal"
+        aria-labelledby="closing-title"
+      >
+        <div className="closing-inner">
+          <div className="closing-copy">
+            <p className="eyebrow">
+              <Icon name="sparkles" size={16} /> The details make the difference
+            </p>
+            <h2 id="closing-title">
+              Better work.
+              <br />
+              <em>Clearer terms.</em>
+            </h2>
+            <p>
+              Give the important details room in the conversation—from the daily
+              rate to the date payment is due.
+            </p>
+            <div className="closing-actions">
+              <button onClick={onPreflight}>
+                Explore the voice demo <span aria-hidden="true">→</span>
+              </button>
+              <span className="closing-note">
+                Fictional examples · No account needed
+              </span>
+            </div>
+          </div>
+          <aside
+            className="clarity-card"
+            aria-label="Example details made clear"
+          >
+            <div className="clarity-card-topline">
+              <span className="clarity-mark">
+                <Icon name="check" size={18} />
+              </span>
+              <div>
+                <span>EXAMPLE WORK BRIEF</span>
+                <strong>Key details, made clear</strong>
+              </div>
+              <span className="clarity-demo-badge">DEMO</span>
+            </div>
+            <dl className="clarity-details">
+              <div>
+                <dt>Daily rate</dt>
+                <dd>
+                  ₹700 <small>/ day</small>
+                </dd>
+              </div>
+              <div>
+                <dt>Planned total</dt>
+                <dd>₹2,100</dd>
+              </div>
+              <div>
+                <dt>Payment due</dt>
+                <dd>13 Dec 2026</dd>
+              </div>
+            </dl>
+            <p className="clarity-footnote">
+              A sample for conversation practice · Not an agreement
+            </p>
+          </aside>
+        </div>
       </section>
     </div>
   );

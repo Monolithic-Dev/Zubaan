@@ -10,10 +10,10 @@ test("voice check does not start without explicit consent", async ({
   await expect(
     page.getByRole("button", { name: "Play prompt" }),
   ).toBeDisabled();
+  await page.getByRole("button", { name: "Enable microphone test" }).click();
   await page
-    .getByRole("button", { name: "Allow microphone for this check" })
+    .getByRole("button", { name: "Withdraw consent and clear" })
     .click();
-  await page.getByRole("button", { name: "Withdraw and clear" }).click();
   await expect(
     page.getByRole("button", { name: "Start speaking" }),
   ).toBeDisabled();
