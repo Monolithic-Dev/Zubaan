@@ -120,11 +120,13 @@ export function AgreementFlow({
   );
   const [phrase, setPhrase] = useState("");
   const recorderRef = useRef<MediaRecorder | null>(null);
+  const captureRequestRef = useRef(0);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [phraseSource, setPhraseSource] = useState<
     "SAMPLE" | "TEXT" | "LIVE_ASR" | "MANUAL"
   >("MANUAL");
   const [listening, setListening] = useState(false);
+  const [recording, setRecording] = useState(false);
   const [micConsent, setMicConsent] = useState(false);
   const [busy, setBusy] = useState(false);
   const demoLoaded = useRef(false);
@@ -158,6 +160,7 @@ export function AgreementFlow({
   }, [controller]);
   useEffect(
     () => () => {
+      captureRequestRef.current += 1;
       recorderRef.current?.stop();
       audioRef.current?.pause();
       controller.dispose();
@@ -270,13 +273,17 @@ export function AgreementFlow({
     setMessage(
       "Listening. The selected speech provider processes this short audio turn; Zubaan does not retain the audio.",
     );
-    void listenWithProvider(context, expected);
+    const captureRequest = ++captureRequestRef.current;
+    setListening(true);
+    void listenWithProvider(context, expected, captureRequest);
   };
   const listenWithProvider = async (
     context: TurnContext,
     expected: "PROPOSAL" | "CHECK",
+    captureRequest: number,
   ) => {
     if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
+      setListening(false);
       setError(
         "Microphone capture is unavailable here. Type your response or use the fictional sample.",
       );
@@ -285,6 +292,10 @@ export function AgreementFlow({
     let stream: MediaStream | null = null;
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (captureRequest !== captureRequestRef.current) {
+        stream.getTracks().forEach((track) => track.stop());
+        return;
+      }
       const mimeType = [
         "audio/webm;codecs=opus",
         "audio/webm",
@@ -295,7 +306,7 @@ export function AgreementFlow({
         mimeType ? { mimeType } : undefined,
       );
       const chunks: BlobPart[] = [];
-      setListening(true);
+      setRecording(true);
       setMessage("Recording this turn (maximum 15 seconds)…");
       recorder.ondataavailable = (event) => {
         if (event.data.size) chunks.push(event.data);
@@ -306,6 +317,8 @@ export function AgreementFlow({
         );
       recorder.onstop = async () => {
         stream?.getTracks().forEach((track) => track.stop());
+        recorderRef.current = null;
+        setRecording(false);
         setListening(false);
         const audio = new Blob(chunks, {
           type: recorder.mimeType || "audio/webm",
@@ -382,10 +395,12 @@ export function AgreementFlow({
       }, 15000);
     } catch {
       stream?.getTracks().forEach((track) => track.stop());
-      setListening(false);
-      setError(
-        "Microphone access was not granted. Type your response or use the fictional sample.",
-      );
+      if (captureRequest === captureRequestRef.current) {
+        setListening(false);
+        setError(
+          "Microphone access was not granted. Type your response or use the fictional sample.",
+        );
+      }
     }
   };
   const submitTerms = () => {
@@ -596,14 +611,21 @@ export function AgreementFlow({
               <button
                 className="secondary"
                 onClick={() => {
-                  recorderRef.current?.stop();
-                  setListening(false);
-                  setMessage(
-                    "Recording stopped. Sending this short turn for transcription…",
-                  );
+                  if (recorderRef.current) {
+                    recorderRef.current.stop();
+                    setMessage(
+                      "Recording stopped. Sending this short turn for transcription…",
+                    );
+                  } else {
+                    captureRequestRef.current += 1;
+                    setListening(false);
+                    setMessage("Microphone request cancelled.");
+                  }
                 }}
               >
-                Stop and transcribe
+                {recording
+                  ? "Stop and transcribe"
+                  : "Cancel microphone request"}
               </button>
             ) : (
               <button
