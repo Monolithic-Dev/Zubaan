@@ -6,6 +6,7 @@ export function sourceSummary(record: RecordCandidate): Source | "MIXED" {
   const values = new Set(
     Object.values(record.revisions.at(-1)?.fieldSources ?? {}),
   );
+  if (values.size === 0) return "MANUAL";
   return values.size === 1 ? ([...values][0] ?? "MANUAL") : "MIXED";
 }
 export const currentDecisions = (record: RecordCandidate) =>
