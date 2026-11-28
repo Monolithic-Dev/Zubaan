@@ -20,18 +20,26 @@ With Git, Docker running Linux containers, and Docker Compose v2:
 ```sh
 git clone https://github.com/Monolithic-Dev/Zubaan.git
 cd Zubaan
-docker compose up --build
+docker compose up --build -d --wait
 ```
 
 Open <http://localhost:8080>. The first build needs internet access for the pinned base images and npm packages. Startup requires no API key, account, or `.env` file. Compose binds to loopback on port 8080.
 
+In Windows PowerShell:
+
+```powershell
+docker compose ps
+curl.exe -fsS http://localhost:8080/healthz
+```
+
+In Bash or zsh:
+
 ```sh
 docker compose ps
 curl -fsS http://localhost:8080/healthz
-docker compose down
 ```
 
-In PowerShell, use `curl.exe`. The health endpoint should return `ok`; it checks the static server. Run teardown after trying the app.
+The health endpoint should return `ok`. If `docker compose ps` shows no running service, check the startup output and run `docker compose ps -a` to look for an exited container. When finished, stop the demo with `docker compose down`.
 
 ## Product scope
 
