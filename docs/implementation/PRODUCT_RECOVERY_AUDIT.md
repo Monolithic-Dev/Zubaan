@@ -106,3 +106,17 @@ Commands run on the current source:
 - GitHub returned HTTP 403 for both the main-branch protection and repository rulesets endpoints, with the message “Upgrade to GitHub Pro or make this repository public to enable this feature.” Branch protection and required review settings could not be inspected for this private repository; no approval is recorded on PR #15.
 - Do not merge without required CI and owner review. The user requested the PR approval checkpoint; no merge is authorized for this recovery change.
 - Before calling the product release-ready, complete device-level speech checks and the frozen synthetic/live evaluation protocols, strengthen IndexedDB boundary coverage, and finish the release assets.
+
+### Follow-up: provider integration and visual recovery (28 November 2026)
+
+The branch now includes a same-origin Node voice gateway. Hindi STT routes to Sarvam Saaras v4, Indian English STT to Deepgram Nova-3, and spoken read-back to Sarvam Bulbul v3. Both local `.env` keys are present in the gateway environment (presence verified without printing values); this does not validate key authorization, provider credits, or a real provider round trip. Automated provider tests mock the upstream APIs and do not consume credits. Do not treat mocked transcript/audio as live acoustic evidence.
+
+The agreement read-back layout now has spaced alerts, responsive term cards, a sticky navigation bar, consistent light/dark secondary controls, and scroll positioning that keeps the page back link and label visible below the navigation. The Help screen identifies provider routing and reports configuration without claiming that upstream access is healthy. Gateway requests are bounded to 15 seconds/5 MB of captured audio, 500 synthesis characters, 30 second upstream timeouts, and in-memory per-route rate limits; no audio is persisted by Zubaan.
+
+Latest local verification against this branch:
+
+- `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test` (43 unit tests plus 6 mocked gateway tests), and `npm run build` passed.
+- `npm run test:e2e` against the rebuilt Compose image at `http://127.0.0.1:8082` passed 13/13 tests, including mobile/desktop term-card bounds, sticky navigation, dark/light button contrast, readable scroll positioning, help configuration, and recovery flows.
+- Compose health returned 200. `/api/voice/capabilities` returned configured flags for both STT locales and TTS; no credential values are exposed. The `/api/voice` proxy and invalid-request handling were smoke checked.
+- The app is running locally on port 8082. Port 8080 remains occupied by the unrelated `spark` service and port 8081 by the earlier Zubaan preview; neither was stopped.
+- Live microphone capture, real Deepgram/Sarvam request validity, audible TTS, acoustic quality, frozen accuracy protocols, and production review gates remain unverified. CI/billing status must be checked again after the follow-up push.

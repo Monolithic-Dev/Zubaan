@@ -21,25 +21,23 @@ The landing page and preflight were the only reachable product screens. Existing
 
 ## Verification
 
-- `npm run format`
+- `npm run format:check`
 - `npm run lint`
 - `npm run typecheck`
 - `npm test`
-- `npm run eval:synthetic`
-- `npm run test:coverage`
 - `npm run build`
-- `npm run test:e2e` against the freshly built Docker image on port 8081
-- `npm test` includes six mocked gateway tests for both STT routes, TTS output, request validation, and no-key fallback; no real credential or paid provider call is used by automated tests.
-- Docker HTTP checks: `/healthz` 200; `/app/new?demo=1` 200; missing asset and API paths 404.
+- `npm run test:e2e` against the rebuilt Docker image at `http://127.0.0.1:8082` (13/13 Playwright tests).
+- `npm test` passes 43 unit tests and six mocked gateway tests for routing, TTS output, validation, and no-key fallback. Mocks use no real credentials and make no paid provider calls.
+- Docker health check returned 200. `/api/voice/capabilities` reports both configured STT locales and TTS; this confirms environment wiring only, not credential validity or provider account access.
 
 The physical microphone and audible TTS protocol, 50-case P0 accuracy benchmark, 40-live-attempt protocol, and submission assets remain pending. They are not represented by automated/browser-mocked tests.
 
 ## Review and release limitations
 
-- Coverage for the latest run and the full Playwright result are recorded in `PRODUCT_RECOVERY_AUDIT.md`.
+- The latest verification and remaining manual/provider checks are recorded in [PRODUCT_RECOVERY_AUDIT.md](PRODUCT_RECOVERY_AUDIT.md).
 - PR #15 is open with no approval and is marked unstable. Both `CI` and `Phase 01 checks` failed before runner startup because GitHub reports recent account payment failures or an insufficient spending limit. No code-level CI result was produced; rerun checks once the repository billing issue is resolved.
 - GitHub returned HTTP 403 when branch protection and rulesets were queried, stating that GitHub Pro or public repository visibility is required. Required review settings could not be inspected for this private repository.
-- The canonical Docker port 8080 is occupied by an unrelated `spark` container. Port 8081 was occupied by an earlier Zubaan preview, so the latest Compose build is running at `http://localhost:8082`; neither existing service was stopped.
+- The canonical Docker port 8080 is occupied by an unrelated `spark` container. Port 8081 is occupied by an earlier Zubaan preview, so this Compose build runs at `http://localhost:8082`; neither existing service was stopped.
 - Do not merge without owner review and required CI checks. This PR is presented at the approval checkpoint.
 
 ## Rollback
