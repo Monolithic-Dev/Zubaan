@@ -103,5 +103,6 @@ Commands run on the current source:
 ### Delivery gate and unresolved work
 
 - PR #15 exists at `https://github.com/Monolithic-Dev/Zubaan/pull/15`, is open, has no approval yet, and reports `mergeStateStatus: UNSTABLE`. Both checks (`CI` and `Phase 01 checks`) failed before runner startup. Their annotations state: “The job was not started because recent account payments have failed or your spending limit needs to be increased.” This is a GitHub billing/spending-limit blocker, not a code failure; rerun CI after the repository account issue is resolved.
+- GitHub returned HTTP 403 for both the main-branch protection and repository rulesets endpoints, with the message “Upgrade to GitHub Pro or make this repository public to enable this feature.” Branch protection and required review settings could not be inspected for this private repository; no approval is recorded on PR #15.
 - Do not merge without required CI and owner review. The user requested the PR approval checkpoint; no merge is authorized for this recovery change.
 - Before calling the product release-ready, complete device-level speech checks and the frozen synthetic/live evaluation protocols, strengthen IndexedDB boundary coverage, and finish the release assets.

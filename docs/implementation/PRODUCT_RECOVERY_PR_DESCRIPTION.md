@@ -36,7 +36,8 @@ The physical microphone and audible TTS protocol, 50-case P0 accuracy benchmark,
 ## Review and release limitations
 
 - Coverage for the latest run and the full Playwright result are recorded in `PRODUCT_RECOVERY_AUDIT.md`.
-- PR #15 was created and pushed. It is open with no approval and is marked unstable. Both `CI` and `Phase 01 checks` failed before runner startup because GitHub reports recent account payment failures or an insufficient spending limit. No code-level CI result was produced; rerun checks once the repository billing issue is resolved.
+- PR #15 is open with no approval and is marked unstable. Both `CI` and `Phase 01 checks` failed before runner startup because GitHub reports recent account payment failures or an insufficient spending limit. No code-level CI result was produced; rerun checks once the repository billing issue is resolved.
+- GitHub returned HTTP 403 when branch protection and rulesets were queried, stating that GitHub Pro or public repository visibility is required. Required review settings could not be inspected for this private repository.
 - The canonical Docker port 8080 is occupied by an unrelated `spark` container. The new image was verified on 8081 without stopping that service.
 - Do not merge without owner review and required CI checks. This PR is presented at the approval checkpoint.
 
