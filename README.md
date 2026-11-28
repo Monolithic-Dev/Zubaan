@@ -13,22 +13,22 @@ Start from the landing page, choose **Start a work agreement** or **Try a fictio
 
 The prototype supports these routes:
 
-| Route | Purpose |
-| --- | --- |
-| `/` | Product landing page and fictional example |
-| `/app` | Guest workspace |
-| `/app/new` | New fictional agreement and guided review |
-| `/app/records` | Records explicitly saved in this browser |
-| `/app/records/:id` | Record terms, revision history and export verification |
-| `/app/settings` | Local profile, language, motion preference and data reset |
-| `/app/settings/voice` | Browser voice diagnostics |
-| `/help` | Product explanation and limits |
+| Route                 | Purpose                                                   |
+| --------------------- | --------------------------------------------------------- |
+| `/`                   | Product landing page and fictional example                |
+| `/app`                | Guest workspace                                           |
+| `/app/new`            | New fictional agreement and guided review                 |
+| `/app/records`        | Records explicitly saved in this browser                  |
+| `/app/records/:id`    | Record terms, revision history and export verification    |
+| `/app/settings`       | Local profile, language, motion preference and data reset |
+| `/app/settings/voice` | Browser voice diagnostics                                 |
+| `/help`               | Product explanation and limits                            |
 
 For shared review, each role must review the exact current revision, pass a daily-rate/unit comprehension check, and explicitly accept it. Changing the payment date creates a new revision and requires new decisions. A worker can also save a personal record without inviting another role. Saving is a separate, explicit action. Export uses the saved snapshot and verifies its digest before download.
 
 ## Quick start
 
-Requirements: Docker Desktop with Linux containers and Docker Compose v2. The app needs no API key, account or `.env` file.
+Requirements: Docker Desktop with Linux containers and Docker Compose v2. The typed and fictional sample flows need no API key. Live STT and TTS use optional server-side Deepgram and Sarvam credentials.
 
 ```sh
 git clone https://github.com/Monolithic-Dev/Zubaan.git
@@ -36,7 +36,7 @@ cd Zubaan
 docker compose up --build
 ```
 
-Open <http://localhost:8080>. The first build downloads pinned base images and npm dependencies. Compose binds to loopback on port 8080. Stop the foreground service with `Ctrl+C`; use `docker compose down` to remove its container and network.
+Copy `.env.example` to `.env` and set `DEEPGRAM_API_KEY` and `SARVAM_API_KEY` to enable live voice. Compose reads these values for the private voice service; they are never passed to the browser or baked into the frontend image. Open <http://localhost:8080>. The first build downloads pinned base images and npm dependencies. Compose binds to loopback on port 8080. Set `WEB_PORT=8081` in `.env` if port 8080 is occupied. Stop the foreground service with `Ctrl+C`; use `docker compose down` to remove its containers and network.
 
 PowerShell health check:
 
@@ -56,11 +56,12 @@ The static health endpoint returns `ok`; it does not certify speech-provider or 
 
 ## Voice and input modes
 
-- **Speech recognition (STT):** the browser’s `SpeechRecognition` or `webkitSpeechRecognition` API, when available. The browser chooses the actual speech service. Zubaan does not call Wispr Flow or a hosted speech API.
-- **Spoken read-back (TTS):** the browser’s `speechSynthesis` API and an installed Hindi or English voice. A browser voice may process read-back text remotely.
+- **Hindi speech recognition (STT):** Sarvam Saaras v4 via the private same-origin gateway, in code-mixed mode.
+- **Indian English speech recognition (STT):** Deepgram Nova-3 via the private same-origin gateway.
+- **Spoken read-back (TTS):** Sarvam Bulbul v3 via the gateway, streamed as MP3 to the browser.
 - **Typed and sample paths:** keyless fallbacks that still pass through the bounded parser, term validation, revision creation, review and persistence workflow.
 
-Microphone capture requires explicit per-role consent and a secure context such as localhost or HTTPS. Speech support depends on browser, operating system, device permissions, installed voices and provider connectivity. Recognition and synthesis can fail; use the visible terms and typed path when they do. Zubaan does not store raw audio.
+Microphone capture requires explicit per-role consent and a secure context such as localhost or HTTPS. Capture is user initiated, limited to 15 seconds and 5 MB, held in memory for one provider request, and not persisted by Zubaan. The selected provider processes speech remotely; use fictional phrases only. Provider terms and account settings govern provider-side retention and processing. Recognition and synthesis can fail; use the visible terms and typed path when they do. Deepgram/Sarvam credentials remain server-side. See [the provider ADR](docs/architecture/ADR-VOICE-PROVIDERS.md).
 
 ## Technology
 
@@ -68,15 +69,15 @@ Microphone capture requires explicit per-role consent and a secure context such 
 <a href="https://techicons.dev/icons/typescript"><img src="https://icon.icepanel.io/Technology/svg/TypeScript.svg" width="36" height="36" alt="TypeScript"></a>
 <a href="https://techicons.dev/icons/docker"><img src="https://icon.icepanel.io/Technology/svg/Docker.svg" width="36" height="36" alt="Docker"></a>
 
-| Layer | Technology |
-| --- | --- |
-| UI | React 19.3.1, TypeScript 6.0.3, Tailwind CSS 4.3.5 |
-| Build and tooling | Vite 8.4.0, Node.js 24.13.0, npm 11.6.2, ESLint, Prettier |
-| Voice | Browser Web Speech recognition and synthesis APIs |
-| Domain | Bounded Hindi/English number and date parsing, term validation, revision and decision controller |
-| Persistence and export | IndexedDB, Web Crypto SHA-256 snapshots, JSON export |
-| Tests | Vitest 5.1.2, Playwright 1.65.1 |
-| Runtime | Digest-pinned Node build image and unprivileged Nginx container |
+| Layer                  | Technology                                                                                       |
+| ---------------------- | ------------------------------------------------------------------------------------------------ |
+| UI                     | React 19.3.1, TypeScript 6.0.3, Tailwind CSS 4.3.5                                               |
+| Build and tooling      | Vite 8.4.0, Node.js 24.13.0, npm 11.6.2, ESLint, Prettier                                        |
+| Voice                  | Sarvam Saaras v4 (Hindi STT), Deepgram Nova-3 (English STT), Sarvam Bulbul v3 (TTS)              |
+| Domain                 | Bounded Hindi/English number and date parsing, term validation, revision and decision controller |
+| Persistence and export | IndexedDB, Web Crypto SHA-256 snapshots, JSON export                                             |
+| Tests                  | Vitest 5.1.2, Playwright 1.65.1                                                                  |
+| Runtime                | Digest-pinned Node voice gateway and unprivileged Nginx web container                            |
 
 Icons in this section link to TechIcons. The application has no runtime dependency on the icon host or external fonts.
 
@@ -85,7 +86,10 @@ Icons in this section link to TechIcons. The application has no runtime dependen
 ```mermaid
 flowchart LR
   Home[Landing page] --> Guest[Guest workspace]
-  Guest --> Input[Browser speech, typed phrase, or sample]
+  Guest --> Input[Provider speech, typed phrase, or sample]
+  Input --> Gateway[Same-origin private speech gateway]
+  Gateway --> STT[Deepgram or Sarvam STT]
+  Gateway --> TTS[Sarvam Bulbul TTS]
   Input --> Parser[Bounded parser and explicit term clarification]
   Parser --> Session[Session controller and validated terms]
   Session --> Revision[Hashed immutable revision]
@@ -97,7 +101,7 @@ flowchart LR
   History --> Export[Digest-verified snapshot export]
 ```
 
-`src/nlp/` extracts only supported values and leaves ambiguity for the user. `src/app/sessionController.ts` fences input to the current session, role and revision, and coordinates domain transitions. `src/domain/` owns term validation and revisions. `src/persistence/` stores only on explicit save. `src/export/` builds and verifies canonical snapshots. The static Nginx server serves the app and health endpoint; there is no application API or server database.
+`src/nlp/` extracts only supported values and leaves ambiguity for the user. `src/app/sessionController.ts` fences input to the current session, role and revision, and coordinates domain transitions. `src/domain/` owns term validation and revisions. `src/persistence/` stores only on explicit save. `src/export/` builds and verifies canonical snapshots. Nginx serves the app, proxies bounded voice requests to the private Node gateway, and exposes health checks. The gateway processes requests in memory and does not provide a server database.
 
 ## Development and verification
 
@@ -110,16 +114,18 @@ npm run dev
 
 Open <http://127.0.0.1:5173> for development. The production preview runs on port 4173 after `npm run build`.
 
-| Command | Check |
-| --- | --- |
-| `npm run format:check` | Prettier formatting |
-| `npm run lint` | ESLint with zero warnings |
-| `npm run typecheck` | TypeScript without emit |
-| `npm test` | Unit suite |
-| `npm run test:coverage` | Unit suite with coverage report |
+To use configured speech providers during Vite development, run `npm run dev:voice` in a second terminal. Copy `.env.example` to `.env` and set the provider keys; the Vite proxy sends `/api/voice` to the local gateway.
+
+| Command                  | Check                                                       |
+| ------------------------ | ----------------------------------------------------------- |
+| `npm run format:check`   | Prettier formatting                                         |
+| `npm run lint`           | ESLint with zero warnings                                   |
+| `npm run typecheck`      | TypeScript without emit                                     |
+| `npm test`               | Unit and mocked gateway suites                              |
+| `npm run test:coverage`  | Unit suite with coverage report                             |
 | `npm run eval:synthetic` | Synthetic scoring-helper tests; not a live speech benchmark |
-| `npm run build` | Typecheck and production bundle |
-| `npm run test:e2e` | Playwright against the built preview |
+| `npm run build`          | Typecheck and production bundle                             |
+| `npm run test:e2e`       | Playwright against the built preview                        |
 
 To run the browser tests against a running Compose image:
 
@@ -144,7 +150,7 @@ All names and work terms in the demo should be fictional. Role selection and acc
 - The on-screen amendment path currently covers the payment due date.
 - Declining shared review now offers a fresh worker-only draft. It reuses the displayed terms only; the new record ID, session, decisions, consents and shared revision history are separate. The worker must review and save it again.
 - After two shared role decisions, control returns to the worker for the final shared-save choice. A hirer cannot save the shared record on the worker’s behalf.
-- Speech uses browser APIs. The actual STT provider and TTS voice vary by device. No hosted provider gateway, Sarvam integration or Wispr Flow runtime integration is configured.
+- Hindi STT uses Sarvam Saaras v4, English STT uses Deepgram Nova-3, and TTS uses Sarvam Bulbul v3 through the private gateway. `.env` keys are optional for local startup; live provider flows require valid keys and account access.
 - Physical microphone and speaker tests on branded desktop Chrome, provider degradation benchmarks, the 40-utterance protocol, and field validation remain pending. CI transcripts are not live-speech evidence.
 - Login/signup, cross-device sync and the payment ledger are intentionally absent. No worker's real personal data should be entered.
 

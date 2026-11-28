@@ -9,15 +9,17 @@
   "packageManager": "npm@11.6.2",
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 5173 --strictPort",
+    "dev:voice": "node --env-file-if-exists=.env server/voice-gateway.mjs",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host 127.0.0.1 --port 4173 --strictPort",
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --max-warnings 0",
     "format": "prettier --write src tests package.json tsconfig.json vite.config.ts playwright.config.ts index.html",
     "format:check": "prettier --check src tests package.json tsconfig.json vite.config.ts playwright.config.ts index.html",
-    "test": "vitest run",
+    "test": "vitest run && node --test server/voice-gateway.test.mjs",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
+    "test:gateway": "node --test server/voice-gateway.test.mjs",
     "eval:synthetic": "vitest run tests/unit/evaluation.test.ts"
   },
   "dependencies": {
