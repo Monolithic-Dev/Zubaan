@@ -1,0 +1,27 @@
+export const SPEECH_LANGUAGES = [
+  { code: "as-IN", name: "Assamese", tts: false },
+  { code: "bn-IN", name: "Bengali", tts: true },
+  { code: "brx-IN", name: "Bodo", tts: false },
+  { code: "doi-IN", name: "Dogri", tts: false },
+  { code: "en-IN", name: "English (India)", tts: true },
+  { code: "gu-IN", name: "Gujarati", tts: true },
+  { code: "hi-IN", name: "Hindi", tts: true },
+  { code: "kn-IN", name: "Kannada", tts: true },
+  { code: "kok-IN", name: "Konkani", tts: false },
+  { code: "ks-IN", name: "Kashmiri", tts: false },
+  { code: "mai-IN", name: "Maithili", tts: false },
+  { code: "ml-IN", name: "Malayalam", tts: true },
+  { code: "mni-IN", name: "Manipuri", tts: false },
+  { code: "mr-IN", name: "Marathi", tts: true },
+  { code: "ne-IN", name: "Nepali", tts: false },
+  { code: "od-IN", name: "Odia", tts: true },
+  { code: "pa-IN", name: "Punjabi", tts: true },
+  { code: "sa-IN", name: "Sanskrit", tts: false },
+  { code: "sat-IN", name: "Santali", tts: false },
+  { code: "sd-IN", name: "Sindhi", tts: false },
+  { code: "ta-IN", name: "Tamil", tts: true },
+  { code: "te-IN", name: "Telugu", tts: true },
+  { code: "ur-IN", name: "Urdu", tts: false },
+] as const;
+
+export type SpeechLocale = (typeof SPEECH_LANGUAGES)[number]["code"];

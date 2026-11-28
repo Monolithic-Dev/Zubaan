@@ -1,4 +1,9 @@
 import { createServer } from "node:http";
+import {
+  sarvamSpeakers,
+  speechLanguage,
+  speechLanguages,
+} from "./speech-languages.mjs";
 
 const port = Number(process.env.PORT || 8081);
 const DEEPGRAM_API_KEY = process.env.DEEPGRAM_API_KEY || "";
@@ -17,7 +22,13 @@ const allowedTypes = new Set([
 const requestWindows = new Map();
 function overRateLimit(req, route) {
   const now = Date.now();
-  const client = req.socket.remoteAddress ?? "unknown";
+  // Only trust X-Real-IP when reached behind Nginx, which overwrites the header.
+  const forwardedAddress =
+    process.env.TRUST_PROXY === "true" ? req.headers["x-real-ip"] : undefined;
+  const client =
+    (typeof forwardedAddress === "string" && forwardedAddress) ||
+    req.socket.remoteAddress ||
+    "unknown";
   const key = `${client}:${route}`;
   const current = requestWindows.get(key);
   if (!current || now - current.startedAt >= 60_000) {
@@ -57,6 +68,15 @@ const server = createServer(async (req, res) => {
         "en-IN": Boolean(DEEPGRAM_API_KEY),
       },
       tts: Boolean(SARVAM_API_KEY),
+      languages: speechLanguages.map((language) => ({
+        code: language.code,
+        name: language.name,
+        stt:
+          language.stt === "deepgram"
+            ? Boolean(DEEPGRAM_API_KEY)
+            : Boolean(SARVAM_API_KEY),
+        tts: language.tts && Boolean(SARVAM_API_KEY),
+      })),
     });
   }
   if (req.method === "GET" && req.url === "/healthz")
@@ -77,7 +97,8 @@ const server = createServer(async (req, res) => {
             "Too many voice requests. Wait a minute before trying again.",
         });
       const locale = req.headers["x-voice-locale"];
-      if (locale !== "hi-IN" && locale !== "en-IN")
+      const language = speechLanguage(locale);
+      if (!language)
         return send(res, 400, { message: "Unsupported speech locale." });
       const contentType = String(req.headers["content-type"] || "")
         .split(";")[0]
@@ -86,7 +107,7 @@ const server = createServer(async (req, res) => {
         return send(res, 415, { message: "Unsupported audio format." });
       const audio = await readBody(req, MAX_AUDIO_BYTES);
       if (!audio.length) return send(res, 400, { message: "Audio was empty." });
-      const provider = locale === "hi-IN" ? "sarvam" : "deepgram";
+      const provider = language.stt;
       if (
         (provider === "sarvam" && !SARVAM_API_KEY) ||
         (provider === "deepgram" && !DEEPGRAM_API_KEY)
@@ -108,7 +129,7 @@ const server = createServer(async (req, res) => {
         );
         form.append("model", "saaras:v4");
         form.append("language_code", locale);
-        form.append("mode", "codemix");
+        form.append("mode", locale === "hi-IN" ? "codemix" : "transcribe");
         upstream = await fetch("https://api.sarvam.ai/speech-to-text", {
           method: "POST",
           headers: { "api-subscription-key": SARVAM_API_KEY },
@@ -118,7 +139,7 @@ const server = createServer(async (req, res) => {
       } else {
         const url = new URL("https://api.deepgram.com/v1/listen");
         url.searchParams.set("model", "nova-3");
-        url.searchParams.set("language", "en-IN");
+        url.searchParams.set("language", locale);
         url.searchParams.set("smart_format", "true");
         url.searchParams.set("mip_opt_out", "true");
         upstream = await fetch(url, {
@@ -166,7 +187,7 @@ const server = createServer(async (req, res) => {
         typeof body.text !== "string" ||
         !body.text.trim() ||
         body.text.length > MAX_TEXT_CHARS ||
-        !["hi-IN", "en-IN"].includes(body.locale)
+        !speechLanguage(body.locale)?.tts
       )
         return send(res, 400, {
           message: "Read-back text or locale is invalid.",
@@ -187,7 +208,7 @@ const server = createServer(async (req, res) => {
             text: body.text,
             language_code: body.locale,
             model: "bulbul:v3",
-            speaker: body.locale === "hi-IN" ? "shubh" : "aditya",
+            speaker: sarvamSpeakers[body.locale],
             output_audio_codec: "mp3",
           }),
           signal: AbortSignal.timeout(30_000),

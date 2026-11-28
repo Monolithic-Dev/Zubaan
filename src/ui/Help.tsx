@@ -208,6 +208,32 @@ export function Help({ onBack }: { onBack: () => void }) {
         </div>
       </section>
 
+      <section
+        className="boundary-panel"
+        aria-labelledby="language-studio-title"
+      >
+        <div className="boundary-title">
+          <span className="boundary-icon">
+            <Icon name="globe" size={20} />
+          </span>
+          <div>
+            <p className="eyebrow">More ways to use your voice</p>
+            <h2 id="language-studio-title">
+              Try the multilingual voice studio
+            </h2>
+          </div>
+        </div>
+        <p>
+          Transcribe short phrases in 23 listed Indian languages and hear text
+          in the 11 documented Bulbul languages. The agreement conversation and
+          term understanding remain Hindi and English only. Other transcripts
+          are temporary and never become agreement terms.
+        </p>
+        <a className="button-link secondary" href="/app/voice">
+          Open voice studio
+        </a>
+      </section>
+
       <section className="boundary-panel" aria-labelledby="limits-title">
         <div className="boundary-title">
           <span className="boundary-icon">

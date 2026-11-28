@@ -82,8 +82,21 @@ export function AppShell({ children }: { children: ReactNode }) {
           <a className="header-link" href="/app">
             Workspace
           </a>
-          <a className="header-link" href="/app/records">
-            My agreements
+          <a
+            className="header-link"
+            href="/app/records"
+            aria-label="My agreements"
+          >
+            <span className="nav-wide-label">My agreements</span>
+            <span className="nav-compact-label">Records</span>
+          </a>
+          <a
+            className="header-link"
+            href="/app/voice"
+            aria-label="Voice studio"
+          >
+            <span className="nav-wide-label">Voice studio</span>
+            <span className="nav-compact-label">Voice</span>
           </a>
           <a className="header-link" href="/app/settings">
             Settings

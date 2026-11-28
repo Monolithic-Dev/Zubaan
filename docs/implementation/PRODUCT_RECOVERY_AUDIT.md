@@ -120,3 +120,20 @@ Latest local verification against this branch:
 - Compose health returned 200. `/api/voice/capabilities` returned configured flags for both STT locales and TTS; no credential values are exposed. The `/api/voice` proxy and invalid-request handling were smoke checked.
 - The app is running locally on port 8082. Port 8080 remains occupied by the unrelated `spark` service and port 8081 by the earlier Zubaan preview; neither was stopped.
 - Live microphone capture, real Deepgram/Sarvam request validity, audible TTS, acoustic quality, frozen accuracy protocols, and production review gates remain unverified. CI/billing status must be checked again after the follow-up push.
+
+### Follow-up: expanded speech access (28 November 2026)
+
+Per the product owner request, the same-origin gateway now offers Sarvam Saaras v4 transcription for its 22 documented Indian languages plus Indian English; English agreement recognition remains routed to Deepgram. Sarvam Bulbul v3 playback is enabled for its 11 documented languages with explicit recommended speaker IDs. The new `/app/voice` studio is intentionally isolated from agreement understanding: it requires explicit fictional-audio disclosure, uses a user-selected locale, caps recording at 15 seconds, keeps text transient in the page, supports cancel/copy/clear, and permits exact transcript read-back where Bulbul supports the locale. Transcripts in non-Hindi/English locales are not interpreted, approved, or persisted. The agreement workflow remains Hindi/English only until prompts, parser, repair dialogs, and safety evaluation receive language-specific review.
+
+Gateway mocks cover every configured Saaras STT locale and Bulbul TTS locale; this verifies request mapping only. Real credentials, credits, linguistic transcription quality, speaker pronunciation, and physical microphone/speaker operation remain manual checks. The frontend does not receive provider credentials.
+
+Expanded-access verification completed on the rebuilt Docker app:
+
+- `npm run format:check`, `npm run lint`, and `npm run typecheck` passed.
+- `npm test` passed 43 Vitest tests and all 6 mocked Node gateway tests; the provider test visits 22 Sarvam Indic STT locales and all 11 Bulbul TTS locales with fake credentials/upstream responses.
+- `npm run build` passed. `docker compose up -d --build` rebuilt both images; the voice Dockerfile includes the locale catalogue module.
+- `GET /healthz` returned 200. `GET /api/voice/capabilities` reports 23 configured STT locales and 11 configured TTS locales, without credential values. This is configuration presence only, not real provider authentication, credits, or quality validation.
+- `E2E_BASE_URL=http://127.0.0.1:8082 npm run test:e2e` passed 17/17 Playwright tests on the running Docker app. The added tests cover Bengali mock transcription/read-aloud, explicit consent, copy/clear, both themes, the landing CTA, mobile navbar containment, and cancellation of a pending permission prompt.
+- Desktop and mobile screenshots were visually inspected in light/dark themes. The mobile navbar keeps all controls within the 390 px viewport; compact labels preserve accessible names.
+
+The live credentials were not used for upstream requests. Acoustic quality in the expanded languages and voice pronunciation still require human listening checks before claiming production-ready multilingual agreement support.

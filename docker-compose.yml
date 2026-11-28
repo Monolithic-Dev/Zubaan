@@ -24,6 +24,7 @@ services:
       dockerfile: Dockerfile.voice
     environment:
       PORT: "8081"
+      TRUST_PROXY: "true"
       DEEPGRAM_API_KEY: ${DEEPGRAM_API_KEY:-}
       SARVAM_API_KEY: ${SARVAM_API_KEY:-}
     healthcheck:

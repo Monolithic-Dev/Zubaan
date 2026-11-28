@@ -1452,6 +1452,9 @@ export function Settings({
         <button className="secondary" onClick={onVoice}>
           Open voice diagnostics
         </button>
+        <a className="button-link secondary" href="/app/voice">
+          Open multilingual voice studio
+        </a>
         <button
           className="text-button danger-button"
           onClick={() => {
