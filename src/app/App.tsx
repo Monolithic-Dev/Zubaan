@@ -3,6 +3,7 @@ import { AppShell } from "../ui/AppShell";
 import { Home } from "../ui/Home";
 import { Help } from "../ui/Help";
 import { VoicePreflight } from "../ui/VoicePreflight";
+import { SpeechStudio } from "../ui/SpeechStudio";
 import { BrowserAsrAdapter } from "../voice/browserAsr";
 import { BrowserTtsAdapter, selectVoice } from "../voice/browserTts";
 import { browserRecognitionEnvironment } from "../voice/webSpeechTypes";
@@ -59,6 +60,7 @@ export function App() {
         onStart={() => window.location.assign("/app")}
         onDemo={() => window.location.assign("/app/new?demo=1")}
         onHelp={() => window.location.assign("/help")}
+        onVoice={() => window.location.assign("/app/voice")}
       />
     );
   } else if (path === "/app") {
@@ -92,6 +94,8 @@ export function App() {
         onBack={() => window.location.assign("/app/settings")}
       />
     );
+  } else if (path === "/app/voice") {
+    content = <SpeechStudio />;
   } else if (path === "/help") {
     content = <Help onBack={() => window.location.assign("/")} />;
   } else {

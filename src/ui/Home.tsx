@@ -10,10 +10,12 @@ export function Home({
   onStart,
   onDemo,
   onHelp,
+  onVoice,
 }: {
   onStart: () => void;
   onDemo: () => void;
   onHelp: () => void;
+  onVoice: () => void;
 }) {
   return (
     <div className="landing">
@@ -93,6 +95,19 @@ export function Home({
             </span>
             <h3>Choose your language</h3>
             <p>Choose Hindi or English for the fictional work conversation.</p>
+          </article>
+          <article className="card">
+            <span className="feature-icon" aria-hidden="true">
+              <FeatureIcon kind="language" />
+            </span>
+            <h3>Explore more speech languages</h3>
+            <p>
+              Try temporary transcription in 23 languages and spoken playback in
+              11. These tools do not interpret agreement terms.
+            </p>
+            <button className="secondary" onClick={onVoice}>
+              Open voice studio
+            </button>
           </article>
           <article className="card">
             <span className="feature-icon" aria-hidden="true">

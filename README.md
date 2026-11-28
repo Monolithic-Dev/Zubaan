@@ -18,6 +18,7 @@ The prototype supports these routes:
 | `/`                   | Product landing page and fictional example                |
 | `/app`                | Guest workspace                                           |
 | `/app/new`            | New fictional agreement and guided review                 |
+| `/app/voice`          | Temporary speech studio for transcription and spoken text |
 | `/app/records`        | Records explicitly saved in this browser                  |
 | `/app/records/:id`    | Record terms, revision history and export verification    |
 | `/app/settings`       | Local profile, language, motion preference and data reset |
@@ -56,12 +57,14 @@ The static health endpoint returns `ok`; it does not certify speech-provider or 
 
 ## Voice and input modes
 
-- **Hindi speech recognition (STT):** Sarvam Saaras v4 via the private same-origin gateway, in code-mixed mode.
-- **Indian English speech recognition (STT):** Deepgram Nova-3 via the private same-origin gateway.
-- **Spoken read-back (TTS):** Sarvam Bulbul v3 via the gateway, streamed as MP3 to the browser.
+- **Agreement conversation:** bounded term understanding and prompts support Hindi and Indian English only. Hindi speech recognition uses Sarvam Saaras v4 in code-mixed mode; Indian English uses Deepgram Nova-3.
+- **Voice studio transcription:** Sarvam Saaras v4 supports the documented 22 Indian languages plus English. Each turn requires an explicitly selected language; Zubaan does not infer or switch the selected language.
+- **Voice studio read-aloud:** Sarvam Bulbul v3 supports 11 languages: Hindi, Indian English, Bengali, Gujarati, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil and Telugu. The studio reads the exact transcript; it does not translate it.
 - **Typed and sample paths:** keyless fallbacks that still pass through the bounded parser, term validation, revision creation, review and persistence workflow.
 
-Microphone capture requires explicit per-role consent and a secure context such as localhost or HTTPS. Capture is user initiated, limited to 15 seconds and 5 MB, held in memory for one provider request, and not persisted by Zubaan. The selected provider processes speech remotely; use fictional phrases only. Provider terms and account settings govern provider-side retention and processing. Recognition and synthesis can fail; use the visible terms and typed path when they do. Deepgram/Sarvam credentials remain server-side. See [the provider ADR](docs/architecture/ADR-VOICE-PROVIDERS.md).
+Microphone capture requires explicit consent and a secure context such as localhost or HTTPS. It is user initiated, limited to 15 seconds and 5 MB, held in memory for one provider request, and not persisted by Zubaan. The voice studio keeps transcripts only in the current page; users can replay, copy or clear them. Transcripts in languages other than Hindi or English are not interpreted as agreement fields. The selected provider processes speech remotely; use fictional phrases only. Provider terms and account settings govern provider-side retention and processing. Recognition and synthesis can fail; use the visible terms and typed path when they do. Deepgram/Sarvam credentials remain server-side. See [the provider ADR](docs/architecture/ADR-VOICE-PROVIDERS.md).
+
+The available transcription locales are Assamese (`as-IN`), Bengali (`bn-IN`), Bodo (`brx-IN`), Dogri (`doi-IN`), English (India) (`en-IN`), Gujarati (`gu-IN`), Hindi (`hi-IN`), Kannada (`kn-IN`), Konkani (`kok-IN`), Kashmiri (`ks-IN`), Maithili (`mai-IN`), Malayalam (`ml-IN`), Manipuri (`mni-IN`), Marathi (`mr-IN`), Nepali (`ne-IN`), Odia (`od-IN`), Punjabi (`pa-IN`), Sanskrit (`sa-IN`), Santali (`sat-IN`), Sindhi (`sd-IN`), Tamil (`ta-IN`), Telugu (`te-IN`) and Urdu (`ur-IN`). Read-aloud supports Bengali, English (India), Gujarati, Hindi, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil and Telugu.
 
 ## Technology
 
@@ -69,15 +72,15 @@ Microphone capture requires explicit per-role consent and a secure context such 
 <a href="https://techicons.dev/icons/typescript"><img src="https://icon.icepanel.io/Technology/svg/TypeScript.svg" width="36" height="36" alt="TypeScript"></a>
 <a href="https://techicons.dev/icons/docker"><img src="https://icon.icepanel.io/Technology/svg/Docker.svg" width="36" height="36" alt="Docker"></a>
 
-| Layer                  | Technology                                                                                       |
-| ---------------------- | ------------------------------------------------------------------------------------------------ |
-| UI                     | React 19.3.1, TypeScript 6.0.3, Tailwind CSS 4.3.5                                               |
-| Build and tooling      | Vite 8.4.0, Node.js 24.13.0, npm 11.6.2, ESLint, Prettier                                        |
-| Voice                  | Sarvam Saaras v4 (Hindi STT), Deepgram Nova-3 (English STT), Sarvam Bulbul v3 (TTS)              |
-| Domain                 | Bounded Hindi/English number and date parsing, term validation, revision and decision controller |
-| Persistence and export | IndexedDB, Web Crypto SHA-256 snapshots, JSON export                                             |
-| Tests                  | Vitest 5.1.2, Playwright 1.65.1                                                                  |
-| Runtime                | Digest-pinned Node voice gateway and unprivileged Nginx web container                            |
+| Layer                  | Technology                                                                                                                                |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| UI                     | React 19.3.1, TypeScript 6.0.3, Tailwind CSS 4.3.5                                                                                        |
+| Build and tooling      | Vite 8.4.0, Node.js 24.13.0, npm 11.6.2, ESLint, Prettier                                                                                 |
+| Voice                  | Sarvam Saaras v4 (23 transcription languages), Deepgram Nova-3 (Indian English agreement STT), Sarvam Bulbul v3 (11 read-aloud languages) |
+| Domain                 | Bounded Hindi/English number and date parsing, term validation, revision and decision controller                                          |
+| Persistence and export | IndexedDB, Web Crypto SHA-256 snapshots, JSON export                                                                                      |
+| Tests                  | Vitest 5.1.2, Playwright 1.65.1                                                                                                           |
+| Runtime                | Digest-pinned Node voice gateway and unprivileged Nginx web container                                                                     |
 
 Icons in this section link to TechIcons. The application has no runtime dependency on the icon host or external fonts.
 
@@ -150,7 +153,7 @@ All names and work terms in the demo should be fictional. Role selection and acc
 - The on-screen amendment path currently covers the payment due date.
 - Declining shared review now offers a fresh worker-only draft. It reuses the displayed terms only; the new record ID, session, decisions, consents and shared revision history are separate. The worker must review and save it again.
 - After two shared role decisions, control returns to the worker for the final shared-save choice. A hirer cannot save the shared record on the worker’s behalf.
-- Hindi STT uses Sarvam Saaras v4, English STT uses Deepgram Nova-3, and TTS uses Sarvam Bulbul v3 through the private gateway. `.env` keys are optional for local startup; live provider flows require valid keys and account access.
+- Agreement understanding remains Hindi/English only. The separate voice studio supports transcription in 23 configured provider locales and exact-text playback in the 11 documented Bulbul locales. It does not translate speech or interpret extended-language transcripts as agreement terms. `.env` keys are optional for local startup; live provider flows require valid keys and account access.
 - Physical microphone and speaker tests on branded desktop Chrome, provider degradation benchmarks, the 40-utterance protocol, and field validation remain pending. CI transcripts are not live-speech evidence.
 - Login/signup, cross-device sync and the payment ledger are intentionally absent. No worker's real personal data should be entered.
 

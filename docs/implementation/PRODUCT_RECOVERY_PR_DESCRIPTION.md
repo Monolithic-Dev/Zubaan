@@ -7,6 +7,7 @@
 - Add local preferences, saved-record navigation, deep-link handling, reset confirmation, and truthful privacy/product limitations. Remove fake account affordances.
 - Enforce distinct current-revision role review. Hide hirer terms until that role opts in, require worker choice for final shared save, and provide a new worker-only session after shared decline without carrying shared decisions or history.
 - Fix Unicode tokenization and bounded Hindi/Hinglish compound amount extraction. Add unit and Playwright coverage and the product recovery audit.
+- Expand configured speech coverage to all 23 Saaras v4 locales (22 Indian languages plus English) and Bulbul v3's 11 playback languages. Add an explicitly separate multilingual studio with short-lived transcription, transcript copy/clear, and exact-text speech playback; additional-language transcripts never enter agreement parsing or persistence.
 
 ## Root cause
 
@@ -14,7 +15,8 @@ The landing page and preflight were the only reachable product screens. Existing
 
 ## Architecture and scope
 
-- A same-origin, server-side speech gateway uses Sarvam Saaras v4 for Hindi STT, Deepgram Nova-3 for Indian English STT, and Sarvam Bulbul v3 for TTS. Provider keys are loaded from ignored `.env` values into only the gateway service, never the browser bundle.
+- A same-origin, server-side speech gateway uses Sarvam Saaras v4 for Hindi and the expanded Indic transcription locales, Deepgram Nova-3 for Indian English agreement STT, and Sarvam Bulbul v3 for its 11 documented playback languages. Provider keys are loaded from ignored `.env` values into only the gateway service, never the browser bundle.
+- Agreement understanding remains bounded to Hindi and English. The additional locales are available only in a separate transcript/replay tool and are not interpreted as agreement terms.
 - Capture requires per-role consent, is limited to 15 seconds and 5 MB, and is not persisted by Zubaan. Speech text/audio is sent to the selected provider only after a user action. Typed/sample workflows continue when a key or provider is unavailable.
 - Data stays in browser IndexedDB. Role labels and decisions are self-declared and do not prove identity, legal consent, work, or payment.
 - The supported parser is deliberately bounded. Unrecognized names, work descriptions, dates, or ambiguous fields require user confirmation. The amendment UI currently covers payment due date.
@@ -26,9 +28,9 @@ The landing page and preflight were the only reachable product screens. Existing
 - `npm run typecheck`
 - `npm test`
 - `npm run build`
-- `npm run test:e2e` against the rebuilt Docker image at `http://127.0.0.1:8082` (13/13 Playwright tests).
-- `npm test` passes 43 unit tests and six mocked gateway tests for routing, TTS output, validation, and no-key fallback. Mocks use no real credentials and make no paid provider calls.
-- Docker health check returned 200. `/api/voice/capabilities` reports both configured STT locales and TTS; this confirms environment wiring only, not credential validity or provider account access.
+- `npm run test:e2e` against the rebuilt Docker image at `http://127.0.0.1:8082` (17/17 Playwright tests), covering multilingual capture/playback, both themes, mobile navigation, landing entry, and permission cancellation.
+- `npm test` passes 43 unit tests and six mocked gateway tests. The provider mock test exercises all 22 Sarvam Indic STT locales plus all 11 Bulbul TTS locales with no real credentials or paid provider calls.
+- Docker health returned 200. `/api/voice/capabilities` reports all 23 transcription locales and 11 read-aloud locales configured; this confirms environment wiring only, not credential validity, account entitlement, accuracy, or provider account access.
 
 The physical microphone and audible TTS protocol, 50-case P0 accuracy benchmark, 40-live-attempt protocol, and submission assets remain pending. They are not represented by automated/browser-mocked tests.
 
