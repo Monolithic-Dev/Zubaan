@@ -227,6 +227,91 @@ test("shared review requires two current-version rate-unit checks and separate d
   await expect(page.getByText("WORKER + HIRER")).toBeVisible();
 });
 
+test("shared-review controls stay separated and inside the card at responsive widths", async ({
+  page,
+}) => {
+  await page.goto("/app/new?demo=1");
+  await page.getByRole("button", { name: "Review these terms" }).click();
+  await page.getByRole("button", { name: "I reviewed these terms" }).click();
+  await page
+    .getByRole("button", { name: "Invite the other role to review" })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: /Worker review/ }),
+  ).toBeVisible();
+  await page
+    .getByLabel(/What is the amount for one full day/)
+    .fill("700 per day");
+
+  const reviewCard = page.locator(".product-card").filter({
+    has: page.getByLabel(/What is the amount for one full day/),
+  });
+  for (const width of [960, 768, 390, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const theme of ["light", "dark"]) {
+      const currentTheme = await page
+        .locator("html")
+        .getAttribute("data-theme");
+      if (currentTheme !== theme) {
+        await page
+          .getByRole("button", {
+            name:
+              currentTheme === "dark"
+                ? "Switch to light theme"
+                : "Switch to dark theme",
+          })
+          .click();
+        await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+      }
+      const cardBounds = await reviewCard.boundingBox();
+      const controls = await reviewCard
+        .locator(
+          ".review-check input, .review-actions button, .review-stop-actions button",
+        )
+        .evaluateAll((elements) =>
+          elements.map((element) => {
+            const rect = element.getBoundingClientRect();
+            return {
+              left: rect.left,
+              right: rect.right,
+              top: rect.top,
+              bottom: rect.bottom,
+            };
+          }),
+        );
+      expect(cardBounds).not.toBeNull();
+      expect(
+        controls.every(
+          (rect) =>
+            rect.left >= cardBounds!.x - 1 &&
+            rect.right <= cardBounds!.x + cardBounds!.width + 1 &&
+            rect.top >= cardBounds!.y - 1 &&
+            rect.bottom <= cardBounds!.y + cardBounds!.height + 1 &&
+            rect.bottom > rect.top,
+        ),
+        `controls must stay inside the review card at ${width}px in ${theme}: ${JSON.stringify({ cardBounds, controls })}`,
+      ).toBe(true);
+      for (let i = 0; i < controls.length; i += 1) {
+        for (let j = i + 1; j < controls.length; j += 1) {
+          const a = controls[i]!;
+          const b = controls[j]!;
+          const overlaps =
+            a.left < b.right &&
+            a.right > b.left &&
+            a.top < b.bottom &&
+            a.bottom > b.top;
+          expect(overlaps, `controls ${i} and ${j} overlap at ${width}px`).toBe(
+            false,
+          );
+        }
+      }
+      expect(
+        await page.locator("body").evaluate((body) => body.scrollWidth),
+      ).toBeLessThanOrEqual(width);
+    }
+  }
+});
+
 test("a changed payment date creates revision 2 and requires fresh role decisions", async ({
   page,
 }) => {
