@@ -23,6 +23,7 @@ export type StableStage =
   | "REPAIRING"
   | "ONE_ACCEPTED"
   | "BOTH_ACCEPTED"
+  | "DECLINED"
   | "PERSONAL_SAVED"
   | "SHARED_SAVED"
   | "DISCARDED";
@@ -51,6 +52,7 @@ export type Action =
       at: string;
       source: Source;
     }
+  | { type: "BEGIN_TEXT_SESSION" }
   | {
       type: "SET_FIELDS";
       fields: Partial<Terms>;
@@ -67,8 +69,10 @@ export type Action =
   | { type: "CONFIRM_PERSONAL"; review: PersonalReview }
   | { type: "OPEN_SHARED" }
   | { type: "HANDOVER"; role: Role }
+  | { type: "RETURN_TO_WORKER_SAVE" }
   | { type: "CHECK"; match: boolean; source: Source }
   | { type: "DECIDE"; outcome: "ACCEPT" | "DECLINE"; decision: unknown }
+  | { type: "SAVED" }
   | { type: "DISCARD" };
 export function createSession(input: {
   sessionId: UUID;
@@ -98,6 +102,8 @@ export function createSession(input: {
 }
 export function reduce(state: SessionState, action: Action): SessionState {
   switch (action.type) {
+    case "BEGIN_TEXT_SESSION":
+      return state.stage === "CONSENT" ? { ...state, stage: "DRAFT" } : state;
     case "GRANT_CONSENT":
       return {
         ...state,
@@ -139,7 +145,15 @@ export function reduce(state: SessionState, action: Action): SessionState {
     case "CONFIRM_READBACK":
       return {
         ...state,
-        stage: state.role === "WORKER" ? "PERSONAL_READY" : "REVIEWING",
+        stage:
+          state.consents.some(
+            (consent) =>
+              consent.scope === "SHARED_REVIEW" &&
+              consent.role === state.role &&
+              consent.sessionId === state.sessionId,
+          ) || state.role === "HIRER"
+            ? "REVIEWING"
+            : "PERSONAL_READY",
       };
     case "CONFIRM_PERSONAL":
       return {
@@ -156,6 +170,13 @@ export function reduce(state: SessionState, action: Action): SessionState {
         generation: state.generation + 1,
         stage: "REVIEWING",
       };
+    case "RETURN_TO_WORKER_SAVE":
+      return {
+        ...state,
+        role: "WORKER",
+        generation: state.generation + 1,
+        stage: "BOTH_ACCEPTED",
+      };
     case "CHECK":
       return {
         ...state,
@@ -166,16 +187,29 @@ export function reduce(state: SessionState, action: Action): SessionState {
       if (action.outcome === "DECLINE")
         return {
           ...state,
-          stage: "DISCARDED",
+          stage: "DECLINED",
           generation: state.generation + 1,
         };
       return {
         ...state,
         decisions: [...state.decisions, action.decision as Decision],
-        stage: state.decisions.length ? "BOTH_ACCEPTED" : "ONE_ACCEPTED",
+        stage:
+          state.decisions.filter(
+            (decision) =>
+              decision.revisionDigest === state.currentDigest &&
+              decision.outcome === "ACCEPT",
+          ).length >= 1
+            ? "BOTH_ACCEPTED"
+            : "ONE_ACCEPTED",
       };
     case "DISCARD":
       return { ...state, stage: "DISCARDED", generation: state.generation + 1 };
+    case "SAVED":
+      return {
+        ...state,
+        stage:
+          state.stage === "BOTH_ACCEPTED" ? "SHARED_SAVED" : "PERSONAL_SAVED",
+      };
     default:
       return state;
   }

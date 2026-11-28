@@ -1,0 +1,1433 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { Locale, RecordAggregate, Terms } from "../domain/types";
+import { createSessionController } from "../app/sessionController";
+import { DEMO_REFERENCE_DATE } from "../app/config";
+import { createRecordRepository } from "../persistence/recordRepository";
+import { BrowserAsrAdapter } from "../voice/browserAsr";
+import { browserRecognitionEnvironment } from "../voice/webSpeechTypes";
+import type { AsrEvent, TurnContext } from "../voice/types";
+import { readbackText } from "../dialogue/prompts";
+import { makeExport, toDownloadText, verifyExport } from "../export/snapshot";
+import { extractAnswer } from "../nlp/answer";
+import { BrowserTtsAdapter, selectVoice } from "../voice/browserTts";
+
+const newId = () => {
+  if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();
+  if (!globalThis.crypto?.getRandomValues) return "";
+  const bytes = globalThis.crypto.getRandomValues(new Uint8Array(16));
+  bytes[6] = (bytes[6]! & 0x0f) | 0x40;
+  bytes[8] = (bytes[8]! & 0x3f) | 0x80;
+  const hex = [...bytes]
+    .map((byte) => byte.toString(16).padStart(2, "0"))
+    .join("");
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+};
+function currentRevisionKey(value: ReturnType<Controller["snapshot"]>) {
+  return `${value?.sessionId ?? ""}:${value?.currentDigest ?? ""}`;
+}
+const now = () => new Date().toISOString();
+const money = (paise: number) => `₹${(paise / 100).toLocaleString("en-IN")}`;
+const exampleTerms: Terms = {
+  workerAlias: "Raju",
+  hirerAlias: "Suresh",
+  workLabel: "painting",
+  startDate: "2026-12-07",
+  plannedDays: 3,
+  dailyRatePaise: 70000,
+  rateUnit: "DAY",
+  proposedAdvancePaise: 50000,
+  paymentDueDate: "2026-12-13",
+  currency: "INR",
+};
+
+export function makeRepository() {
+  return createRecordRepository({ newId });
+}
+
+export function Workspace({ onNew }: { onNew: () => void }) {
+  const alias = localStorage.getItem("zubaan-profile-v1")?.trim();
+  return (
+    <section className="product-page workspace-page">
+      <p className="eyebrow">Your workspace · guest mode</p>
+      <h1>
+        {alias ? `Welcome, ${alias}.` : "Make the important terms clear."}
+      </h1>
+      <p className="lead">
+        Start a fictional work conversation, review its terms together, and keep
+        a local record only when you choose.
+      </p>
+      <div className="product-actions">
+        <button onClick={onNew}>Start a work agreement</button>
+        <a className="button-link secondary" href="/app/records">
+          My agreements
+        </a>
+        <a className="button-link secondary" href="/app/settings">
+          Settings
+        </a>
+      </div>
+      <div className="product-grid">
+        <article className="product-card">
+          <span className="step-number">01</span>
+          <h2>Speak or type the offer</h2>
+          <p>
+            Hindi and English browser recognition, typed phrases, and a
+            fictional sample all enter the same bounded term workflow.
+          </p>
+        </article>
+        <article className="product-card">
+          <span className="step-number">02</span>
+          <h2>Check what each number means</h2>
+          <p>
+            Review the rate unit, planned total, proposed advance, work dates,
+            and payment date before either role decides.
+          </p>
+        </article>
+        <article className="product-card">
+          <span className="step-number">03</span>
+          <h2>Keep or share by choice</h2>
+          <p>
+            Save a personal record or invite a separate role review. Records
+            stay in this browser on this device.
+          </p>
+        </article>
+      </div>
+      <p className="privacy-note">
+        Fictional demonstration only. Role labels are self-declared and do not
+        verify identity or legal consent. No payment is recorded or verified.
+      </p>
+    </section>
+  );
+}
+
+type Controller = ReturnType<typeof createSessionController>;
+export function AgreementFlow({
+  repo,
+  onSaved,
+}: {
+  repo: ReturnType<typeof makeRepository>;
+  onSaved: (id: string) => void;
+}) {
+  const controller = useMemo(
+    () =>
+      createSessionController({
+        repo,
+        newId,
+        now,
+        referenceDate: DEMO_REFERENCE_DATE,
+      }),
+    [repo],
+  );
+  const [state, setState] = useState(controller.snapshot());
+  const [locale, setLocale] = useState<Locale>(
+    localStorage.getItem("zubaan-locale-v1") === "en-IN" ? "en-IN" : "hi-IN",
+  );
+  const [phrase, setPhrase] = useState("");
+  const [phraseSource, setPhraseSource] = useState<
+    "SAMPLE" | "TEXT" | "LIVE_ASR" | "MANUAL"
+  >("MANUAL");
+  const [listening, setListening] = useState(false);
+  const [micConsent, setMicConsent] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const demoLoaded = useRef(false);
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+  const [form, setForm] = useState<Partial<Terms>>({});
+  const [answer, setAnswer] = useState("");
+  const [asr] = useState(
+    () => new BrowserAsrAdapter(browserRecognitionEnvironment()),
+  );
+  const [tts] = useState(
+    () =>
+      new BrowserTtsAdapter(
+        "speechSynthesis" in window ? window.speechSynthesis : null,
+      ),
+  );
+  const [ttsPlayedKey, setTtsPlayedKey] = useState<string | null>(null);
+  const revisionKey = currentRevisionKey(state);
+  const ttsPlayed = ttsPlayedKey === revisionKey;
+  useEffect(() => {
+    tts.cancel();
+  }, [revisionKey, state?.role, tts]);
+  useEffect(() => {
+    const unsubscribe = controller.subscribe(() =>
+      setState(controller.snapshot()),
+    );
+    return () => {
+      unsubscribe();
+    };
+  }, [controller]);
+  useEffect(
+    () => () => {
+      asr.abort();
+      controller.dispose();
+    },
+    [asr, controller],
+  );
+
+  const start = async () => {
+    setError("");
+    if (!newId()) {
+      setError(
+        "Secure browser identifiers are unavailable. Open the app on localhost or HTTPS before creating a record.",
+      );
+      return;
+    }
+    const result = await controller.start(locale);
+    if (!result.ok)
+      setError(
+        "Browser storage could not be opened. Your work has not been saved.",
+      );
+  };
+  useEffect(() => {
+    if (window.location.search !== "?demo=1" || demoLoaded.current || state)
+      return;
+    demoLoaded.current = true;
+    void (async () => {
+      if (!newId()) {
+        setError(
+          "Secure browser identifiers are unavailable. Open the app on localhost or HTTPS before creating a record.",
+        );
+        return;
+      }
+      const result = await controller.start(locale);
+      if (!result.ok) {
+        setError(
+          "Browser storage could not be opened. The demo was not started.",
+        );
+        return;
+      }
+      controller.submitText(
+        "Teen din painting, saat sau rupaye roz, paanch sau advance.",
+        "SAMPLE",
+      );
+      setPhrase("Teen din painting, saat sau rupaye roz, paanch sau advance.");
+      setPhraseSource("SAMPLE");
+      setForm(exampleTerms);
+      setMessage(
+        "Fictional sample loaded. Confirm every field; the sample is not an agreement.",
+      );
+    })();
+  }, [controller, locale, state]);
+  const setField = <K extends keyof Terms>(key: K, value: Terms[K]) =>
+    setForm((current) => ({ ...current, [key]: value }));
+  const submitPhrase = (text: string, source: "SAMPLE" | "TEXT") => {
+    setError("");
+    if (controller.snapshot()?.stage === "CONSENT")
+      controller.beginTextSession();
+    const result = controller.submitText(text, source);
+    if (!result.ok) {
+      setError(
+        "We could not use that phrase. Try a shorter fictional description or enter the details below.",
+      );
+      return;
+    }
+    setPhrase(text);
+    setPhraseSource(source);
+    if (source === "SAMPLE") setForm(exampleTerms);
+    else
+      setForm((current) => ({
+        ...current,
+        ...(controller.snapshot()?.draft ?? {}),
+        rateUnit: "DAY",
+        currency: "INR",
+      }));
+    setMessage(
+      source === "SAMPLE"
+        ? "Fictional example loaded. Review every field before continuing."
+        : "Phrase received. Confirm the unresolved details in the form; no term is inferred silently.",
+    );
+  };
+  const listen = (expected: "PROPOSAL" | "CHECK" = "PROPOSAL") => {
+    const current = controller.snapshot();
+    if (!current) return;
+    const hasMicConsent = current.consents.some(
+      (c) => c.scope === "MIC" && c.role === current.role,
+    );
+    if (!hasMicConsent && !micConsent) {
+      setError("Give microphone consent for this role before capture.");
+      return;
+    }
+    if (!hasMicConsent) controller.grantConsent("MIC");
+    const updated = controller.snapshot()!;
+    const context: TurnContext = {
+      sessionId: updated.sessionId,
+      generation: updated.generation,
+      turnId: newId(),
+      role: updated.role,
+      locale: updated.locale,
+      revisionId: updated.revisions.at(-1)?.revisionId ?? null,
+      revisionDigest: updated.currentDigest,
+      expected,
+      source: "LIVE_ASR",
+      expectedField: null,
+      checkKey: expected === "CHECK" ? "RATE_UNIT" : null,
+      eventId: null,
+      eventDigest: null,
+      referenceDate: updated.referenceDate,
+    };
+    setError("");
+    setListening(true);
+    setMessage(
+      "Listening through your browser speech service. It may send microphone audio to its provider.",
+    );
+    const result = asr.start(context, (event: AsrEvent) => {
+      if (event.type === "INTERIM")
+        setMessage(event.text ? `Listening: ${event.text}` : "Listening…");
+      if (event.type === "FINAL") {
+        setListening(false);
+        if (expected === "CHECK") {
+          const result = controller.check(
+            extractAnswer(event.input.text, "LIVE_ASR"),
+            context,
+          );
+          if (!result.ok) {
+            setMessage(
+              "I could not confirm the daily amount and unit from that response. Review the terms, then try again or type your answer.",
+            );
+          } else {
+            setMessage(
+              "Daily rate and unit match this version. That check is separate from accepting it.",
+            );
+          }
+          return;
+        }
+        const accepted = controller.submitVoice(event.input, context);
+        if (!accepted.ok) {
+          setError(
+            "This voice turn could not be applied. You can type the phrase instead.",
+          );
+          return;
+        }
+        setPhrase(event.input.text);
+        setPhraseSource("LIVE_ASR");
+        setForm((current) => ({
+          ...current,
+          ...(controller.snapshot()?.draft ?? {}),
+          rateUnit: "DAY",
+          currency: "INR",
+        }));
+        setMessage(
+          "Final transcript received. Check all terms below; recognition does not confirm agreement.",
+        );
+      }
+      if (event.type === "ERROR") {
+        setListening(false);
+        setError(
+          `Voice input failed (${event.code}). Try again or use typed input.`,
+        );
+      }
+      if (event.type === "ENDED") setListening(false);
+    });
+    if (!result.ok) {
+      setListening(false);
+      setError(
+        `Voice input could not start (${result.code}). Use typed input or the sample.`,
+      );
+    }
+  };
+  const submitTerms = () => {
+    setError("");
+    const data: Partial<Terms> = { ...form, rateUnit: "DAY", currency: "INR" };
+    for (const key of Object.keys(data) as (keyof Terms)[]) {
+      const source =
+        phraseSource === "SAMPLE" ||
+        (phraseSource !== "MANUAL" &&
+          controller.snapshot()?.draft[key] !== undefined)
+          ? phraseSource
+          : "MANUAL";
+      const result = controller.submitManual(key, data[key], source);
+      if (!result.ok) {
+        setError("Some terms are not ready. Check each field and try again.");
+        return;
+      }
+    }
+    setBusy(true);
+    void controller.prepare().then((result) => {
+      setBusy(false);
+      if (!result.ok) setError("These terms need correction before read-back.");
+    });
+  };
+  const submitCheck = () => {
+    const result = controller.check(extractAnswer(answer.trim(), "TEXT"));
+    if (!result.ok) {
+      setMessage(
+        "That answer does not yet show the amount for one full day. Review the daily rate and try again.",
+      );
+      setAnswer("");
+    } else {
+      setMessage(
+        "Daily rate and unit match this version. That check is separate from accepting it.",
+      );
+      setAnswer("");
+    }
+  };
+  const accept = () => {
+    const result = controller.decide("ACCEPT");
+    if (!result.ok)
+      setError(
+        "Review, consent, and the rate-unit check are required before this decision.",
+      );
+  };
+  const speakReadback = async () => {
+    if (!terms || !state) return;
+    const rev = state.revisions.at(-1);
+    const voice = selectVoice(tts.voices(), state.locale);
+    if (!voice) {
+      setError(
+        `No ${state.locale} browser voice is available. Read the visible terms instead.`,
+      );
+      return;
+    }
+    const token = {
+      sessionId: state.sessionId,
+      generation: state.generation,
+      turnId: newId(),
+      expected: "READBACK" as const,
+      role: state.role,
+      locale: state.locale,
+      revisionId: rev?.revisionId ?? null,
+      revisionDigest: state.currentDigest,
+      eventId: null,
+      eventDigest: null,
+    };
+    setError("");
+    setMessage(
+      `Speaking this revision with ${voice.name}. Your browser voice may process the text remotely.`,
+    );
+    const spoken = await tts.speak(
+      readbackText(terms, state.locale),
+      state.locale,
+      token,
+    );
+    if (spoken.ok) {
+      setTtsPlayedKey(revisionKey);
+      setMessage(
+        "The browser reported playback complete. Confirm that you heard and reviewed the current version.",
+      );
+    } else
+      setError(
+        `Spoken read-back failed (${spoken.code}). Review the visible text or try again.`,
+      );
+  };
+  const save = async () => {
+    controller.grantConsent("SAVE");
+    setBusy(true);
+    setError("");
+    const result = await controller.save();
+    setBusy(false);
+    if (!result.ok)
+      setError(
+        "The record was not saved. Your browser may be out of storage or the record is not ready.",
+      );
+    else onSaved(controller.snapshot()?.recordId ?? "");
+  };
+  const current = state;
+  const currentHasMicConsent =
+    !!current &&
+    current.consents.some(
+      (consent) => consent.scope === "MIC" && consent.role === current.role,
+    );
+  const currentHasSharedConsent =
+    !!current &&
+    current.consents.some(
+      (consent) =>
+        consent.scope === "SHARED_REVIEW" &&
+        consent.role === current.role &&
+        consent.sessionId === current.sessionId,
+    );
+  if (!current)
+    return (
+      <section className="product-page">
+        <a className="button-link secondary" href="/app">
+          ← Workspace
+        </a>
+        <p className="eyebrow">New fictional agreement</p>
+        <h1>Start with a work proposal.</h1>
+        <p className="lead">
+          Choose a language. No account is needed, and nothing is saved unless
+          you explicitly ask.
+        </p>
+        <div className="product-card">
+          <label htmlFor="locale">Conversation language</label>
+          <select
+            id="locale"
+            value={locale}
+            onChange={(event) => setLocale(event.target.value as Locale)}
+          >
+            <option value="hi-IN">हिन्दी</option>
+            <option value="en-IN">English</option>
+          </select>
+          <button onClick={() => void start()}>Continue as guest</button>
+          {error && <p role="alert">{error}</p>}
+        </div>
+      </section>
+    );
+
+  const terms = current.revisions.at(-1)?.terms;
+  const total = terms ? money(terms.dailyRatePaise * terms.plannedDays) : null;
+  return (
+    <section className="product-page agreement-page">
+      <a className="button-link secondary" href="/app">
+        ← Workspace
+      </a>
+      <p className="eyebrow">
+        Fictional agreement · {current.role === "WORKER" ? "Worker" : "Hirer"}{" "}
+        role · {current.locale}
+      </p>
+      <h1>
+        {current.stage === "CONSENT" || current.stage === "DRAFT"
+          ? "Tell us what was proposed."
+          : current.stage === "READBACK"
+            ? "Review the exact terms."
+            : current.stage === "PERSONAL_READY"
+              ? "Choose what happens next."
+              : current.stage === "ONE_ACCEPTED"
+                ? "One role has reviewed this version."
+                : current.stage === "BOTH_ACCEPTED"
+                  ? "Both roles reviewed this version."
+                  : current.stage === "DECLINED"
+                    ? "Shared review stopped."
+                    : current.stage.includes("SAVED")
+                      ? "Your record is saved."
+                      : "Review this version together."}
+      </h1>
+      <p className="lead">
+        Every name and work detail here is fictional. A role confirmation is not
+        identity verification, a legal signature, or proof of payment.
+      </p>
+      {error && (
+        <p className="alert" role="alert">
+          {error}
+        </p>
+      )}
+      {message && (
+        <p className="notice" role="status" aria-live="polite">
+          {message}
+        </p>
+      )}
+      {(current.stage === "CONSENT" || current.stage === "DRAFT") && (
+        <div className="product-card">
+          <h2>Start with one phrase</h2>
+          <p>
+            Microphone audio may be processed by your browser’s speech provider.
+            Typed and sample modes remain available. Raw audio is not saved by
+            Zubaan.
+          </p>
+          <label className="check-label">
+            <input
+              type="checkbox"
+              checked={micConsent}
+              onChange={(e) => setMicConsent(e.target.checked)}
+            />
+            I understand and agree to use browser speech recognition for this
+            fictional turn.
+          </label>
+          <div className="product-actions">
+            {listening ? (
+              <button
+                className="secondary"
+                onClick={() => {
+                  asr.abort();
+                  setListening(false);
+                  setMessage("Voice capture cancelled.");
+                }}
+              >
+                Stop listening
+              </button>
+            ) : (
+              <button
+                onClick={() => listen("PROPOSAL")}
+                disabled={
+                  !asr.capabilities().supported ||
+                  (!micConsent && !currentHasMicConsent)
+                }
+              >
+                {asr.capabilities().supported
+                  ? "Speak a proposal"
+                  : "Microphone unavailable"}
+              </button>
+            )}
+            <button
+              className="secondary"
+              onClick={() =>
+                submitPhrase(
+                  "Teen din painting, saat sau rupaye roz, paanch sau advance.",
+                  "SAMPLE",
+                )
+              }
+            >
+              Try fictional sample
+            </button>
+          </div>
+          <label htmlFor="proposal-phrase">Or type what was proposed</label>
+          <textarea
+            id="proposal-phrase"
+            rows={3}
+            maxLength={500}
+            value={phrase}
+            onChange={(e) => setPhrase(e.target.value)}
+            placeholder="For example: three days of painting at seven hundred rupees per day"
+          />
+          <button
+            className="secondary"
+            onClick={() => submitPhrase(phrase, "TEXT")}
+            disabled={!phrase.trim()}
+          >
+            Use this phrase
+          </button>
+        </div>
+      )}
+      {(current.stage === "DRAFT" ||
+        (current.stage === "READBACK" && !terms)) && (
+        <div className="product-card">
+          <h2>Confirm the details</h2>
+          <p>
+            Fill any missing information. Dates use YYYY-MM-DD so the record is
+            unambiguous.
+          </p>
+          <div className="terms-form">
+            <label>
+              Worker name
+              <input
+                value={String(
+                  form.workerAlias ?? current.draft.workerAlias ?? "",
+                )}
+                onChange={(e) => setField("workerAlias", e.target.value)}
+              />
+            </label>
+            <label>
+              Hirer name
+              <input
+                value={String(
+                  form.hirerAlias ?? current.draft.hirerAlias ?? "",
+                )}
+                onChange={(e) => setField("hirerAlias", e.target.value)}
+              />
+            </label>
+            <label>
+              Work description
+              <input
+                value={String(form.workLabel ?? current.draft.workLabel ?? "")}
+                onChange={(e) => setField("workLabel", e.target.value)}
+              />
+            </label>
+            <label>
+              Start date
+              <input
+                type="date"
+                value={String(form.startDate ?? current.draft.startDate ?? "")}
+                onChange={(e) => setField("startDate", e.target.value)}
+              />
+            </label>
+            <label>
+              Whole days
+              <input
+                type="number"
+                min="1"
+                max="30"
+                value={String(
+                  form.plannedDays ?? current.draft.plannedDays ?? "",
+                )}
+                onChange={(e) =>
+                  setField("plannedDays", Number(e.target.value))
+                }
+              />
+            </label>
+            <label>
+              Daily rate (₹)
+              <input
+                type="number"
+                min="1"
+                step="0.01"
+                value={
+                  form.dailyRatePaise !== undefined
+                    ? form.dailyRatePaise / 100
+                    : current.draft.dailyRatePaise !== undefined
+                      ? current.draft.dailyRatePaise / 100
+                      : ""
+                }
+                onChange={(e) =>
+                  setField(
+                    "dailyRatePaise",
+                    Math.round(Number(e.target.value) * 100),
+                  )
+                }
+              />
+            </label>
+            <label>
+              Proposed advance (₹)
+              <input
+                type="number"
+                min="0"
+                step="0.01"
+                value={
+                  form.proposedAdvancePaise !== undefined
+                    ? form.proposedAdvancePaise / 100
+                    : ""
+                }
+                onChange={(e) =>
+                  setField(
+                    "proposedAdvancePaise",
+                    Math.round(Number(e.target.value) * 100),
+                  )
+                }
+              />
+            </label>
+            <label>
+              Payment due date
+              <input
+                type="date"
+                value={String(form.paymentDueDate ?? "")}
+                onChange={(e) => setField("paymentDueDate", e.target.value)}
+              />
+            </label>
+          </div>
+          <button onClick={submitTerms} disabled={busy}>
+            {busy ? "Preparing read-back…" : "Review these terms"}
+          </button>
+        </div>
+      )}
+      {current.stage === "READBACK" && terms && (
+        <div className="product-card readback-card">
+          <h2>
+            Version {current.revisions.at(-1)?.revisionNo} · complete term
+            read-back
+          </h2>
+          <p>{readbackText(terms, current.locale)}</p>
+          <dl className="term-summary">
+            <div>
+              <dt>Daily rate</dt>
+              <dd>{money(terms.dailyRatePaise)} / day</dd>
+            </div>
+            <div>
+              <dt>Planned total</dt>
+              <dd>{total}</dd>
+            </div>
+            <div>
+              <dt>Advance</dt>
+              <dd>
+                {money(terms.proposedAdvancePaise)} proposed · not received
+              </dd>
+            </div>
+            <div>
+              <dt>Payment due</dt>
+              <dd>{terms.paymentDueDate}</dd>
+            </div>
+          </dl>
+          <p className="privacy-note">
+            The planned total assumes every planned day is worked. It is not a
+            payment balance.
+          </p>
+          <div className="product-actions">
+            <button className="secondary" onClick={() => void speakReadback()}>
+              Play spoken read-back
+            </button>
+            <button
+              onClick={() => {
+                const r = controller.confirmReadback(
+                  ttsPlayed ? "TTS" : "TEXT",
+                );
+                if (!r.ok)
+                  setError(
+                    "The read-back is no longer current. Please review the latest version.",
+                  );
+                else setMessage("Review recorded. This is not acceptance.");
+              }}
+            >
+              I reviewed these terms
+            </button>
+          </div>
+        </div>
+      )}
+      {current.stage === "PERSONAL_READY" && (
+        <div className="product-card">
+          <h2>Keep this on your device?</h2>
+          <p>
+            No record is saved until you choose. Saving creates a fictional
+            personal record in this browser’s local database.
+          </p>
+          <div className="product-actions">
+            <button
+              onClick={() => {
+                controller.confirmPersonal();
+                void save();
+              }}
+              disabled={busy}
+            >
+              {busy ? "Saving…" : "Save personal record"}
+            </button>
+            <button
+              className="secondary"
+              onClick={() => {
+                const reviewed = controller.confirmPersonal();
+                if (!reviewed.ok) {
+                  setError(
+                    "Review the current terms before inviting another role.",
+                  );
+                  return;
+                }
+                controller.grantConsent("SHARED_REVIEW");
+                const r = controller.openSharedReview();
+                if (!r.ok)
+                  setError(
+                    `Shared review could not start (${r.messageKey}). The personal option remains available.`,
+                  );
+              }}
+            >
+              Invite the other role to review
+            </button>
+            <button
+              className="text-button"
+              onClick={() => controller.discard()}
+            >
+              Discard without saving
+            </button>
+          </div>
+          <p className="privacy-note">
+            If the other person does not participate, this personal path is
+            still available.
+          </p>
+        </div>
+      )}
+      {(current.stage === "REVIEWING" || current.stage === "REPAIRING") && (
+        <div className="product-card">
+          <h2>
+            {current.role === "WORKER" ? "Worker review" : "Hirer review"} ·
+            revision {current.revisions.at(-1)?.revisionNo}
+          </h2>
+          {current.role === "HIRER" && !currentHasSharedConsent && (
+            <div className="notice">
+              <p>
+                Only continue if you voluntarily agree to review these fictional
+                terms. This role label does not verify identity.
+              </p>
+              <button onClick={() => controller.grantConsent("SHARED_REVIEW")}>
+                I agree to review this version
+              </button>
+            </div>
+          )}
+          {(current.role === "WORKER" || currentHasSharedConsent) && (
+            <>
+              <p>{readbackText(terms!, current.locale)}</p>
+              {!currentHasMicConsent && (
+                <label className="check-label">
+                  <input
+                    type="checkbox"
+                    checked={micConsent}
+                    onChange={(e) => setMicConsent(e.target.checked)}
+                  />
+                  I consent to browser speech capture for this role’s fictional
+                  response.
+                </label>
+              )}
+              {!controller.hasCurrentReadback() && (
+                <div className="product-actions">
+                  <button
+                    className="secondary"
+                    onClick={() => void speakReadback()}
+                  >
+                    Play spoken read-back
+                  </button>
+                  <button
+                    onClick={() => {
+                      const r = controller.confirmReadback(
+                        ttsPlayed ? "TTS" : "TEXT",
+                      );
+                      if (!r.ok)
+                        setError("The read-back is no longer current.");
+                      else
+                        setMessage(
+                          "Review recorded. Next, check the daily amount and unit.",
+                        );
+                    }}
+                  >
+                    I reviewed this version
+                  </button>
+                </div>
+              )}
+              {!terms ||
+              !current.revisions.length ||
+              !current.currentDigest ||
+              !controller.hasCurrentReadback() ? null : !current.decisions.some(
+                  (d) =>
+                    d.revisionDigest === current.currentDigest &&
+                    d.role === current.role &&
+                    d.outcome === "ACCEPT",
+                ) && !controller.hasCurrentCheck() ? (
+                <>
+                  {current.stage === "REPAIRING" && (
+                    <p role="status">
+                      The amount or unit did not match. Read the term card, then
+                      try again.
+                    </p>
+                  )}
+                  <label htmlFor="rate-check">
+                    What is the amount for one full day? Include “per day”.
+                  </label>
+                  <input
+                    id="rate-check"
+                    value={answer}
+                    onChange={(e) => setAnswer(e.target.value)}
+                    placeholder="700 per day"
+                  />
+                  <button onClick={submitCheck} disabled={!answer.trim()}>
+                    Check my understanding
+                  </button>
+                  <button
+                    className="secondary"
+                    onClick={() => listen("CHECK")}
+                    disabled={
+                      !asr.capabilities().supported ||
+                      (!micConsent && !currentHasMicConsent)
+                    }
+                  >
+                    Speak my answer
+                  </button>
+                </>
+              ) : null}
+              {current.stage === "REVIEWING" &&
+                controller.hasCurrentCheck() &&
+                !current.decisions.some(
+                  (d) =>
+                    d.revisionDigest === current.currentDigest &&
+                    d.role === current.role &&
+                    d.outcome === "ACCEPT",
+                ) && (
+                  <button onClick={accept}>I accept this exact version</button>
+                )}
+            </>
+          )}
+          {current.stage === "REVIEWING" && (
+            <button
+              className="text-button danger-button"
+              onClick={() => {
+                const result = controller.decide("DECLINE");
+                if (!result.ok) setError("The review could not be stopped.");
+              }}
+            >
+              Decline shared review and stop
+            </button>
+          )}
+          <button className="text-button" onClick={() => controller.discard()}>
+            Cancel and discard this unsaved conversation
+          </button>
+        </div>
+      )}
+      {current.stage.includes("SAVED") && (
+        <div className="product-card">
+          <p role="status">
+            Saved in this browser only. Open My agreements to review it.
+          </p>
+          <a
+            className="button-link"
+            href={`/app/records/${encodeURIComponent(current.recordId)}`}
+          >
+            View saved record
+          </a>
+        </div>
+      )}
+      {current.stage === "ONE_ACCEPTED" && (
+        <div className="product-card">
+          <h2>Next: hand over for a separate review</h2>
+          <p>
+            Only the current revision is awaiting the other role. Earlier
+            decisions do not transfer when terms change.
+          </p>
+          <button
+            onClick={() => {
+              const result = controller.handover("HIRER");
+              if (!result.ok)
+                setError("The other role can review after a handover.");
+              else {
+                setMessage("");
+                setMicConsent(false);
+              }
+            }}
+          >
+            Hand over to hirer
+          </button>
+        </div>
+      )}
+      {current.stage === "BOTH_ACCEPTED" && (
+        <div className="product-card">
+          <h2>
+            Both roles reviewed revision {current.revisions.at(-1)?.revisionNo}
+          </h2>
+          <p>
+            These are role actions on a shared device. Save only if you choose
+            to keep the record in this browser.
+          </p>
+          {current.role === "HIRER" ? (
+            <button onClick={() => controller.returnToWorkerForSave()}>
+              Return to worker for final save choice
+            </button>
+          ) : (
+            <button onClick={save} disabled={busy}>
+              {busy ? "Saving…" : "Worker: save shared record"}
+            </button>
+          )}
+        </div>
+      )}
+      {current.stage === "DECLINED" && (
+        <div className="product-card">
+          <h2>No record was saved</h2>
+          <p>
+            Shared review has stopped. If the worker wants a personal copy,
+            start a fresh worker-only review. Shared decisions and history will
+            not be carried into it.
+          </p>
+          <button
+            onClick={() => {
+              const result = controller.forkPersonalAfterDecline();
+              if (!result.ok) {
+                setError("A fresh personal copy could not be started.");
+                return;
+              }
+              setForm({ ...(controller.snapshot()?.draft ?? {}) });
+              setPhraseSource("MANUAL");
+              setMessage(
+                "A fresh worker-only draft is ready. Review these terms again before saving; shared history was not copied.",
+              );
+            }}
+          >
+            Return to worker and start a personal copy
+          </button>
+          <a className="button-link secondary" href="/app">
+            Leave without saving
+          </a>
+        </div>
+      )}
+      {current.stage === "DISCARDED" && (
+        <div className="product-card">
+          <h2>Nothing was saved</h2>
+          <p>This conversation has been discarded.</p>
+          <a className="button-link" href="/app">
+            Return to workspace
+          </a>
+        </div>
+      )}
+      {current.stage === "ONE_ACCEPTED" && terms && (
+        <div className="product-card">
+          <h2>Propose a change</h2>
+          <p>
+            A change creates a new revision and requires fresh checks and
+            decisions.
+          </p>
+          <label htmlFor="new-due-date">New payment due date</label>
+          <input
+            id="new-due-date"
+            type="date"
+            value={String(form.paymentDueDate ?? terms.paymentDueDate)}
+            onChange={(e) => setField("paymentDueDate", e.target.value)}
+          />
+          <button
+            className="secondary"
+            onClick={() => {
+              if (form.paymentDueDate === terms.paymentDueDate) {
+                setError("Choose a different date to create a new revision.");
+                return;
+              }
+              const r = controller.submitManual(
+                "paymentDueDate",
+                form.paymentDueDate,
+              );
+              if (!r.ok) {
+                setError("The date could not be applied.");
+                return;
+              }
+              setBusy(true);
+              void controller.prepare().then((result) => {
+                setBusy(false);
+                if (!result.ok) setError("The changed terms are invalid.");
+                else
+                  setMessage(
+                    "New revision created. Both old approvals remain attached to the prior version and do not carry forward.",
+                  );
+              });
+            }}
+          >
+            Review revised date
+          </button>
+        </div>
+      )}
+    </section>
+  );
+}
+
+export function Records({ repo }: { repo: ReturnType<typeof makeRepository> }) {
+  const [records, setRecords] = useState<RecordAggregate[]>([]);
+  const [error, setError] = useState("");
+  useEffect(() => {
+    let live = true;
+    void repo
+      .open()
+      .then(() => repo.list())
+      .then((result) => {
+        if (!live) return;
+        if (result.ok) setRecords(result.value);
+        else setError("Saved records could not be loaded from this browser.");
+      });
+    return () => {
+      live = false;
+    };
+  }, [repo]);
+  return (
+    <section className="product-page">
+      <p className="eyebrow">Local records</p>
+      <h1>My agreements</h1>
+      <p className="lead">
+        Only records saved in this browser appear here. They are not backed up
+        or synced.
+      </p>
+      {error && <p role="alert">{error}</p>}
+      {records.length === 0 ? (
+        <div className="product-card">
+          <h2>No saved agreements yet</h2>
+          <p>
+            Try the fictional demo or start a typed agreement. You choose
+            whether to save.
+          </p>
+          <a className="button-link" href="/app/new">
+            Start a work agreement
+          </a>
+        </div>
+      ) : (
+        <div className="record-list">
+          {records.map((record) => {
+            const version = record.revisions.find(
+              (revision) => revision.revisionId === record.currentRevisionId,
+            );
+            return (
+              <a
+                className="product-card record-row"
+                key={record.recordId}
+                href={`/app/records/${encodeURIComponent(record.recordId)}`}
+              >
+                <span className="eyebrow">
+                  {record.path === "SHARED"
+                    ? "Shared role review"
+                    : "Personal record"}{" "}
+                  · {version?.revisionNo ?? record.revisions.length} version(s)
+                </span>
+                <h2>
+                  {version?.terms.workLabel ?? "Work record"} ·{" "}
+                  {version?.terms.workerAlias ?? "Worker"}
+                </h2>
+                <p>
+                  {version?.terms.startDate} · {version?.terms.plannedDays} days
+                  · {version ? money(version.terms.dailyRatePaise) : ""} / day
+                </p>
+              </a>
+            );
+          })}
+        </div>
+      )}
+    </section>
+  );
+}
+
+export function RecordDetail({
+  repo,
+  id,
+}: {
+  repo: ReturnType<typeof makeRepository>;
+  id: string;
+}) {
+  const [record, setRecord] = useState<RecordAggregate | null>(null);
+  const [status, setStatus] = useState("");
+  useEffect(() => {
+    let live = true;
+    void repo
+      .open()
+      .then(() => repo.get(id))
+      .then((result) => {
+        if (!live) return;
+        if (result.ok && result.value) setRecord(result.value);
+        else if (result.ok) setStatus("Record not found in this browser.");
+        else setStatus("The record could not be verified in local storage.");
+      });
+    return () => {
+      live = false;
+    };
+  }, [id, repo]);
+  const download = async () => {
+    if (!record) return;
+    const output = await makeExport(record, now);
+    if (!output.ok) {
+      setStatus("Export could not be created.");
+      return;
+    }
+    const text = toDownloadText(output.value);
+    const verification = await verifyExport(text, output.value.snapshotDigest);
+    if (
+      !verification.ok ||
+      !verification.value.selfConsistent ||
+      !verification.value.matchesExpectedDigest
+    ) {
+      setStatus("Export verification failed; no download was created.");
+      return;
+    }
+    const url = URL.createObjectURL(
+      new Blob([text], { type: "application/json" }),
+    );
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = `zubaan-${record.recordId}.json`;
+    anchor.click();
+    URL.revokeObjectURL(url);
+    setStatus(
+      "Export created and its snapshot digest verified in this browser.",
+    );
+  };
+  if (!record)
+    return (
+      <section className="product-page">
+        <a className="button-link secondary" href="/app/records">
+          ← My agreements
+        </a>
+        <h1>{status || "Loading saved record…"}</h1>
+        {status && <p role="alert">{status}</p>}
+      </section>
+    );
+  const terms = record.revisions.find(
+    (revision) => revision.revisionId === record.currentRevisionId,
+  )?.terms;
+  return (
+    <section className="product-page">
+      <a className="button-link secondary" href="/app/records">
+        ← My agreements
+      </a>
+      <p className="eyebrow">
+        {record.path === "SHARED"
+          ? "Shared fictional record"
+          : "Personal fictional record"}{" "}
+        · {record.storageVersion ? `saved v${record.storageVersion}` : "local"}
+      </p>
+      <h1>
+        {terms?.workLabel ?? "Work record"} for {terms?.workerAlias ?? "Worker"}
+      </h1>
+      <p className="lead">
+        This is a locally stored account of role actions. It does not prove
+        identity, payment, legal enforceability, or that work occurred.
+      </p>
+      {terms && (
+        <div className="product-card">
+          <dl className="term-summary">
+            <div>
+              <dt>Hirer</dt>
+              <dd>{terms.hirerAlias}</dd>
+            </div>
+            <div>
+              <dt>Work</dt>
+              <dd>{terms.workLabel}</dd>
+            </div>
+            <div>
+              <dt>Schedule</dt>
+              <dd>
+                {terms.plannedDays} days from {terms.startDate}
+              </dd>
+            </div>
+            <div>
+              <dt>Rate</dt>
+              <dd>{money(terms.dailyRatePaise)} / day</dd>
+            </div>
+            <div>
+              <dt>Planned total</dt>
+              <dd>{money(terms.dailyRatePaise * terms.plannedDays)}</dd>
+            </div>
+            <div>
+              <dt>Proposed advance</dt>
+              <dd>
+                {money(terms.proposedAdvancePaise)} · not a payment received
+              </dd>
+            </div>
+            <div>
+              <dt>Payment due</dt>
+              <dd>{terms.paymentDueDate}</dd>
+            </div>
+          </dl>
+        </div>
+      )}
+      <div className="product-card">
+        <h2>Revision history</h2>
+        {record.revisions.map((revision) => (
+          <article className="revision-row" key={revision.revisionId}>
+            <strong>
+              Version {revision.revisionNo} · proposed by {revision.proposedBy}
+            </strong>
+            <p>
+              {revision.changedFields.length
+                ? revision.changedFields.join(", ")
+                : "Initial terms"}
+            </p>
+            <code>{revision.digest}</code>
+            <small>
+              {record.decisions
+                .filter(
+                  (decision) =>
+                    decision.revisionDigest === revision.digest &&
+                    decision.outcome === "ACCEPT",
+                )
+                .map((decision) => decision.role)
+                .join(" + ") || "No current role confirmations"}
+            </small>
+          </article>
+        ))}
+      </div>
+      <div className="product-actions">
+        <button onClick={() => void download()}>
+          Export and verify record
+        </button>
+        <a className="button-link secondary" href="/app/settings">
+          Settings
+        </a>
+      </div>
+      {status && <p role="status">{status}</p>}
+    </section>
+  );
+}
+
+export function Settings({
+  onVoice,
+  repo,
+}: {
+  onVoice: () => void;
+  repo: ReturnType<typeof makeRepository>;
+}) {
+  const [alias, setAlias] = useState(
+    () => localStorage.getItem("zubaan-profile-v1") ?? "",
+  );
+  const [locale, setLocale] = useState(
+    () => localStorage.getItem("zubaan-locale-v1") ?? "hi-IN",
+  );
+  const [reducedMotion, setReducedMotion] = useState(
+    () =>
+      localStorage.getItem("zubaan-motion-v1") === "reduce" ||
+      matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
+  const [status, setStatus] = useState(() =>
+    new URLSearchParams(window.location.search).get("reset") === "done"
+      ? "Local records and preferences were cleared from this browser."
+      : "",
+  );
+  useEffect(() => {
+    document.documentElement.dataset.motion = reducedMotion ? "reduce" : "full";
+  }, [reducedMotion]);
+  return (
+    <section className="product-page">
+      <p className="eyebrow">Local preferences</p>
+      <h1>Settings</h1>
+      <p className="lead">
+        Preferences are saved on this device only. They do not create an
+        account, prove identity, or grant recording/sharing consent.
+      </p>
+      <div className="product-card settings-form">
+        <label htmlFor="alias">
+          Display alias (optional)
+          <input
+            id="alias"
+            maxLength={60}
+            value={alias}
+            onChange={(e) => setAlias(e.target.value)}
+          />
+        </label>
+        <label htmlFor="pref-locale">
+          Preferred language
+          <select
+            id="pref-locale"
+            value={locale}
+            onChange={(e) => setLocale(e.target.value)}
+          >
+            <option value="hi-IN">हिन्दी</option>
+            <option value="en-IN">English</option>
+          </select>
+        </label>
+        <label className="check-label">
+          <input
+            type="checkbox"
+            checked={reducedMotion}
+            onChange={(e) => setReducedMotion(e.target.checked)}
+          />{" "}
+          Prefer reduced motion
+        </label>
+        <button
+          onClick={() => {
+            localStorage.setItem("zubaan-profile-v1", alias.trim());
+            localStorage.setItem("zubaan-locale-v1", locale);
+            localStorage.setItem(
+              "zubaan-motion-v1",
+              reducedMotion ? "reduce" : "full",
+            );
+            setStatus("Preferences saved in this browser.");
+          }}
+        >
+          Save preferences
+        </button>
+        <button className="secondary" onClick={onVoice}>
+          Open voice diagnostics
+        </button>
+        <button
+          className="text-button danger-button"
+          onClick={() => {
+            localStorage.removeItem("zubaan-profile-v1");
+            localStorage.removeItem("zubaan-locale-v1");
+            localStorage.removeItem("zubaan-motion-v1");
+            setAlias("");
+            setLocale("hi-IN");
+            setReducedMotion(
+              matchMedia("(prefers-reduced-motion: reduce)").matches,
+            );
+            setStatus(
+              "Profile preferences were cleared. Saved records and theme choice were not changed.",
+            );
+          }}
+        >
+          Clear profile preferences
+        </button>
+        <button
+          className="text-button danger-button"
+          onClick={() => {
+            if (
+              !window.confirm(
+                "Delete all Zubaan records and local preferences from this browser? This cannot be undone.",
+              )
+            )
+              return;
+            void (async () => {
+              const opened = await repo.open();
+              if (!opened.ok) {
+                setStatus(
+                  "Local records could not be opened. Nothing was deleted.",
+                );
+                return;
+              }
+              const control = await repo.readControl();
+              if (!control.ok) {
+                setStatus(
+                  "Local records could not be reset. Nothing was deleted.",
+                );
+                return;
+              }
+              const reset = await repo.reset(newId());
+              if (!reset.ok) {
+                setStatus("Local records could not be reset.");
+                return;
+              }
+              for (const key of [
+                "zubaan-profile-v1",
+                "zubaan-locale-v1",
+                "zubaan-motion-v1",
+                "zubaan-theme",
+              ])
+                localStorage.removeItem(key);
+              window.location.assign("/app/settings?reset=done");
+            })();
+          }}
+        >
+          Delete local records and reset preferences
+        </button>
+        {status && <p role="status">{status}</p>}
+      </div>
+    </section>
+  );
+}

@@ -1,85 +1,68 @@
 # Zubaan
 
-**A browser-based prototype for making spoken daily-rate work terms easier to review.**
+**Agree on work and wages, in your own words.** Zubaan is a browser prototype for reviewing fictional daily-rate work terms in Hindi or English. It makes the daily rate, planned total, proposed advance and payment date easier to say back and inspect together.
 
 [![CI](https://github.com/Monolithic-Dev/Zubaan/actions/workflows/ci.yml/badge.svg)](https://github.com/Monolithic-Dev/Zubaan/actions/workflows/ci.yml)
 [![Apache 2.0 license](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 
-[Quick start](#quick-start) · [Product scope](#product-scope) · [Architecture](#architecture) · [Development](#development) · [Release status](#release-status)
+[Quick start](#quick-start) · [Try the product](#product-flow) · [Technology](#technology) · [Development](#development-and-verification) · [Limitations](#limitations)
 
-## Overview
+## Product flow
 
-A daily rate, planned total, proposed advance, and payment deadline can sound straightforward in conversation and still be understood differently by each person. Zubaan explores how guided prompts and readback can make those distinctions explicit. The demo uses fictional work arrangements only.
+Start from the landing page, choose **Start a work agreement** or **Try a fictional demo**, then continue as a guest. The agreement screen accepts a browser-recognized phrase, typed proposal, or labelled sample. The same bounded parser and session controller handle those inputs; the user confirms unresolved terms in an explicit form before a revision is created.
 
-The home screen illustrates three days of painting at ₹700 per day, for a planned total of ₹2,100. It identifies ₹500 as a proposed advance and shows the payment deadline separately.
+The prototype supports these routes:
+
+| Route | Purpose |
+| --- | --- |
+| `/` | Product landing page and fictional example |
+| `/app` | Guest workspace |
+| `/app/new` | New fictional agreement and guided review |
+| `/app/records` | Records explicitly saved in this browser |
+| `/app/records/:id` | Record terms, revision history and export verification |
+| `/app/settings` | Local profile, language, motion preference and data reset |
+| `/app/settings/voice` | Browser voice diagnostics |
+| `/help` | Product explanation and limits |
+
+For shared review, each role must review the exact current revision, pass a daily-rate/unit comprehension check, and explicitly accept it. Changing the payment date creates a new revision and requires new decisions. A worker can also save a personal record without inviting another role. Saving is a separate, explicit action. Export uses the saved snapshot and verifies its digest before download.
 
 ## Quick start
 
-With Git, Docker running Linux containers, and Docker Compose v2:
+Requirements: Docker Desktop with Linux containers and Docker Compose v2. The app needs no API key, account or `.env` file.
 
 ```sh
 git clone https://github.com/Monolithic-Dev/Zubaan.git
 cd Zubaan
-docker compose up --build -d --wait
+docker compose up --build
 ```
 
-Open <http://localhost:8080>. The first build needs internet access for the pinned base images and npm packages. Startup requires no API key, account, or `.env` file. Compose binds to loopback on port 8080.
+Open <http://localhost:8080>. The first build downloads pinned base images and npm dependencies. Compose binds to loopback on port 8080. Stop the foreground service with `Ctrl+C`; use `docker compose down` to remove its container and network.
 
-In Windows PowerShell:
+PowerShell health check:
 
 ```powershell
 docker compose ps
 curl.exe -fsS http://localhost:8080/healthz
 ```
 
-In Bash or zsh:
+Bash or zsh:
 
 ```sh
 docker compose ps
 curl -fsS http://localhost:8080/healthz
 ```
 
-The health endpoint should return `ok`. If `docker compose ps` shows no running service, check the startup output and run `docker compose ps -a` to look for an exited container. When finished, stop the demo with `docker compose down`.
+The static health endpoint returns `ok`; it does not certify speech-provider or microphone availability. If the port is occupied, identify the process using it before restarting Compose.
 
-## Product scope
+## Voice and input modes
 
-| Area | Current state |
-| --- | --- |
-| Browser UI | Home, help, and voice setup with Hindi (`hi-IN`) and English (`en-IN`) selections. |
-| Voice setup | Explicit microphone initiation, browser speech recognition, and spoken sample readback when a suitable voice is available. |
-| Fallback | Labelled typed text and fixed synthetic samples exercise voice setup without a microphone. |
-| Domain modules | Deterministic parsing, term validation, revision and decision logic, and guided dialogue components. |
-| Storage and export modules | IndexedDB repository, canonical JSON snapshots, digest verification, and a print data model. The shipped UI does not expose a complete agreement-to-save-to-export journey. |
+- **Speech recognition (STT):** the browser’s `SpeechRecognition` or `webkitSpeechRecognition` API, when available. The browser chooses the actual speech service. Zubaan does not call Wispr Flow or a hosted speech API.
+- **Spoken read-back (TTS):** the browser’s `speechSynthesis` API and an installed Hindi or English voice. A browser voice may process read-back text remotely.
+- **Typed and sample paths:** keyless fallbacks that still pass through the bounded parser, term validation, revision creation, review and persistence workflow.
 
-To try the interface, select **Check voice setup**, choose a language and an input path, and follow the on-screen controls. Desktop Chrome on localhost is the reference environment for manual speech testing. Browser support, permissions, installed voices, and provider connectivity affect availability. Use the typed or sample path when speech is unavailable.
+Microphone capture requires explicit per-role consent and a secure context such as localhost or HTTPS. Speech support depends on browser, operating system, device permissions, installed voices and provider connectivity. Recognition and synthesis can fail; use the visible terms and typed path when they do. Zubaan does not store raw audio.
 
-## Architecture
-
-```mermaid
-flowchart LR
-    Build["Node.js + Vite build"] --> Host["Unprivileged Nginx"]
-    Host --> UI["React browser UI"]
-    UI --> Preflight["Voice setup and turn manager"]
-    Preflight --> Speech["Browser recognition and synthesis"]
-    Preflight --> Fallback["Typed and sample input"]
-
-    Parser["Parser and validation"] --> Domain["Revision and decision logic"]
-    Domain --> Store["IndexedDB repository"]
-    Store --> Export["Canonical snapshot and print model"]
-```
-
-The first row of flows shows the browser runtime. The parser, domain, storage, and export paths describe implementation modules and their responsibilities. The static server delivers assets and `GET /healthz`. It does not provide an application API.
-
-| Path | Responsibility |
-| --- | --- |
-| [`src/app/`](src/app) and [`src/ui/`](src/ui) | App entry, routes, controller code, screens, and components |
-| [`src/voice/`](src/voice) | Speech adapters, turn lifecycle, and explicit input provenance |
-| [`src/nlp/`](src/nlp), [`src/dialogue/`](src/dialogue), and [`src/domain/`](src/domain) | Parsing, prompts, validation, and versioned state |
-| [`src/persistence/`](src/persistence) and [`src/export/`](src/export) | Browser storage, canonical serialization, digest verification, and print projection |
-| [`tests/`](tests) and [`scripts/`](scripts) | Unit and browser tests, fixtures, manual protocol, and evaluation helpers |
-| [`docs/`](docs) and [`phases/`](phases) | Architecture, phase handoffs, release evidence, and implementation specifications |
-
-### Tech stack
+## Technology
 
 <a href="https://techicons.dev/icons/react"><img src="https://icon.icepanel.io/Technology/svg/React.svg" width="36" height="36" alt="React"></a>
 <a href="https://techicons.dev/icons/typescript"><img src="https://icon.icepanel.io/Technology/svg/TypeScript.svg" width="36" height="36" alt="TypeScript"></a>
@@ -87,67 +70,82 @@ The first row of flows shows the browser runtime. The parser, domain, storage, a
 
 | Layer | Technology |
 | --- | --- |
-| UI and styling | React 19.3.1, TypeScript 6.0.3, Tailwind CSS 4.3.5 |
+| UI | React 19.3.1, TypeScript 6.0.3, Tailwind CSS 4.3.5 |
 | Build and tooling | Vite 8.4.0, Node.js 24.13.0, npm 11.6.2, ESLint, Prettier |
-| Browser APIs | Web Speech, IndexedDB, Web Crypto |
-| Quality | Vitest 5.1.2, Playwright 1.65.1, GitHub Actions |
-| Runtime | Docker Compose and a digest-pinned unprivileged Nginx image |
+| Voice | Browser Web Speech recognition and synthesis APIs |
+| Domain | Bounded Hindi/English number and date parsing, term validation, revision and decision controller |
+| Persistence and export | IndexedDB, Web Crypto SHA-256 snapshots, JSON export |
+| Tests | Vitest 5.1.2, Playwright 1.65.1 |
+| Runtime | Digest-pinned Node build image and unprivileged Nginx container |
 
-Icons are served by [TechIcons](https://techicons.dev/).
+Icons in this section link to TechIcons. The application has no runtime dependency on the icon host or external fonts.
 
-## Development
+## Architecture
 
-Use the versions pinned in [`.nvmrc`](.nvmrc) and [`package.json`](package.json).
+```mermaid
+flowchart LR
+  Home[Landing page] --> Guest[Guest workspace]
+  Guest --> Input[Browser speech, typed phrase, or sample]
+  Input --> Parser[Bounded parser and explicit term clarification]
+  Parser --> Session[Session controller and validated terms]
+  Session --> Revision[Hashed immutable revision]
+  Revision --> Readback[Visible and optional spoken read-back]
+  Readback --> Check[Daily-rate and unit teach-back]
+  Check --> Review[Personal path or separate role decisions]
+  Review --> Store[Explicit local IndexedDB save]
+  Store --> History[Records and revision history]
+  History --> Export[Digest-verified snapshot export]
+```
+
+`src/nlp/` extracts only supported values and leaves ambiguity for the user. `src/app/sessionController.ts` fences input to the current session, role and revision, and coordinates domain transitions. `src/domain/` owns term validation and revisions. `src/persistence/` stores only on explicit save. `src/export/` builds and verifies canonical snapshots. The static Nginx server serves the app and health endpoint; there is no application API or server database.
+
+## Development and verification
+
+Use the Node and npm versions pinned by `.nvmrc` and `package.json`.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Open <http://127.0.0.1:5173>. Use `npm run build` to produce `dist/`. After building, `npm run preview` serves the production bundle on port 4173.
+Open <http://127.0.0.1:5173> for development. The production preview runs on port 4173 after `npm run build`.
 
-| Command | Verification |
+| Command | Check |
 | --- | --- |
-| `npm run format:check` | Prettier check without rewriting files |
-| `npm run lint` | ESLint with zero warnings allowed |
-| `npm run typecheck` | TypeScript check without emitting files |
-| `npm run test` | Vitest suite |
-| `npm run test:coverage` | Vitest suite with coverage |
-| `npm run eval:synthetic` | Scoring-helper tests. The full fixture benchmark is pending. |
+| `npm run format:check` | Prettier formatting |
+| `npm run lint` | ESLint with zero warnings |
+| `npm run typecheck` | TypeScript without emit |
+| `npm test` | Unit suite |
+| `npm run test:coverage` | Unit suite with coverage report |
+| `npm run eval:synthetic` | Synthetic scoring-helper tests; not a live speech benchmark |
 | `npm run build` | Typecheck and production bundle |
-| `npm run test:e2e` | Playwright browser tests against the built app |
+| `npm run test:e2e` | Playwright against the built preview |
 
-```sh
-npm run build
-npm exec -- playwright install chromium
+To run the browser tests against a running Compose image:
+
+```powershell
+$env:E2E_BASE_URL = 'http://127.0.0.1:8080'
 npm run test:e2e
+Remove-Item Env:E2E_BASE_URL
 ```
 
-The browser test harness starts the preview server by default. To target a running Compose instance use `E2E_BASE_URL=http://127.0.0.1:8080 npm run test:e2e` in Bash, or `$env:E2E_BASE_URL = 'http://127.0.0.1:8080'` before running the test command in PowerShell. Automated browser tests and [manual speech checks](tests/live-protocol.md) provide separate evidence.
+The current Playwright coverage exercises guest routes, typed/sample entry, personal save, reload, export verification, two-role teach-back, date revision, stale approval replacement and mobile layout. Automated tests do not establish real microphone accuracy or that a person heard TTS.
 
-## Privacy and security
+## Local data and privacy
 
-Use fictional aliases and terms. Voice recognition may send audio to a browser-selected provider, and speech synthesis may process readback text externally depending on the selected voice. The application does not intentionally retain raw audio. IndexedDB data belongs to the browser profile and origin. Clearing site data can remove it, and exported copies are managed separately.
+Saved records remain in IndexedDB for this browser profile and origin. They do not sync or have a server backup. The Settings reset action deletes local records and preferences from this browser after confirmation. Exported files are separate copies and are not erased by that reset.
 
-Canonical SHA-256 digests support snapshot consistency checks. Identity, trusted time, signatures, and proof of payment are outside that contract. Nginx applies a Content Security Policy and Permissions Policy through [its response-header configuration](nginx/headers.conf). See the [threat review](docs/security/THREAT_REVIEW.md) for known risks and gaps.
+All names and work terms in the demo should be fictional. Role selection and acceptance are self-declared actions on a shared device; they do not verify identity, free consent or legal enforceability. A proposed advance is not money received. The planned total assumes every planned day is worked. The app does not verify work, payment or wage recovery.
 
-## Troubleshooting
+## Limitations and pending evidence
 
-| Symptom | Check |
-| --- | --- |
-| Compose cannot bind port 8080 | Stop the process already using that port before retrying. |
-| Home loads but microphone fails | Use localhost, check Chrome and OS microphone permissions, and confirm an input device is available. |
-| Readback is silent or no matching voice is available | Check the output device and installed language voices. Continue with visible text. |
-| Playwright cannot find Chromium or load the preview | Install Chromium with the command above, build first, and check whether `E2E_BASE_URL` is set. |
+- The bounded parser recognizes selected number, rate and date patterns. Names, work descriptions and unresolved or ambiguous fields require user confirmation. It does not understand unrestricted conversation.
+- The current teach-back checks the amount and daily unit. It is not a complete assessment of comprehension.
+- The on-screen amendment path currently covers the payment due date.
+- Declining shared review now offers a fresh worker-only draft. It reuses the displayed terms only; the new record ID, session, decisions, consents and shared revision history are separate. The worker must review and save it again.
+- After two shared role decisions, control returns to the worker for the final shared-save choice. A hirer cannot save the shared record on the worker’s behalf.
+- Speech uses browser APIs. The actual STT provider and TTS voice vary by device. No hosted provider gateway, Sarvam integration or Wispr Flow runtime integration is configured.
+- Physical microphone and speaker tests on branded desktop Chrome, provider degradation benchmarks, the 40-utterance protocol, and field validation remain pending. CI transcripts are not live-speech evidence.
+- Login/signup, cross-device sync and the payment ledger are intentionally absent. No worker's real personal data should be entered.
 
-## Release status
-
-Zubaan is a **synthetic prototype**. Release evidence still pending includes a second-setup clean clone, the full synthetic fixture benchmark, 40 live speech attempts, a two-participant session, manual accessibility checks, and verified submission assets. See the [release checklist](docs/release/RELEASE_CHECKLIST.md) and [Phase 07 handoff](docs/implementation/PHASE_07_HANDOFF.md).
-
-## Contributing
-
-Use a focused branch and pull request. Include the behavior changed, reproducible checks, and any remaining limitations. Run the format, lint, type, test, and build checks before requesting review. Use fictional data in fixtures, screenshots, and bug reports. The [phase index](phases/00_IMPLEMENTATION_INDEX.md) and [architecture documents](docs/architecture) describe the intended scope.
-
-## License and credits
-
-Zubaan is maintained by Code Blooded and distributed under the [Apache License 2.0](LICENSE). README structure draws on the feature and operations breakdown in [Diagram-Ops](https://github.com/Mahakisore7/Diagram-Ops), the implementation detail in [NeuroVault](https://github.com/Mahakisore7/Neuro_Vault), and the product-first organization of [MessFit](https://github.com/IDEA-Amrita/Mess-Fit).
+This repository is a synthetic hackathon prototype, not a production workforce records service. See [the recovery audit](docs/implementation/PRODUCT_RECOVERY_AUDIT.md), [phase specifications](phases/00_IMPLEMENTATION_INDEX.md), [threat review](docs/security/THREAT_REVIEW.md) and [manual speech protocol](tests/live-protocol.md) for additional evidence and release gates.

@@ -45,7 +45,7 @@ export function normalize(
       retryable: false,
     };
   const tokens = [
-    ...normalized.matchAll(/[\p{L}\p{N}₹]+(?:[.,][\p{N}]+)?/gu),
+    ...normalized.matchAll(/[\p{L}\p{M}\p{N}₹]+(?:[.,][\p{N}]+)?/gu),
   ].map((match) => ({
     raw: match[0],
     normalized: match[0],

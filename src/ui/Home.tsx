@@ -7,10 +7,12 @@ function FeatureIcon({ kind }: { kind: "language" | "microphone" | "sound" }) {
 }
 
 export function Home({
-  onPreflight,
+  onStart,
+  onDemo,
   onHelp,
 }: {
-  onPreflight: () => void;
+  onStart: () => void;
+  onDemo: () => void;
   onHelp: () => void;
 }) {
   return (
@@ -18,21 +20,25 @@ export function Home({
       <section className="hero">
         <div className="hero-copy">
           <p className="eyebrow">
-            <Icon name="sparkles" size={17} /> A clearer way to talk about work
+            <Icon name="sparkles" size={17} /> Work terms, understood together
           </p>
           <h1>
-            Work begins
+            Agree on work
             <br />
-            <em>with a word.</em>
+            <em>in your own words.</em>
           </h1>
           <p>
-            Good work starts with understanding. Explore a more human way to
-            talk through the details that matter, in your own words.
+            Talk through the daily rate, planned total, advance and payment
+            date. Review what each number means, then keep a local record if you
+            choose.
           </p>
           <div className="actions">
-            <button onClick={onPreflight}>Check voice setup</button>
+            <button onClick={onStart}>Start a work agreement</button>
             <button className="secondary" onClick={onHelp}>
               How it works
+            </button>
+            <button className="text-button" onClick={onDemo}>
+              Try a fictional demo
             </button>
           </div>
         </div>
@@ -78,15 +84,15 @@ export function Home({
         id="experience"
         aria-labelledby="experience-title"
       >
-        <p className="eyebrow">Try the voice demo</p>
-        <h2 id="experience-title">Start with a phrase.</h2>
+        <p className="eyebrow">A guided conversation</p>
+        <h2 id="experience-title">From spoken offer to clear terms.</h2>
         <div className="feature-grid">
           <article className="card">
             <span className="feature-icon" aria-hidden="true">
               <FeatureIcon kind="language" />
             </span>
             <h3>Choose your language</h3>
-            <p>Switch between Hindi and English before testing speech.</p>
+            <p>Choose Hindi or English for the fictional work conversation.</p>
           </article>
           <article className="card">
             <span className="feature-icon" aria-hidden="true">
@@ -94,8 +100,8 @@ export function Home({
             </span>
             <h3>Choose your input</h3>
             <p>
-              Give microphone permission, type a phrase, or use a fictional
-              sample.
+              Start with browser speech, a typed proposal or the fully labelled
+              fictional sample.
             </p>
           </article>
           <article className="card">
@@ -104,8 +110,8 @@ export function Home({
             </span>
             <h3>Check the readback</h3>
             <p>
-              Hear the example with a supported voice or follow the visible
-              text.
+              Hear a term read-back when your browser voice is available, or
+              review the same details on screen.
             </p>
           </article>
         </div>
@@ -120,17 +126,17 @@ export function Home({
               <Icon name="sparkles" size={16} /> The details make the difference
             </p>
             <h2 id="closing-title">
-              Better work.
+              More clarity.
               <br />
-              <em>Clearer terms.</em>
+              <em>More confidence.</em>
             </h2>
             <p>
-              Give the important details room in the conversation—from the daily
-              rate to the date payment is due.
+              Check the meaning of a daily rate, distinguish a proposed advance
+              from money received, and review the date payment is due.
             </p>
             <div className="closing-actions">
-              <button onClick={onPreflight}>
-                Explore the voice demo <span aria-hidden="true">→</span>
+              <button onClick={onStart}>
+                Start a work agreement <span aria-hidden="true">→</span>
               </button>
               <span className="closing-note">
                 Fictional examples · No account needed
