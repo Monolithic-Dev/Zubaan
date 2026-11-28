@@ -35,6 +35,46 @@ test("brand mark has an accessible name and theme control has an icon", async ({
   await themeButton.click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 });
+
+test("help and voice setup present clear steps and work at mobile width", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 850 });
+  await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.getByRole("button", { name: "How it works" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Make your first test feel simple." }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Three steps, at your pace" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Browser capability check" }),
+  ).toBeVisible();
+  await expect(page.getByText("Detection only")).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    375,
+  );
+
+  await page.getByRole("button", { name: "Home" }).click();
+  await page.getByRole("button", { name: "Check voice setup" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Test your voice setup." }),
+  ).toBeVisible();
+  await expect(page.getByRole("button", { name: "हिन्दी" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(
+    page.getByLabel("Fictional phrase, up to 500 characters"),
+  ).toBeVisible();
+  await page.getByRole("button", { name: /Try sample/ }).click();
+  await expect(page.getByText("Source: SAMPLE")).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    375,
+  );
+});
 test("home loads without microphone request and marks sample as fictional", async ({
   page,
 }) => {
