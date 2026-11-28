@@ -36,7 +36,7 @@ The physical microphone and audible TTS protocol, 50-case P0 accuracy benchmark,
 ## Review and release limitations
 
 - Coverage for the latest run and the full Playwright result are recorded in `PRODUCT_RECOVERY_AUDIT.md`.
-- PR #15 was created and pushed. Remote CI/review state could not be retrieved because GitHub GraphQL network requests are blocked in this environment.
+- PR #15 was created and pushed. It is open with no approval and is marked unstable. Both `CI` and `Phase 01 checks` failed before runner startup because GitHub reports recent account payment failures or an insufficient spending limit. No code-level CI result was produced; rerun checks once the repository billing issue is resolved.
 - The canonical Docker port 8080 is occupied by an unrelated `spark` container. The new image was verified on 8081 without stopping that service.
 - Do not merge without owner review and required CI checks. This PR is presented at the approval checkpoint.
 
