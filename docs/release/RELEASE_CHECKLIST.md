@@ -3,10 +3,11 @@
 Status: NOT_RELEASE_READY — human and submission evidence remain pending.
 
 - [x] Pinned Docker/Node/npm configuration and loopback `127.0.0.1:8080`.
-- [x] Docker images build; local Compose smoke on `127.0.0.1:8082`, static health endpoint, CSP and Permissions-Policy verified. This is not anonymous clean-clone or keyless-runtime evidence.
-- [x] Local format, lint, typecheck, unit tests, synthetic evaluator, Playwright and build checks passed at `e704fde` (65 Vitest + 6 gateway tests; 18 Playwright tests).
+- [x] Docker images build; configured local Compose smoke on `127.0.0.1:8082`, static health endpoint, CSP and Permissions-Policy verified.
+- [x] Keyless Compose smoke with empty env on isolated port `8083`; health and all 18 Playwright tests passed. This is not anonymous clean-clone evidence.
+- [x] Local format, lint, typecheck, unit tests, synthetic evaluator, Playwright and build checks passed on the implementation tree (65 Vitest + 6 gateway tests; 18 Playwright tests). Cross-platform format check also passed on merged `main` at `c342068`.
 - [x] `npm audit --omit=dev` and `npm audit` reported 0 vulnerabilities on 2026-11-28.
-- [ ] GitHub CI has a valid passing run; PR #17 checks failed before workflow steps due to the account billing/spending-limit block.
+- [ ] GitHub CI has a valid passing run; PR #17 and #18 checks failed before workflow steps due to the account billing/spending-limit block.
 - [x] Phase 07 core branch-coverage target is enforced and passes: NLP/parser 91.25%; domain 81.81%.
 - [ ] Anonymous clean-clone verification on a second setup.
 - [ ] Branded Chrome physical microphone/TTS and complete shared conversation.
