@@ -22,8 +22,10 @@ export function Conversation({
   );
   if (stage === "READBACK" && Object.keys(draft).length >= 8)
     return (
-      <section className="card">
-        <h2>Review exact fictional terms</h2>
+      <section className="card" aria-labelledby="review-heading">
+        <h2 id="review-heading" tabIndex={-1}>
+          Review exact fictional terms
+        </h2>
         <p>{readbackText(draft as Terms, locale)}</p>
         <p>
           Text readback is separate from acceptance. This is not identity or
@@ -34,9 +36,11 @@ export function Conversation({
     );
   if (!prompt) return null;
   return (
-    <section className="card">
-      <h2>Guided conversation</h2>
-      <p role="status">{prompt.text}</p>
+    <section className="card" aria-labelledby="conversation-heading">
+      <h2 id="conversation-heading">Guided conversation</h2>
+      <p role="status" aria-live="polite">
+        {prompt.text}
+      </p>
       <label htmlFor="conversation-value">Your fictional answer</label>
       <input
         id="conversation-value"

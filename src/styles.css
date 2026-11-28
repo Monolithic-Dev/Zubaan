@@ -1,12 +1,21 @@
 @import "tailwindcss";
 :root {
+  --surface: #f8fafc;
+  --card: #ffffff;
+  --ink: #17212e;
+  --muted: #46576a;
+  --primary: #0b6257;
+  --primary-hover: #084d46;
+  --border: #cbd5e1;
+  --warning: #8a4b08;
   font-family:
     system-ui,
     -apple-system,
     Segoe UI,
     sans-serif;
-  color: #192a37;
-  background: #f4f7f6;
+  color: var(--ink);
+  background: var(--surface);
+  line-height: 1.5;
 }
 * {
   box-sizing: border-box;
@@ -21,16 +30,19 @@ textarea {
 button {
   min-height: 44px;
   padding: 0.65rem 1rem;
-  border: 2px solid #075d53;
+  border: 2px solid var(--primary);
   border-radius: 0.6rem;
-  background: #075d53;
+  background: var(--primary);
   color: #fff;
   cursor: pointer;
   font-weight: 650;
 }
+button:hover:not(:disabled) {
+  background: var(--primary-hover);
+}
 button.secondary {
   background: #fff;
-  color: #075d53;
+  color: var(--primary);
 }
 button:disabled {
   opacity: 0.48;
@@ -58,7 +70,8 @@ footer {
   justify-content: space-between;
   gap: 1rem;
   padding: 1rem max(1rem, calc((100vw - 900px) / 2));
-  background: #e1eee9;
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
 }
 main {
   max-width: 900px;
@@ -88,8 +101,8 @@ h2 {
 }
 .card,
 .notice {
-  background: #fff;
-  border: 1px solid #b7d0c5;
+  background: var(--card);
+  border: 1px solid var(--border);
   border-radius: 1rem;
   padding: 1.25rem;
 }
@@ -102,6 +115,29 @@ textarea {
   padding: 0.7rem;
   border: 1px solid #4f6d68;
   border-radius: 0.5rem;
+}
+input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+}
+.muted {
+  color: var(--muted);
+}
+.synthetic-badge {
+  color: var(--warning);
+  font-weight: 700;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }
 dt {
   font-weight: 700;
