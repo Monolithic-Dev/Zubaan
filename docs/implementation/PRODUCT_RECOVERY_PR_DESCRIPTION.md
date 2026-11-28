@@ -3,7 +3,7 @@
 ## Summary
 
 - Connect the landing page to a keyless guest workspace and a usable agreement lifecycle: bounded phrase input, explicit term confirmation, read-back, comprehension check, revision, personal/shared review, local save, reload, and verified JSON export.
-- Route browser `SpeechRecognition` final transcripts into the same bounded parser and session controller as typed input. Use browser `speechSynthesis` for dynamic read-back when a matching installed voice exists; retain visible text and typed fallback.
+- Route final speech transcripts into the same bounded parser and session controller as typed input. Retain visible text and typed/sample fallbacks.
 - Add local preferences, saved-record navigation, deep-link handling, reset confirmation, and truthful privacy/product limitations. Remove fake account affordances.
 - Enforce distinct current-revision role review. Hide hirer terms until that role opts in, require worker choice for final shared save, and provide a new worker-only session after shared decline without carrying shared decisions or history.
 - Fix Unicode tokenization and bounded Hindi/Hinglish compound amount extraction. Add unit and Playwright coverage and the product recovery audit.
@@ -14,8 +14,8 @@ The landing page and preflight were the only reachable product screens. Existing
 
 ## Architecture and scope
 
-- No hosted STT/TTS gateway, API credential, `.env` requirement, account system, cloud persistence, or wage ledger is introduced.
-- Speech recognition uses browser `SpeechRecognition` / `webkitSpeechRecognition` where available. Speech playback uses browser `speechSynthesis` and a device-installed Hindi/English voice. The browser/OS provider can process audio or text remotely; provider identity varies by device.
+- A same-origin, server-side speech gateway uses Sarvam Saaras v4 for Hindi STT, Deepgram Nova-3 for Indian English STT, and Sarvam Bulbul v3 for TTS. Provider keys are loaded from ignored `.env` values into only the gateway service, never the browser bundle.
+- Capture requires per-role consent, is limited to 15 seconds and 5 MB, and is not persisted by Zubaan. Speech text/audio is sent to the selected provider only after a user action. Typed/sample workflows continue when a key or provider is unavailable.
 - Data stays in browser IndexedDB. Role labels and decisions are self-declared and do not prove identity, legal consent, work, or payment.
 - The supported parser is deliberately bounded. Unrecognized names, work descriptions, dates, or ambiguous fields require user confirmation. The amendment UI currently covers payment due date.
 
@@ -29,6 +29,7 @@ The landing page and preflight were the only reachable product screens. Existing
 - `npm run test:coverage`
 - `npm run build`
 - `npm run test:e2e` against the freshly built Docker image on port 8081
+- `npm test` includes six mocked gateway tests for both STT routes, TTS output, request validation, and no-key fallback; no real credential or paid provider call is used by automated tests.
 - Docker HTTP checks: `/healthz` 200; `/app/new?demo=1` 200; missing asset and API paths 404.
 
 The physical microphone and audible TTS protocol, 50-case P0 accuracy benchmark, 40-live-attempt protocol, and submission assets remain pending. They are not represented by automated/browser-mocked tests.
@@ -38,7 +39,7 @@ The physical microphone and audible TTS protocol, 50-case P0 accuracy benchmark,
 - Coverage for the latest run and the full Playwright result are recorded in `PRODUCT_RECOVERY_AUDIT.md`.
 - PR #15 is open with no approval and is marked unstable. Both `CI` and `Phase 01 checks` failed before runner startup because GitHub reports recent account payment failures or an insufficient spending limit. No code-level CI result was produced; rerun checks once the repository billing issue is resolved.
 - GitHub returned HTTP 403 when branch protection and rulesets were queried, stating that GitHub Pro or public repository visibility is required. Required review settings could not be inspected for this private repository.
-- The canonical Docker port 8080 is occupied by an unrelated `spark` container. The new image was verified on 8081 without stopping that service.
+- The canonical Docker port 8080 is occupied by an unrelated `spark` container. Port 8081 was occupied by an earlier Zubaan preview, so the latest Compose build is running at `http://localhost:8082`; neither existing service was stopped.
 - Do not merge without owner review and required CI checks. This PR is presented at the approval checkpoint.
 
 ## Rollback

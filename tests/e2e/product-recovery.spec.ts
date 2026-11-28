@@ -1,5 +1,83 @@
 import { expect, test } from "@playwright/test";
 
+test("agreement read-back cards and sticky navigation render cleanly in both themes", async ({
+  page,
+}) => {
+  await page.route("**/api/voice/synthesize", (route) =>
+    route.fulfill({
+      status: 503,
+      contentType: "application/json",
+      body: JSON.stringify({ message: "Read-back service unavailable." }),
+    }),
+  );
+  await page.goto("/app/new?demo=1");
+  await page.getByRole("button", { name: "Review these terms" }).click();
+  await expect(
+    page.getByRole("heading", { name: /complete term read-back/ }),
+  ).toBeVisible();
+  const header = page.getByRole("banner");
+  await page.waitForTimeout(500);
+  const headerBottom =
+    (await header.boundingBox())!.y + (await header.boundingBox())!.height;
+  const agreementEyebrow = await page
+    .locator(".agreement-page > .eyebrow")
+    .boundingBox();
+  expect(agreementEyebrow && agreementEyebrow.y).toBeGreaterThanOrEqual(
+    headerBottom,
+  );
+  const backLink = await page
+    .locator(".agreement-page > .button-link")
+    .boundingBox();
+  expect(backLink && backLink.y).toBeGreaterThanOrEqual(headerBottom);
+  const boxes = page.locator(".term-summary > div");
+  await expect(boxes).toHaveCount(4);
+  await page.getByRole("button", { name: "Play spoken read-back" }).click();
+  const alert = page.getByRole("alert");
+  const status = page.getByRole("status");
+  await expect(alert).toContainText("Read-back service unavailable.");
+  await expect(status).toHaveCount(0);
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 860 });
+    for (const theme of ["dark", "light"]) {
+      const toggle = page.getByRole("button", {
+        name:
+          theme === "dark" ? "Switch to dark theme" : "Switch to light theme",
+      });
+      if (await toggle.count()) await toggle.click();
+      await page.mouse.move(0, 0);
+      await page.waitForTimeout(250);
+      await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+      await expect(header).toBeInViewport();
+      const themeButtonBackground = await page
+        .getByRole("button", {
+          name:
+            theme === "dark" ? "Switch to light theme" : "Switch to dark theme",
+        })
+        .evaluate((button) => getComputedStyle(button).backgroundColor);
+      expect(themeButtonBackground).toBe(
+        theme === "dark" ? "rgb(26, 41, 46)" : "rgb(255, 255, 255)",
+      );
+      const boxMetrics = await boxes.evaluateAll((elements) =>
+        elements.map((element) => {
+          const rect = element.getBoundingClientRect();
+          return {
+            left: rect.left,
+            right: rect.right,
+            top: rect.top,
+            bottom: rect.bottom,
+          };
+        }),
+      );
+      expect(
+        boxMetrics.every(
+          (box) => box.left >= 0 && box.right <= width && box.bottom > box.top,
+        ),
+      ).toBe(true);
+      expect(await page.locator("html").getAttribute("data-theme")).toBe(theme);
+    }
+  }
+});
+
 test("fictional sample follows the personal review, save, reload, and verified export path", async ({
   page,
 }) => {
@@ -38,6 +116,36 @@ test("fictional sample follows the personal review, save, reload, and verified e
   await expect(
     page.getByRole("link", { name: /painting · Raju/ }),
   ).toBeVisible();
+});
+
+test("help identifies configured provider routing without claiming a successful provider call", async ({
+  page,
+}) => {
+  await page.route("**/api/voice/capabilities", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        stt: { "hi-IN": true, "en-IN": true },
+        tts: true,
+      }),
+    }),
+  );
+  await page.goto("/help");
+  await expect(
+    page.getByRole("heading", { name: "Speech service configuration" }),
+  ).toBeVisible();
+  await expect(
+    page.getByText(
+      /Configuration only; these checks do not verify provider credentials/,
+    ),
+  ).toBeVisible();
+  await expect(
+    page.getByText(
+      /Hindi speech is sent to Sarvam and English speech to Deepgram/,
+    ),
+  ).toBeVisible();
+  await expect(page.getByText("Configured").first()).toBeVisible();
 });
 
 test("typed proposal extracts supported values and asks for unresolved fields", async ({

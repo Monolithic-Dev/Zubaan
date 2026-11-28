@@ -100,7 +100,7 @@ export function Home({
             </span>
             <h3>Choose your input</h3>
             <p>
-              Start with browser speech, a typed proposal or the fully labelled
+              Start with live speech, a typed proposal or the fully labelled
               fictional sample.
             </p>
           </article>
@@ -110,8 +110,8 @@ export function Home({
             </span>
             <h3>Check the readback</h3>
             <p>
-              Hear a term read-back when your browser voice is available, or
-              review the same details on screen.
+              Hear a spoken term read-back, or review the same details on
+              screen.
             </p>
           </article>
         </div>
