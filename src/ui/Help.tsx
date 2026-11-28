@@ -1,10 +1,11 @@
+import { useEffect, useState } from "react";
 import { BUILD_VERSION } from "../app/config";
 import { Icon, type IconName } from "./Icon";
 
 type Check = {
   label: string;
   detail: string;
-  available: boolean;
+  status: "available" | "unavailable" | "pending";
   icon: IconName;
 };
 
@@ -19,46 +20,99 @@ function CapabilityCard({ check }: { check: Check }) {
         <p>{check.detail}</p>
       </div>
       <span
-        className={`capability-state ${check.available ? "is-available" : "is-unavailable"}`}
+        className={`capability-state ${check.status === "available" ? "is-available" : check.status === "pending" ? "" : "is-unavailable"}`}
       >
-        <Icon name={check.available ? "check" : "browser"} size={14} />
-        {check.available ? "Detected" : "Not detected"}
+        <Icon
+          name={check.status === "available" ? "check" : "browser"}
+          size={14}
+        />
+        {check.status === "available"
+          ? "Configured"
+          : check.status === "pending"
+            ? "Checking"
+            : "Unavailable"}
       </span>
     </article>
   );
 }
 
 export function Help({ onBack }: { onBack: () => void }) {
+  const [providers, setProviders] = useState<{
+    hindi: boolean;
+    english: boolean;
+    tts: boolean;
+  } | null>(null);
+  useEffect(() => {
+    const abort = new AbortController();
+    void fetch("/api/voice/capabilities", { signal: abort.signal })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data) => {
+        if (data)
+          setProviders({
+            hindi: data.stt["hi-IN"],
+            english: data.stt["en-IN"],
+            tts: data.tts,
+          });
+      })
+      .catch(() => undefined);
+    return () => abort.abort();
+  }, []);
   const secure = window.isSecureContext;
-  const speech =
-    "SpeechRecognition" in window || "webkitSpeechRecognition" in window;
   const capabilities: Check[] = [
     {
       label: "Secure browser context",
       detail:
         "Required by browsers before speech or microphone features can work.",
-      available: secure,
+      status: secure ? "available" : "unavailable",
       icon: "shield",
     },
     {
-      label: "Speech recognition API",
-      detail:
-        "API detected does not guarantee microphone access or provider availability.",
-      available: speech,
+      label: "Hindi speech recognition · Sarvam Saaras",
+      detail: providers?.hindi
+        ? "Configured on this server; live provider access is not verified."
+        : providers
+          ? "Not configured. You can still type or use a sample."
+          : "Checking the local speech gateway configuration.",
+      status: providers
+        ? providers.hindi
+          ? "available"
+          : "unavailable"
+        : "pending",
       icon: "mic",
     },
     {
-      label: "Speech playback API",
-      detail:
-        "Available voices depend on your browser, operating system, and language packs.",
-      available: "speechSynthesis" in window,
+      label: "English speech recognition · Deepgram Nova-3",
+      detail: providers?.english
+        ? "Configured on this server; live provider access is not verified."
+        : providers
+          ? "Not configured. You can still type or use a sample."
+          : "Checking the local speech gateway configuration.",
+      status: providers
+        ? providers.english
+          ? "available"
+          : "unavailable"
+        : "pending",
+      icon: "mic",
+    },
+    {
+      label: "Spoken read-back · Sarvam Bulbul",
+      detail: providers?.tts
+        ? "Configured on this server; live provider access is not verified."
+        : providers
+          ? "Not configured. Terms remain available as visible text."
+          : "Checking the local speech gateway configuration.",
+      status: providers
+        ? providers.tts
+          ? "available"
+          : "unavailable"
+        : "pending",
       icon: "volume",
     },
     {
       label: "Local browser storage",
       detail:
         "Detected for capability only; this screen does not open or write to it.",
-      available: "indexedDB" in window,
+      status: "available",
       icon: "browser",
     },
   ];
@@ -76,9 +130,8 @@ export function Help({ onBack }: { onBack: () => void }) {
         </p>
         <h1>Make your first test feel simple.</h1>
         <p className="guide-lede">
-          Choose a language, try a phrase, and see what your browser can do.
-          Microphone access is optional; typing and sample phrases work without
-          it.
+          Choose a language, try a phrase, and review the result. Microphone
+          access is optional; typing and sample phrases work without it.
         </p>
       </header>
 
@@ -124,11 +177,14 @@ export function Help({ onBack }: { onBack: () => void }) {
         </span>
         <div>
           <p className="eyebrow">Privacy, in plain language</p>
-          <h2 id="privacy-title">Your browser handles the voice features.</h2>
+          <h2 id="privacy-title">
+            Voice features use configured speech providers.
+          </h2>
           <p>
-            Speech recognition may send microphone audio to a browser-selected
-            provider. Spoken playback may process text remotely. Zubaan does not
-            keep audio or transcripts after reload. Use fictional phrases only.
+            Hindi speech is sent to Sarvam and English speech to Deepgram. If
+            you request a spoken read-back, its visible text is sent to Sarvam.
+            Zubaan does not persist the audio. Provider terms govern their own
+            processing and retention. Use fictional phrases only.
           </p>
         </div>
       </aside>
@@ -137,19 +193,45 @@ export function Help({ onBack }: { onBack: () => void }) {
         <div className="section-heading">
           <div>
             <p className="eyebrow">This device, right now</p>
-            <h2 id="capabilities-title">Browser capability check</h2>
+            <h2 id="capabilities-title">Speech service configuration</h2>
           </div>
           <span className="guide-meta">Detection only</span>
         </div>
         <p className="section-intro">
-          These indicators detect browser APIs. They do not verify microphone
-          permission, audio hardware, installed voices, or service availability.
+          Configuration only; these checks do not verify provider credentials,
+          account credits, microphone permission, or speech quality.
         </p>
         <div className="capability-grid">
           {capabilities.map((check) => (
             <CapabilityCard key={check.label} check={check} />
           ))}
         </div>
+      </section>
+
+      <section
+        className="boundary-panel"
+        aria-labelledby="language-studio-title"
+      >
+        <div className="boundary-title">
+          <span className="boundary-icon">
+            <Icon name="globe" size={20} />
+          </span>
+          <div>
+            <p className="eyebrow">More ways to use your voice</p>
+            <h2 id="language-studio-title">
+              Try the multilingual voice studio
+            </h2>
+          </div>
+        </div>
+        <p>
+          Transcribe short phrases in 23 listed Indian languages and hear text
+          in the 11 documented Bulbul languages. The agreement conversation and
+          term understanding remain Hindi and English only. Other transcripts
+          are temporary and never become agreement terms.
+        </p>
+        <a className="button-link secondary" href="/app/voice">
+          Open voice studio
+        </a>
       </section>
 
       <section className="boundary-panel" aria-labelledby="limits-title">
@@ -163,9 +245,9 @@ export function Help({ onBack }: { onBack: () => void }) {
           </div>
         </div>
         <p>
-          This phase checks capture and playback only. It does not interpret,
-          confirm, save, or export work agreements. Shared-device role labels do
-          not verify a person’s identity, consent, or legal enforceability.
+          This fictional workflow helps participants review structured work
+          terms, but does not verify identity, prove real consent, establish
+          legal enforceability, record work, or verify payment.
         </p>
       </section>
     </div>

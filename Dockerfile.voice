@@ -1,0 +1,9 @@
+# syntax=docker/dockerfile:1
+FROM node:24.13.0-bookworm-slim@sha256:4660b1ca8b28d6d1906fd644abe34b2ed81d15434d26d845ef0aced307cf4b6f
+ENV NODE_ENV=production PORT=8081
+WORKDIR /app
+COPY server/voice-gateway.mjs ./voice-gateway.mjs
+COPY server/speech-languages.mjs ./speech-languages.mjs
+USER node
+EXPOSE 8081
+CMD ["node", "voice-gateway.mjs"]
