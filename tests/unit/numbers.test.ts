@@ -16,3 +16,17 @@ it("parses exact rupee and day values", () => {
     value: 3,
   });
 });
+it("parses Hindi and Hinglish compound hundreds without mixing adjacent fields", () => {
+  expect(parseMoney(tokens("सात सौ रुपये रोज़"), "RUPEES")).toMatchObject({
+    status: "MATCH",
+    value: 70000,
+  });
+  expect(parseMoney(tokens("paanch sau rupees"), "RUPEES")).toMatchObject({
+    status: "MATCH",
+    value: 50000,
+  });
+  expect(parseWholeDays(tokens("teen"))).toMatchObject({
+    status: "MATCH",
+    value: 3,
+  });
+});

@@ -1,0 +1,245 @@
+import { expect, test } from "@playwright/test";
+
+test("fictional sample follows the personal review, save, reload, and verified export path", async ({
+  page,
+}) => {
+  await page.goto("/app/new?demo=1");
+  await expect(page.getByLabel("Worker name")).toHaveValue("Raju");
+  await page.getByRole("button", { name: "Review these terms" }).click();
+  await expect(
+    page.getByRole("heading", { name: /complete term read-back/ }),
+  ).toBeVisible();
+  await expect(page.getByText("₹2,100")).toBeVisible();
+  await expect(page.getByText(/अग्रिम प्रस्ताव है/)).toBeVisible();
+  await page.getByRole("button", { name: "I reviewed these terms" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Choose what happens next." }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Save personal record" }).click();
+  await expect(page).toHaveURL(/\/app\/records\/.+/);
+  await expect(
+    page.getByRole("heading", { name: /painting for Raju/ }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Revision history" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Export and verify record" }).click();
+  await expect(page.getByRole("status")).toContainText(
+    "snapshot digest verified",
+  );
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { name: /painting for Raju/ }),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "My agreements" }).first().click();
+  await expect(
+    page.getByRole("heading", { name: "My agreements" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: /painting · Raju/ }),
+  ).toBeVisible();
+});
+
+test("typed proposal extracts supported values and asks for unresolved fields", async ({
+  page,
+}) => {
+  await page.goto("/app/new");
+  await page.getByRole("button", { name: "Continue as guest" }).click();
+  await page
+    .getByLabel("Or type what was proposed")
+    .fill("Teen din painting, saat sau rupaye roz, paanch sau advance.");
+  await page.getByRole("button", { name: "Use this phrase" }).click();
+  await expect(page.getByLabel("Whole days")).toHaveValue("3");
+  await expect(page.getByLabel("Daily rate (₹)")).toHaveValue("700");
+  await expect(page.getByLabel("Proposed advance (₹)")).toHaveValue("500");
+  await expect(page.getByLabel("Worker name")).toHaveValue("");
+  await expect(page.getByLabel("Payment due date")).toHaveValue("");
+  await expect(page.getByText(/Confirm the unresolved details/)).toBeVisible();
+});
+
+test("shared review requires two current-version rate-unit checks and separate decisions", async ({
+  page,
+}) => {
+  await page.goto("/app/new?demo=1");
+  await page.getByRole("button", { name: "Review these terms" }).click();
+  await page.getByRole("button", { name: "I reviewed these terms" }).click();
+  await page
+    .getByRole("button", { name: "Invite the other role to review" })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: /Worker review/ }),
+  ).toBeVisible();
+  await page
+    .getByLabel("What is the amount for one full day? Include “per day”.")
+    .fill("700 per day");
+  await page.getByRole("button", { name: "Check my understanding" }).click();
+  await page
+    .getByRole("button", { name: "I accept this exact version" })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "One role has reviewed this version." }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Hand over to hirer" }).click();
+  await expect(
+    page.getByRole("heading", { name: /Hirer review/ }),
+  ).toBeVisible();
+  await expect(
+    page.getByLabel(/What is the amount for one full day/),
+  ).toHaveCount(0);
+  await expect(page.getByText(/3 दिन painting/)).toHaveCount(0);
+  await page
+    .getByRole("button", { name: "I agree to review this version" })
+    .click();
+  await page.getByRole("button", { name: "I reviewed this version" }).click();
+  await page
+    .getByLabel("What is the amount for one full day? Include “per day”.")
+    .fill("2100 total");
+  await page.getByRole("button", { name: "Check my understanding" }).click();
+  await expect(
+    page.getByRole("button", { name: "I accept this exact version" }),
+  ).toHaveCount(0);
+  await page
+    .getByLabel("What is the amount for one full day? Include “per day”.")
+    .fill("700 per day");
+  await page.getByRole("button", { name: "Check my understanding" }).click();
+  await page
+    .getByRole("button", { name: "I accept this exact version" })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: /Both roles reviewed this version/ }),
+  ).toBeVisible();
+  await page
+    .getByRole("button", { name: "Return to worker for final save choice" })
+    .click();
+  await page
+    .getByRole("button", { name: "Worker: save shared record" })
+    .click();
+  await expect(page).toHaveURL(/\/app\/records\/.+/);
+  await expect(page.getByText("Shared fictional record")).toBeVisible();
+  await expect(page.getByText("WORKER + HIRER")).toBeVisible();
+});
+
+test("a changed payment date creates revision 2 and requires fresh role decisions", async ({
+  page,
+}) => {
+  await page.goto("/app/new?demo=1");
+  await page.getByRole("button", { name: "Review these terms" }).click();
+  await page.getByRole("button", { name: "I reviewed these terms" }).click();
+  await page
+    .getByRole("button", { name: "Invite the other role to review" })
+    .click();
+  await page
+    .getByLabel("What is the amount for one full day? Include “per day”.")
+    .fill("700 per day");
+  await page.getByRole("button", { name: "Check my understanding" }).click();
+  await page
+    .getByRole("button", { name: "I accept this exact version" })
+    .click();
+  await page.getByLabel("New payment due date").fill("2026-12-12");
+  await page.getByRole("button", { name: "Review revised date" }).click();
+  await expect(page.getByRole("heading", { name: /Version 2/ })).toBeVisible();
+  await expect(page.getByText("2026-12-12", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "I reviewed these terms" }).click();
+  await page
+    .getByLabel("What is the amount for one full day? Include “per day”.")
+    .fill("700 per day");
+  await page.getByRole("button", { name: "Check my understanding" }).click();
+  await page
+    .getByRole("button", { name: "I accept this exact version" })
+    .click();
+  await page.getByRole("button", { name: "Hand over to hirer" }).click();
+  await page
+    .getByRole("button", { name: "I agree to review this version" })
+    .click();
+  await page.getByRole("button", { name: "I reviewed this version" }).click();
+  await page
+    .getByLabel("What is the amount for one full day? Include “per day”.")
+    .fill("700 per day");
+  await page.getByRole("button", { name: "Check my understanding" }).click();
+  await page
+    .getByRole("button", { name: "I accept this exact version" })
+    .click();
+  await page
+    .getByRole("button", { name: "Return to worker for final save choice" })
+    .click();
+  await page
+    .getByRole("button", { name: "Worker: save shared record" })
+    .click();
+  await expect(page).toHaveURL(/\/app\/records\/.+/);
+  await expect(page.getByText("Version 1 · proposed by WORKER")).toBeVisible();
+  await expect(page.getByText("Version 2 · proposed by WORKER")).toBeVisible();
+  await expect(page.getByText("WORKER + HIRER")).toBeVisible();
+  await expect(page.getByText("paymentDueDate").first()).toBeVisible();
+});
+
+test("deep links load and unknown record routes show a useful not-found state", async ({
+  page,
+}) => {
+  await page.goto("/app/settings");
+  await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible();
+  await page.goto("/app/records/not-a-record");
+  await expect(
+    page.getByRole("heading", { name: "Record not found in this browser." }),
+  ).toBeVisible();
+});
+
+test("local reset removes saved records and local preferences after confirmation", async ({
+  page,
+}) => {
+  await page.goto("/app/new?demo=1");
+  await page.getByRole("button", { name: "Review these terms" }).click();
+  await page.getByRole("button", { name: "I reviewed these terms" }).click();
+  await page.getByRole("button", { name: "Save personal record" }).click();
+  await expect(page).toHaveURL(/\/app\/records\/.+/);
+  await page.goto("/app/settings");
+  page.on("dialog", (dialog) => dialog.accept());
+  await page
+    .getByRole("button", { name: "Delete local records and reset preferences" })
+    .click();
+  await expect(page).toHaveURL(/\/app\/settings\?reset=done/);
+  await expect(page.getByRole("status")).toContainText("were cleared");
+  await page.goto("/app/records");
+  await expect(page.getByText("No saved agreements yet")).toBeVisible();
+});
+
+test("declining shared review creates a fresh personal path without shared history", async ({
+  page,
+}) => {
+  await page.goto("/app/new?demo=1");
+  await page.getByRole("button", { name: "Review these terms" }).click();
+  await page.getByRole("button", { name: "I reviewed these terms" }).click();
+  await page
+    .getByRole("button", { name: "Invite the other role to review" })
+    .click();
+  await page
+    .getByLabel("What is the amount for one full day? Include “per day”.")
+    .fill("700 per day");
+  await page.getByRole("button", { name: "Check my understanding" }).click();
+  await page
+    .getByRole("button", { name: "I accept this exact version" })
+    .click();
+  await page.getByRole("button", { name: "Hand over to hirer" }).click();
+  await expect(
+    page.getByLabel(/What is the amount for one full day/),
+  ).toHaveCount(0);
+  await expect(page.getByText(/3 दिन painting/)).toHaveCount(0);
+  await page
+    .getByRole("button", { name: "Decline shared review and stop" })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Shared review stopped." }),
+  ).toBeVisible();
+  await page
+    .getByRole("button", { name: "Return to worker and start a personal copy" })
+    .click();
+  await page.getByRole("button", { name: "Review these terms" }).click();
+  await page.getByRole("button", { name: "I reviewed these terms" }).click();
+  await page.getByRole("button", { name: "Save personal record" }).click();
+  await expect(page).toHaveURL(/\/app\/records\/.+/);
+  await expect(page.getByText("Personal fictional record")).toBeVisible();
+  await expect(page.getByText("No current role confirmations")).toBeVisible();
+  await expect(page.getByText("WORKER + HIRER")).toHaveCount(0);
+  await expect(page.getByText("Version 1 · proposed by WORKER")).toBeVisible();
+});

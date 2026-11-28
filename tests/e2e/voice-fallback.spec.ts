@@ -2,8 +2,7 @@ import { expect, test } from "@playwright/test";
 test("voice check does not start without explicit consent", async ({
   page,
 }) => {
-  await page.goto("/");
-  await page.getByRole("button", { name: "Check voice setup" }).click();
+  await page.goto("/app/settings/voice");
   await expect(
     page.getByRole("button", { name: "Start speaking" }),
   ).toBeDisabled();
