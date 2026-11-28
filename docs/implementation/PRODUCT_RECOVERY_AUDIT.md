@@ -82,7 +82,7 @@ This audit describes the pre-change baseline. Follow-up commits must update impl
 | FR-11 portable export | Implemented | Saved snapshot digest is verified before JSON download; browser E2E checks the verified result. |
 | FR-12 degradation | Partial | Typed/sample fallback and visible browser speech errors are available. Provider-offline and actual microphone denial recovery need device testing. |
 | FR-13 privacy | Partial | Local-only records, explicit capture/save/reset actions, synthetic-only disclaimers, and destructive reset confirmation are present. Browser speech services may process audio/text remotely; reset does not delete downloaded exports. |
-| FR-14 release | Partial | Current production image builds and serves on alternate port 8081; health, deep-link, missing asset/API paths and Playwright pass. Canonical port 8080 is occupied by an unrelated `spark` container, so Compose could not own its configured port here. GitHub checks/PR cannot be verified or created until GitHub authentication is restored. |
+| FR-14 release | Partial | Current production image builds and serves on alternate port 8081; health, deep-link, missing asset/API paths and Playwright pass. Canonical port 8080 is occupied by an unrelated `spark` container, so Compose could not own its configured port here. PR #15 was created and pushed; remote checks/review state could not be retrieved because GitHub API network requests are blocked in this environment. |
 | FR-15–17 payment ledger | Deferred | No ledger UI, events, balances, or payment claims were added. |
 | FR-18–19 | Deferred by approved freeze | Outside this recovery scope. |
 
@@ -102,6 +102,6 @@ Commands run on the current source:
 
 ### Delivery gate and unresolved work
 
-- GitHub CLI authentication is invalid for the configured account. Remote PR creation, CI/review retrieval, push, and PR URL remain blocked; the recovery branch and local commit are prepared for that approval checkpoint once authentication is repaired.
+- PR #15 exists at `https://github.com/Monolithic-Dev/Zubaan/pull/15`. The pushed branch and PR body are ready for owner review. `gh pr view` and `gh pr checks` could not retrieve the remote state because the environment denied GitHub GraphQL network requests; required CI/review status therefore remains unverified here.
 - Do not merge without required CI and owner review. The user requested the PR approval checkpoint; no merge is authorized for this recovery change.
 - Before calling the product release-ready, complete device-level speech checks and the frozen synthetic/live evaluation protocols, strengthen IndexedDB boundary coverage, and finish the release assets.
