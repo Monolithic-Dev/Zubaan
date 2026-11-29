@@ -78,7 +78,7 @@ Run from the audit branch with host Node `v26.5.0` / npm `11.17.0` (outside repo
 | Pinned Node CI command set | PASS in clone using Node 24.13.0/npm 11.6.2: format, lint, typecheck, tests (65 Vitest + 6 gateway), coverage, synthetic eval (2), build |
 | `npm audit --omit=dev` and full `npm audit` | PASS, 0 vulnerabilities in both |
 | Post-fix isolated Compose verification | PASS on `127.0.0.1:8085`; empty env, no-cache pinned Node 24.13.0 image build, healthy services, and all 21 Playwright tests passed; temporary project removed |
-| GitHub PR #23 | OPEN; at the last remote check on SHA `03c8199`, both workflows failed with zero steps. Their annotations cite failed recent account payments or an insufficient spending limit; the PR had no review decision. |
+| GitHub PR #23 | OPEN; at the last remote check on SHA `070be12`, both workflows failed with zero steps. Their annotations cite failed recent account payments or an insufficient spending limit; the PR had no review decision. |
 
 ### Follow-up defect fixed after the audit prompt was committed
 

@@ -49,7 +49,7 @@ The first host run used Node `v26.5.0`, npm `11.17.0`, outside declared pins. Th
 |---|---|
 | Current source Docker build and container smoke | VERIFIED_AUTOMATED: pinned Node 24.13.0/npm 11.6.2 no-cache Compose build; empty-env services healthy and all 21 Playwright tests passed on port 8085. |
 | Earlier isolated keyless clone | VERIFIED_AUTOMATED on this workstation: no `.env` or provider credentials, no-cache Docker build, health `ok`, all provider capability flags false, 19 Playwright tests passed. Independent second-machine/public clone remains NOT VERIFIED; repository is private and no visibility change is authorized. |
-| Last remote GitHub Actions result | BLOCKED; PR #23 SHA `03c8199` had two failed workflows with zero steps. Both GitHub annotations say recent account payments failed or the Actions spending limit needs to increase. No code ran. |
+| Last remote GitHub Actions result | BLOCKED; PR #23 SHA `070be12` had two failed workflows with zero steps. Both GitHub annotations say recent account payments failed or the Actions spending limit needs to increase. No code ran. |
 | Human PR review | NOT VERIFIED; the last remote PR #23 state had no review decision. |
 | Actual microphone/STT/TTS | NOT VERIFIED; no hardware/provider run. |
 | Complete live two-person flow | NOT VERIFIED; only deterministic Playwright simulation passed. |

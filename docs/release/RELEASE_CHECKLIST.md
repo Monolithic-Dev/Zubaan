@@ -18,7 +18,7 @@ Status: **NOT RELEASE READY** — human evidence, GitHub CI and submission gates
 
 ## Open release gates
 
-- [ ] GitHub Actions runs actual steps and passes. At the last remote check on PR #23 SHA `03c8199`, `CI` and `Phase 01 checks` failed before any steps; both annotations identify failed recent account payments or an insufficient Actions spending limit. No code-level CI result exists.
+- [ ] GitHub Actions runs actual steps and passes. At the last remote check on PR #23 SHA `070be12`, `CI` and `Phase 01 checks` failed before any steps; both annotations identify failed recent account payments or an insufficient Actions spending limit. No code-level CI result exists.
 - [ ] Human review decision for PR #23 (last checked: none).
 - [ ] Independent second-machine anonymous clone. Repository remains private; obtain explicit owner approval before any visibility change.
 - [ ] Physical microphone, live Hindi/English STT, audible TTS, provider failure/cancel cases and complete two-person rehearsal.
