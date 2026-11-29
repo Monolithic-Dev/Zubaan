@@ -64,7 +64,9 @@ export function App() {
       />
     );
   } else if (path === "/app") {
-    content = <Workspace onNew={() => window.location.assign("/app/new")} />;
+    content = (
+      <Workspace onNew={() => window.location.assign("/app/new")} repo={repo} />
+    );
   } else if (path === "/app/new") {
     content = (
       <AgreementFlow
