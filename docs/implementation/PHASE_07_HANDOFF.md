@@ -24,6 +24,15 @@ No anonymous second-machine clone, branded Chrome physical speech/TTS run, 40-at
 - A temporary local clone of merged `main` at `8e6a71d` started without `.env` or `node_modules`. A Docker `--no-cache` build successfully ran `npm ci` and the production build in the pinned Node 24 image (205 audited packages; 0 vulnerabilities). The keyless clone then returned `200` / `ok`, reported STT/TTS unavailable as expected, and passed all 18 Playwright tests at `http://127.0.0.1:8083`. The clone was local, so this does not satisfy the anonymous second-machine gate. A host-side `npm ci` was not usable because this workstation runs unsupported Node 26.5.0 and its npm cache access was denied; the supported pinned-container path passed.
 - PR #17, PR #18, and PR #19 Actions checks failed before starting workflow steps because GitHub reports account payment/spending-limit issues. No GitHub runner produced a code-level result. The main branch protection endpoint returned HTTP 403 because this private repository plan does not expose branch protection settings; remote review/check rules remain unverified.
 
+## Release evidence documentation follow-up (2026-11-29)
+
+- PR #20 was merged to `main` at `920d063`; it records the local private clean-clone smoke and does not change application code. Its GitHub checks, like PRs #17–#19, were marked failed with empty job-step lists; no runner-level result exists.
+- `docs/release/CLEAN_CLONE.md` records the actual isolated local clone, missing `.env`/`node_modules`, pinned Node 24 no-cache build, keyless health/capability response, 18 passing Playwright tests, cleanup, and the remaining anonymous second-machine gate.
+- `docs/release/RTM_EVIDENCE.md` traces the frozen FR/NFR/P0/T IDs and separates automated evidence from live/manual gates. `PERFORMANCE.md` explicitly records that no qualifying measurement has run.
+- `DEMO_SCRIPT.md`, `DEMO_EVIDENCE.md`, `PITCH_DECK_OUTLINE.md`, `RELEASE_NOTES.md`, `ROLLBACK.md`, and `SUBMISSION_MANIFEST.md` are plans/status records only. No video, PDF, release tag, public deployment, or submission is claimed.
+- `SECURITY_SCAN.md` records the 2026-11-28 npm audit results and the boundaries of the static review. No image scanner or formal security review is claimed.
+- This follow-up changes documentation only; application behavior and tests were not changed by it. `git diff --check` is the relevant pending branch validation.
+
 ## Remaining release gates
 
 Remote CI must produce a real passing run and the repository's review policy must be established. A second-machine clean clone, real branded-Chrome microphone and audible TTS, the live 40-attempt protocol, complete two-person dialogue, manual accessibility review, pitch PDF, demo video, and lead sign-off remain outstanding. PR merges do not count as passing CI or release sign-off.
