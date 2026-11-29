@@ -1,6 +1,6 @@
 # Zubaan revamp verification and current release state
 
-Date: 2026-11-29 (Asia/Kolkata). This is a factual handoff for the implementation work on `fix/revamp-functional-integration`, stacked on commit `6757d6b331a56ff9733c6e491759d7469a7e5afa` / open PR #23's head. It is not a claim that PR #23 is merged, that this branch is approved, or that the product is production-ready.
+Date: 2026-11-29 (Asia/Kolkata). This is a factual handoff for `fix/revamp-functional-integration`, pushed as `eb73da8b07a8e0c5e103c782c50e2ed06cde8fe1` and stacked on open PR #23's head `6757d6b331a56ff9733c6e491759d7469a7e5afa`. PR #23 remains unmerged and unstable; this work is not approved or production-ready.
 
 ## Status summary
 
@@ -8,7 +8,7 @@ Date: 2026-11-29 (Asia/Kolkata). This is a factual handoff for the implementatio
 - **R2 design:** implemented in the current branch for the marketing page, guest app shell, workspace, agreement form/read-back and responsive layouts. Further accessibility and content audit remains due before release.
 - **R3 account/database extension:** deferred. There is no real account, server profile, account database, or account-backed agreement storage in this branch. Existing guest local IndexedDB behavior remains the product path.
 - **R4 release evidence:** automated checks and a 40-screenshot route/theme/size matrix are available. Competition deck, demo recording, authenticated deadline confirmation, independent clone, accessibility audit, live voice worksheet, and exact PR/CI review remain incomplete.
-- **GitHub state:** local branch is not pushed. `gh auth status` reports the configured GitHub token is invalid, and GitHub API checks are blocked by network policy. Do not claim a pushed commit or PR for this work.
+- **GitHub state:** follow-up [PR #24](https://github.com/Monolithic-Dev/Zubaan/pull/24) is OPEN, base `docs/round2-release-evidence`, head `fix/revamp-functional-integration`, review decision unset, merge state `UNSTABLE`. Its initial checks at `eb73da8b07a8e0c5e103c782c50e2ed06cde8fe1` both failed in 2 seconds with zero steps. Dependency [PR #23](https://github.com/Monolithic-Dev/Zubaan/pull/23) remains OPEN against `main`, review decision unset, also UNSTABLE; its two required jobs failed with zero steps, consistent with the existing billing/spending-limit annotation on #23. Neither failure executed repository code.
 
 ## Implemented changes
 
@@ -46,7 +46,9 @@ Environment: Windows host Node `v26.5.0` and npm `11.17.0` (outside the reposito
 | `docker compose config --quiet` | PASS |
 | Isolated Docker current-source rebuild | PASS; pinned Node `24.13.0`, npm `11.6.2`; keyless web + gateway images started healthy under project `zubaan-revamp-final` |
 | Docker smoke | PASS; `/healthz` returned `ok`; capability endpoint returned all voice capabilities disabled with empty provider config; 3 Playwright smoke tests passed against `http://127.0.0.1:18081` |
-| `gh auth status`, `gh pr view 23`, `gh pr checks 23` | BLOCKED: token invalid and network access denied; no remote state can be confirmed |
+| `gh pr view 23`, `gh pr checks 23`, `gh api repos/Monolithic-Dev/Zubaan/actions/jobs/{141268509416,141268512736}` | PR #23 OPEN / UNSTABLE; verify jobs failed with empty `steps`; no code-level CI ran |
+| `gh pr view 24`, `gh pr checks 24` | PR #24 OPEN / UNSTABLE, stacked on PR #23; both `verify` checks failed before any steps; no review recorded |
+| `git push --set-upstream origin fix/revamp-functional-integration` | PASS; remote branch tracks `origin/fix/revamp-functional-integration` |
 
 Run local checks from the repository root with Node 24.13 and npm 11.6.2:
 
@@ -99,7 +101,7 @@ Pattern choices and license notes are recorded in [the component register](../de
 ## Release and review gates still open
 
 1. Confirm the authenticated submission deadline and preserve the final owner-reserved five hours for an actual demo video and selectable-text PDF if required. These assets were not produced by this implementation pass.
-2. Restore GitHub authentication and network access; recheck PR #23 state, review, required checks, and the documented Actions billing blocker. Do not merge around protection. Push this branch only after reconciling supplied, currently untracked `docs/update/` files and selecting reviewed paths.
+2. Resolve the GitHub Actions spending/billing limit at the repository/account level and rerun required checks for PR #23 and [PR #24](https://github.com/Monolithic-Dev/Zubaan/pull/24). Do not merge around protection. The owner-provided `docs/update/` files remain untracked and were not included in the implementation.
 3. Run the complete suite inside a clean pinned-runtime container/clone in addition to the successful pinned Docker build and smoke tests.
 4. Run the remaining R4 browser/security/accessibility scenarios; review all 40 after screenshots, capture the critical read-back/save/export states, check >=44px primary controls and keyboard/focus/contrast, and retain an HTML report.
 5. Perform the human voice worksheet with explicit consent and authorized provider calls; no provider key values should enter logs or screenshots.
@@ -110,7 +112,7 @@ Pattern choices and license notes are recorded in [the component register](../de
 
 - **VERIFIED_AUTOMATED:** host build, typecheck, lint, 65 unit tests, 6 gateway tests, 23 Playwright tests, 40 preview screenshots (HTTP status/page errors/width metadata), compose config syntax.
 - **VERIFIED_HUMAN:** limited source screenshot inspection of marketing, workspace, and mobile sample screens; this is not a complete accessibility or device audit.
-- **BLOCKED:** remote PR/CI state due invalid GitHub token and network access; pinned runtime Docker rebuild; human microphone/speaker and live provider checks.
+- **BLOCKED:** both open PRs have failed GitHub required CI before any steps (billing/spending-limit blocker); human microphone/speaker and live provider checks.
 - **DEFERRED:** real accounts/PostgreSQL, exact submission deadline confirmation, deck/video/PDF assets, full R4 coverage and independent signed-out clone.
 
 ## Rollback

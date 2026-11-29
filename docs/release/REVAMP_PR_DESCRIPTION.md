@@ -2,7 +2,9 @@
 
 ## Summary
 
-This follow-up workstream improves the existing keyless guest product, protects voice request lifecycles, and replaces the minimal landing/workspace layouts with a unified responsive design. It is stacked on the explicitly selected base commit `6757d6b331a56ff9733c6e491759d7469a7e5afa` (the then-current head associated with PR #23); recheck the remote PR before opening this change. No remote PR URL or merge is claimed.
+This follow-up workstream improves the existing keyless guest product, protects voice request lifecycles, and replaces the minimal landing/workspace layouts with a unified responsive design. It is stacked on PR #23's head `6757d6b331a56ff9733c6e491759d7469a7e5afa`; PR #23 was confirmed OPEN, based on `main`, and UNSTABLE with two required `verify` jobs failing before executing steps due to the existing GitHub Actions billing/spending-limit blocker. This PR depends on #23 and does not merge around its gate.
+
+Review this change in [PR #24](https://github.com/Monolithic-Dev/Zubaan/pull/24). PR #24 is open and its two required checks are currently failing before any steps, matching the dependency's billing-blocked CI state.
 
 ## Requirements covered
 
@@ -39,9 +41,9 @@ This follow-up workstream improves the existing keyless guest product, protects 
 
 ## Review and rollout
 
-- Base dependency: recheck PR #23 and stack this PR on its actual reviewed head if it remains unmerged. Do not treat this branch as an independent `main` release.
+- Base dependency: PR #23 is OPEN and this branch is stacked on `docs/round2-release-evidence`. Do not treat this branch as an independent `main` release.
 - No database migration. Rollback by reverting the reviewed commits in a new branch; preserve guest IndexedDB data.
-- Required before merge: recover GitHub authentication, verify the actual base and required checks, complete human voice and accessibility review, and obtain human approval. Do not bypass CI or branch protection.
+- Required before merge: resolve the GitHub Actions billing/spending-limit blocker, rerun required checks, complete human voice and accessibility review, and obtain human approval. Do not bypass CI or branch protection.
 
 ## Screenshot evidence
 
