@@ -4,7 +4,7 @@
 **Verification date:** 2026-11-29 (IST)
 **Base:** `main` SHA `9267768450485d37e6a3e8fc38d1e4fee04beb9d`
 **Working branch:** `docs/round2-release-evidence`
-**Candidate SHA / PR:** Not created yet; this document is prepared on the feature branch.
+**Candidate SHA / PR:** Commit `a7e8c69`; [PR #23](https://github.com/Monolithic-Dev/Zubaan/pull/23) is open, not merged.
 **Release tag / submission:** None.
 
 This record separates current local evidence from historical repository records and remaining human/external gates. A passing test suite does not establish live speech, public-clone readiness or submission approval.
@@ -41,7 +41,7 @@ Host runtime: Node `v26.5.0`, npm `11.17.0`; both differ from declared Node `24.
 |---|---|
 | Current branch Docker build and container smoke | BLOCKED in this session: access denied to Docker Desktop config and named pipe. Historical `CLEAN_CLONE.md` applies to its recorded earlier SHA, not this CSS change. |
 | Independent/public anonymous clone | NOT VERIFIED; existing project report identifies the GitHub repository as private. No visibility change is authorized here. |
-| Current GitHub Actions result | NOT VERIFIED; `gh auth status` reports invalid token. Existing handoffs record historical zero-step billing/spending-limit failures. Those are not re-reported as a current query. |
+| Current GitHub Actions result | NOT VERIFIED; PR #23 is open and reports `UNSTABLE`; `verify` and `Phase 01 checks` both failed with zero steps. They did not run CI code. No review decision is recorded. |
 | Human PR review | NOT VERIFIED; authenticated GitHub state cannot be queried. |
 | Actual microphone/STT/TTS | NOT VERIFIED; no hardware/provider run. |
 | Complete live two-person flow | NOT VERIFIED; only deterministic Playwright simulation passed. |
@@ -55,7 +55,7 @@ The final `.feature-grid` style override forced four columns on all viewport wid
 
 ## Release blockers
 
-1. Re-authenticate GitHub, inspect actual required checks/review policy, and obtain a real successful CI run.
+1. Diagnose why PR #23 Actions jobs failed before step 1; obtain a real successful CI run and human review.
 2. Rebuild/test this exact branch using pinned Node 24/npm and Docker Compose; then have an independent second machine clone and run keyless.
 3. Run real, consented Hindi and Indian English microphone/STT and audible TTS scenarios, including provider errors, denial, silence and cancellation. Record exact attempts and benchmark denominator.
 4. Rehearse the full two-role workflow with two consenting people using the exact candidate.

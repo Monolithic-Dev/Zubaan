@@ -14,7 +14,7 @@ Use only: `VERIFIED_AUTOMATED`, `VERIFIED_MANUAL`, `IMPLEMENTED_UNVERIFIED`, `PA
 ## Repository baseline and review inventory
 
 - `main` was at `9267768450485d37e6a3e8fc38d1e4fee04beb9d`; the feature branch was created from it. The supplied `docs/ZUBAAN_PRODUCT_AUDIT_AND_ENTERPRISE_EVOLUTION.md` was present as an untracked user file and is intentionally preserved, unstaged, and unmodified.
-- Origin is `https://github.com/Monolithic-Dev/Zubaan.git`; the project status report identifies it as private. Existing local branches cover Phases 01–07 and prior recovery/release work. No tag was listed. `gh auth status` reports the GitHub token for `Mahakisore7` is invalid, so current remote PR/check/review state cannot be queried or updated here.
+- Origin is `https://github.com/Monolithic-Dev/Zubaan.git`; the project status report identifies it as private. Existing local branches cover Phases 01–07 and prior recovery/release work. No tag was listed. PR #23 is open at https://github.com/Monolithic-Dev/Zubaan/pull/23. Its `verify` and `Phase 01 checks` jobs concluded failure with zero steps. The PR is `UNSTABLE` and has no review decision; neither check is a code-level CI result.
 - Read the project status brief, completion/recovery brief, supplied audit and embedded prompt; all eight present `docs/architecture/` files; all files in `docs/implementation/`, `docs/release/`, and `docs/evaluation/`; the phase index and all seven phase specifications; README, Compose, `.env.example`, CI, provider ADR, and Phase 07 handoff.
 - The archive's named `docs/architecture/06*` and `07*` files are absent; canonical phase specs are under `phases/`. `docs/phases/` does not exist. No absent architecture file was inferred or recreated.
 - The seven approved phase specifications and Phase 07 handoff explicitly freeze this plan at Phase 07. This work is release evidence and a responsive defect fix; it does not create Phase 08 or implement the finale proposal.
@@ -74,14 +74,14 @@ Run from the audit branch with host Node `v26.5.0` / npm `11.17.0` (outside repo
 | `npm.cmd run test:e2e` against `http://127.0.0.1:4173` fresh preview | PASS, 19 Playwright tests, including new responsive card regression at six widths and two themes |
 | Existing Docker app on `:8082` | An initial run against its stale pre-fix image failed the new regression, confirming it had not been rebuilt; this is not a regression in current source |
 | `docker compose ps/build` in current session | BLOCKED by access denied to Docker Desktop named pipe/config |
-| GitHub CLI authentication | BLOCKED: token invalid; no current Actions, PR, or review query possible |
+| GitHub PR #23 | OPEN / UNSTABLE; two failed zero-step checks and no review decision |
 
 The first responsive regression run intentionally exposed the stale Compose image; the fresh preview run passed. No current-container fix is claimed. Prior `CLEAN_CLONE.md` Docker evidence refers to earlier code/SHA and must not be applied to this branch's new CSS change.
 
 ## Release severity summary and corrective actions
 
 1. **Critical: live speech/provider evidence absent.** Run physical microphone, live STT, audible TTS, cancellation and failure cases with fictional content and participant consent; retain denominators and sanitized evidence.
-2. **Critical: CI/remote review state unavailable.** Reauthenticate GitHub, resolve any account runner/billing issue if still present, and obtain an actual workflow result and human review. No stale historical failure is represented as current status.
+2. **Critical: CI/remote review state unavailable.** Resolve why both current PR #23 jobs failed before their first step, rerun CI to a genuine pass, and obtain human review. The zero-step failure is not evidence of code failure or pass.
 3. **Critical: public/independent clone gate pending.** Repository is reported private; changing visibility requires explicit owner approval. Do not make it public from this audit.
 4. **Critical: submission artifacts missing.** Record and validate actual <=180s demo and selectable-text PDF against exact final SHA before submission.
 5. **High: manual accessibility and complete live shared review pending.** Complete keyboard/screen-reader/contrast/target-size review and two-person scenario.
