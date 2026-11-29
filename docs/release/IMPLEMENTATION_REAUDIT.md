@@ -34,7 +34,7 @@ Use only: `VERIFIED_AUTOMATED`, `VERIFIED_MANUAL`, `IMPLEMENTED_UNVERIFIED`, `PA
 | P0-08 / FR-09/10/11 | Explicit local save, reload/history, bounded JSON export, digest verification, print projection | `src/persistence/db.ts`, `recordRepository.ts`, `src/export/snapshot.ts`, `canonical.ts`, `print.ts` | `VERIFIED_AUTOMATED` | 65 Vitest and Playwright save/reload/export digest path pass | Verify on supported target browser and communicate local-only storage | High: no sync/backup is provided |
 | P0-09 / FR-12/13 | Clear source/fallback labels, no sample substitution, reset/consent boundaries | `src/voice/`, `src/ui/`, `server/voice-gateway.mjs` | `VERIFIED_AUTOMATED` | Voice fallback, explicit consent, pending-permission cancel, reset E2E and gateway tests pass | Verify physical browser/provider failure modes and manual privacy language | High: explicitly test errors and user-selected fallback |
 | P0-10 / FR-14 | CI jobs execute/pass, public/keyless reproducibility, human voice/accessibility, submission assets | `.github/workflows/ci.yml`, `docs/release/` | `BLOCKED` | Local format/lint/type/test/coverage/eval/build/E2E pass; PR #23 jobs failed before step execution because GitHub reports failed recent account payments or insufficient Actions spending limit | GitHub runner pass, anonymous clone, real voice, human accessibility, demo and PDF | Critical: repository/account owner resolves GitHub Actions billing/spending limit, then rerun checks and complete evidence/assets |
-| NFR-01 | Reproducible supported pinned runtime and fresh keyless clone | `.nvmrc`, lockfile, Dockerfiles, Compose | `PARTIAL` | Historical local no-env clone is recorded in `CLEAN_CLONE.md`; current host is outside supported Node range | Rebuild current candidate in pinned Node 24 container and teammate machine | High: current Docker verification blocked by daemon access |
+| NFR-01 | Reproducible supported pinned runtime and fresh keyless clone | `.nvmrc`, lockfile, Dockerfiles, Compose | `PARTIAL` | Current branch clean clone built with no-cache using Node 24.13.0/npm 11.6.2 and an empty env; health passed and all 19 Playwright tests passed | Teammate/second-machine anonymous clone remains required; repo remains private | High: second-machine/public clone gate remains open |
 | NFR-02 | Performance measured against documented target | `docs/release/PERFORMANCE.md` | `MISSING` | No qualifying timing run | Reference-device timings and 100-record p95 | Medium: run approved protocol; do not imply performance from build speed |
 | NFR-03 | Voice reliability thresholds measured over frozen live set | `tests/live-protocol.md`, evaluation docs | `MISSING` | Synthetic evaluation has 2 tests; not a live benchmark | Frozen 40 utterances with participants, device, locale, model, attempts and errors | Critical: do not fabricate benchmark |
 | NFR-04 | State/revision invariants reject stale/invalid changes | `src/domain/`, `src/app/sessionController.ts` | `VERIFIED_AUTOMATED` | Unit/E2E state and stale decision cases pass | Human scenario still required for usability, not state logic | High if regression; keep revision tests |
@@ -73,10 +73,13 @@ Run from the audit branch with host Node `v26.5.0` / npm `11.17.0` (outside repo
 | `npm.cmd run build` | PASS, Vite production output built |
 | `npm.cmd run test:e2e` against `http://127.0.0.1:4173` fresh preview | PASS, 19 Playwright tests, including new responsive card regression at six widths and two themes |
 | Existing Docker app on `:8082` | An initial run against its stale pre-fix image failed the new regression, confirming it had not been rebuilt; this is not a regression in current source |
-| `docker compose ps/build` in current session | BLOCKED by access denied to Docker Desktop named pipe/config |
+| Current branch Docker build and Compose smoke | PASS with elevated Docker access on `127.0.0.1:8082`; pinned image build, health/routes/security headers and 19 Playwright tests passed |
+| Isolated PR branch clean clone | PASS on this workstation at `127.0.0.1:8083`, empty env, no-cache pinned Node 24 build, all provider capability flags false, 19 Playwright tests passed; temporary clone cleaned up |
+| Pinned Node CI command set | PASS in clone using Node 24.13.0/npm 11.6.2: format, lint, typecheck, tests (65 Vitest + 6 gateway), coverage, synthetic eval (2), build |
+| `npm audit --omit=dev` and full `npm audit` | PASS, 0 vulnerabilities in both |
 | GitHub PR #23 | OPEN / UNSTABLE; two failed zero-step checks; annotation reports account payment/spending limit; no review decision |
 
-The first responsive regression run intentionally exposed the stale Compose image; the fresh preview run passed. No current-container fix is claimed. Prior `CLEAN_CLONE.md` Docker evidence refers to earlier code/SHA and must not be applied to this branch's new CSS change.
+The first responsive regression run intentionally exposed the stale Compose image. The current branch image was subsequently rebuilt, and the responsive regression passed against preview and Docker. Historical `CLEAN_CLONE.md` evidence remains tied to its recorded SHA.
 
 ## Release severity summary and corrective actions
 
@@ -85,8 +88,8 @@ The first responsive regression run intentionally exposed the stale Compose imag
 3. **Critical: public/independent clone gate pending.** Repository is reported private; changing visibility requires explicit owner approval. Do not make it public from this audit.
 4. **Critical: submission artifacts missing.** Record and validate actual <=180s demo and selectable-text PDF against exact final SHA before submission.
 5. **High: manual accessibility and complete live shared review pending.** Complete keyboard/screen-reader/contrast/target-size review and two-person scenario.
-6. **High: current Docker build cannot be checked in this session.** Restore Docker Desktop access and build/run the exact candidate; prior clean-clone evidence is historical.
-7. **Medium: runtime version.** Use repo-pinned Node 24/npm 11.6.2 in CI/container; local tests passed under Node 26 but should be repeated in the supported runtime.
+6. **High: second-machine clone remains outstanding.** The same-workstation isolated keyless clone passed; obtain a separate-machine run.
+7. **Medium: GitHub hosted runner blocker.** Local pinned Node 24 checks pass, but GitHub Actions is still prevented from starting by the account payment/spending-limit issue; this cannot be converted into a green GitHub check locally.
 
 ## Explicit non-goals
 

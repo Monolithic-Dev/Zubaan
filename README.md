@@ -7,7 +7,7 @@
 
 [Quick start](#quick-start) · [Try the product](#product-flow) · [Technology](#technology) · [Development](#development-and-verification) · [Limitations](#limitations)
 
-**Release status:** Working synthetic, local-first prototype; not an approved production release. The current release re-audit fixes a mobile home-card layout defect. Local automated checks pass on `docs/round2-release-evidence`, while current-branch Docker, real microphone/provider operation, independent public clone, manual accessibility review and submission assets remain unverified. The GitHub repository is private; no public release or submission is claimed. See the [implementation re-audit](docs/release/IMPLEMENTATION_REAUDIT.md) and [Round 2 verification record](docs/release/ROUND2_FINAL_VERIFICATION.md).
+**Release status:** Working synthetic, local-first prototype; not an approved production release. The mobile home-card defect is fixed and local automated checks plus current-branch Docker and keyless-clone smoke pass. Real microphone/provider operation, independent second-machine clone, manual accessibility review, GitHub Actions CI, and submission assets remain unverified or blocked. The GitHub repository is private; no public release or submission is claimed. See the [implementation re-audit](docs/release/IMPLEMENTATION_REAUDIT.md) and [Round 2 verification record](docs/release/ROUND2_FINAL_VERIFICATION.md).
 
 ## Product flow
 
