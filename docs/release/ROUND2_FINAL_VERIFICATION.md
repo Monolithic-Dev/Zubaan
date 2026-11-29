@@ -41,7 +41,7 @@ Host runtime: Node `v26.5.0`, npm `11.17.0`; both differ from declared Node `24.
 |---|---|
 | Current branch Docker build and container smoke | BLOCKED in this session: access denied to Docker Desktop config and named pipe. Historical `CLEAN_CLONE.md` applies to its recorded earlier SHA, not this CSS change. |
 | Independent/public anonymous clone | NOT VERIFIED; existing project report identifies the GitHub repository as private. No visibility change is authorized here. |
-| Current GitHub Actions result | NOT VERIFIED; PR #23 is open and reports `UNSTABLE`; `verify` and `Phase 01 checks` both failed with zero steps. They did not run CI code. No review decision is recorded. |
+| Current GitHub Actions result | BLOCKED; PR #23 is `UNSTABLE`; both workflows failed with zero steps. GitHub's check annotation says recent account payments failed or the Actions spending limit needs to increase. No code ran and no review decision is recorded. |
 | Human PR review | NOT VERIFIED; authenticated GitHub state cannot be queried. |
 | Actual microphone/STT/TTS | NOT VERIFIED; no hardware/provider run. |
 | Complete live two-person flow | NOT VERIFIED; only deterministic Playwright simulation passed. |
@@ -55,7 +55,7 @@ The final `.feature-grid` style override forced four columns on all viewport wid
 
 ## Release blockers
 
-1. Diagnose why PR #23 Actions jobs failed before step 1; obtain a real successful CI run and human review.
+1. Resolve the GitHub account payment/spending-limit blocker reported on PR #23, then obtain a real successful CI run and human review.
 2. Rebuild/test this exact branch using pinned Node 24/npm and Docker Compose; then have an independent second machine clone and run keyless.
 3. Run real, consented Hindi and Indian English microphone/STT and audible TTS scenarios, including provider errors, denial, silence and cancellation. Record exact attempts and benchmark denominator.
 4. Rehearse the full two-role workflow with two consenting people using the exact candidate.
