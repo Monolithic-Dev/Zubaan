@@ -500,7 +500,9 @@ export function AgreementFlow({
     setBusy(false);
     if (!result.ok)
       setError(
-        "The record was not saved. Your browser may be out of storage or the record is not ready.",
+        result.code === "LIMIT_EXCEEDED"
+          ? "This browser has reached its 100-record limit. Export records you want to keep, then delete selected records from My agreements or clear all local records in Settings before saving another. You can also discard this unsaved conversation."
+          : "The record was not saved. Your browser may be out of storage or the record is not ready.",
       );
     else onSaved(controller.snapshot()?.recordId ?? "");
   };
@@ -1230,6 +1232,7 @@ export function RecordDetail({
 }) {
   const [record, setRecord] = useState<RecordAggregate | null>(null);
   const [status, setStatus] = useState("");
+  const [deleting, setDeleting] = useState(false);
   useEffect(() => {
     let live = true;
     void repo
@@ -1273,6 +1276,37 @@ export function RecordDetail({
     setStatus(
       "Export created and its snapshot digest verified in this browser.",
     );
+  };
+  const removeRecord = async () => {
+    if (!record || deleting) return;
+    const confirmed = window.confirm(
+      "Remove this record from this browser? This cannot be undone. Export it first if you need a copy.",
+    );
+    if (!confirmed) return;
+
+    setDeleting(true);
+    setStatus("");
+    const control = await repo.readControl();
+    if (!control.ok) {
+      setStatus("The record could not be removed from this browser.");
+      setDeleting(false);
+      return;
+    }
+    const result = await repo.delete(
+      record.recordId,
+      record.storageVersion,
+      control.value.epoch,
+    );
+    if (!result.ok) {
+      setStatus(
+        result.code === "CONFLICT"
+          ? "This record changed in another tab. Reload it before removing it."
+          : "The record could not be removed from this browser.",
+      );
+      setDeleting(false);
+      return;
+    }
+    window.location.assign("/app/records?deleted=1");
   };
   if (!record)
     return (
@@ -1372,6 +1406,13 @@ export function RecordDetail({
       <div className="product-actions">
         <button onClick={() => void download()}>
           Export and verify record
+        </button>
+        <button
+          className="secondary"
+          onClick={() => void removeRecord()}
+          disabled={deleting}
+        >
+          {deleting ? "Removing…" : "Delete this local record"}
         </button>
         <a className="button-link secondary" href="/app/settings">
           Settings

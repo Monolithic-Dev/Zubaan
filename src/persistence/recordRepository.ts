@@ -4,6 +4,7 @@ import type {
   Result,
   UUID,
 } from "../domain/types";
+import { MAX_RECORDS } from "../app/config";
 import { validateAggregate, validateCandidate } from "../domain/validate";
 import { openDatabase } from "./db";
 export type RecordRepository = {
@@ -32,7 +33,8 @@ export function createRecordRepository(deps: {
       | "STORAGE_UNAVAILABLE"
       | "CONFLICT"
       | "RESET_OCCURRED"
-      | "INTEGRITY_FAILED",
+      | "INTEGRITY_FAILED"
+      | "LIMIT_EXCEEDED",
   ): Result<T> => ({
     ok: false,
     code,
@@ -77,6 +79,8 @@ export function createRecordRepository(deps: {
         if (current && expected === null) return fail("CONFLICT");
         if (current && current.storageVersion !== expected)
           return fail("CONFLICT");
+        if (!current && (await request(store.count())) >= MAX_RECORDS)
+          return fail("LIMIT_EXCEEDED");
         const now = new Date().toISOString();
         const aggregate = {
           ...candidate,
@@ -128,19 +132,23 @@ export function createRecordRepository(deps: {
       }
     },
     async delete(id, expected, epoch) {
-      const current = await this.get(id);
-      if (!current.ok) return current;
-      if (!current.value || current.value.storageVersion !== expected)
-        return fail("CONFLICT");
-      const control = await this.readControl();
-      if (!control.ok) return control;
-      if (control.value.epoch !== epoch) return fail("RESET_OCCURRED");
+      if (!db) return fail("STORAGE_UNAVAILABLE");
       try {
-        const tx = db!.transaction("records", "readwrite");
-        tx.objectStore("records").delete(id);
+        const tx = db.transaction(["meta", "records"], "readwrite");
+        const metaStore = tx.objectStore("meta");
+        const recordsStore = tx.objectStore("records");
+        const [control, current] = await Promise.all([
+          request(metaStore.get("control")),
+          request(recordsStore.get(id)),
+        ]);
+        if (control?.epoch !== epoch) return fail("RESET_OCCURRED");
+        if (!current || current.storageVersion !== expected)
+          return fail("CONFLICT");
+        recordsStore.delete(id);
         await new Promise<void>((resolve, reject) => {
           tx.oncomplete = () => resolve();
           tx.onerror = () => reject(tx.error);
+          tx.onabort = () => reject(tx.error);
         });
         return { ok: true, value: undefined };
       } catch {
