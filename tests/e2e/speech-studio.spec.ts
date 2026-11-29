@@ -164,7 +164,7 @@ test("landing page opens the separate multilingual voice studio", async ({
   page,
 }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Open voice studio" }).click();
+  await page.getByRole("button", { name: /Explore the voice studio/ }).click();
   await expect(page).toHaveURL(/\/app\/voice$/);
   await expect(
     page.getByRole("heading", { name: "Speak in your language." }),

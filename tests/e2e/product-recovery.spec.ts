@@ -5,7 +5,7 @@ test("home feature cards stay readable and contained across responsive breakpoin
 }) => {
   await page.goto("/");
   const heroHeading = page.getByRole("heading", {
-    name: /Agree on work in your own words\./,
+    name: /A clear agreement starts with a conversation\./,
   });
   const heroAction = page.locator(".hero-copy").getByRole("button", {
     name: "Start a work agreement",
@@ -14,7 +14,7 @@ test("home feature cards stay readable and contained across responsive breakpoin
   await expect(heroAction).toBeVisible();
   await page.waitForTimeout(800);
   const grid = page.locator(".feature-grid");
-  const cards = grid.locator(":scope > .card");
+  const cards = grid.locator(":scope > .workflow-card");
   await expect(cards).toHaveCount(4);
 
   for (const width of [320, 360, 390, 768, 1024, 1440]) {
@@ -33,7 +33,7 @@ test("home feature cards stay readable and contained across responsive breakpoin
           const rect = card.getBoundingClientRect();
           return { left: rect.left, right: rect.right, width: rect.width };
         });
-        const action = element.querySelector("button");
+        const action = element.querySelector(".workflow-card h3");
         const actionRect = action?.getBoundingClientRect();
         const actionCardRect = action
           ?.closest(".card")
@@ -43,7 +43,7 @@ test("home feature cards stay readable and contained across responsive breakpoin
           gridLeft: gridRect.left,
           gridRight: gridRect.right,
           cardRects,
-          actionWithinCard:
+          contentWithinCard:
             !!actionRect &&
             !!actionCardRect &&
             actionRect.left >= actionCardRect.left &&
@@ -59,7 +59,7 @@ test("home feature cards stay readable and contained across responsive breakpoin
           (rect) => rect.width > 0 && rect.left >= 0 && rect.right <= width,
         ),
       ).toBe(true);
-      expect(metrics.actionWithinCard).toBe(true);
+      expect(metrics.contentWithinCard).toBe(true);
       expect(await page.locator("html").getAttribute("data-theme")).toBe(theme);
       const heroMetrics = await page.evaluate(() => {
         const heading = document.querySelector(".hero h1")!;
@@ -177,7 +177,9 @@ test("fictional sample follows the personal review, save, reload, and verified e
   await expect(
     page.getByRole("heading", { name: /complete term read-back/ }),
   ).toBeVisible();
-  await expect(page.getByText("₹2,100")).toBeVisible();
+  await expect(
+    page.locator(".readback-card").getByText("₹2,100"),
+  ).toBeVisible();
   await expect(page.getByText(/अग्रिम प्रस्ताव है/)).toBeVisible();
   await page.getByRole("button", { name: "I reviewed these terms" }).click();
   await expect(
@@ -418,10 +420,12 @@ test("a changed payment date creates revision 2 and requires fresh role decision
   await page
     .getByRole("button", { name: "I accept this exact version" })
     .click();
-  await page.getByLabel("New payment due date").fill("2026-12-12");
+  await page.getByLabel("Payment due date").fill("2026-12-12");
   await page.getByRole("button", { name: "Review revised date" }).click();
   await expect(page.getByRole("heading", { name: /Version 2/ })).toBeVisible();
-  await expect(page.getByText("2026-12-12", { exact: true })).toBeVisible();
+  await expect(
+    page.locator(".readback-card").getByText("2026-12-12", { exact: true }),
+  ).toBeVisible();
   await page.getByRole("button", { name: "I reviewed these terms" }).click();
   await page
     .getByLabel("What is the amount for one full day? Include “per day”.")

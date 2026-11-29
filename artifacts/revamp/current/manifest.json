@@ -1,0 +1,1348 @@
+[
+  {
+    "route": "/",
+    "routeName": "home",
+    "size": "desktop",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "theme": "light",
+    "status": 200,
+    "title": "Zubaan — Speak. Understand. Agree. Track.",
+    "heading": "A clear agreement starts with a conversation.",
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "visibleButtons": [
+      "Dark",
+      "Start a work agreement ",
+      " Explore the sample",
+      "Explore this sample ",
+      "See the full product guide ",
+      " Explore the voice studio",
+      "Start a work agreement "
+    ],
+    "visibleLinks": [
+      "Skip to main content",
+      "ZubaanZubaan",
+      "How it works",
+      "Trust",
+      "FAQ",
+      "Try the demo",
+      "Start a conversation ",
+      "ZubaanZubaan",
+      "Start a conversation",
+      "Fictional demo",
+      "Voice studio",
+      "How it works",
+      "Help and limits",
+      "Privacy boundaries",
+      "Source on GitHub"
+    ],
+    "errors": []
+  },
+  {
+    "route": "/",
+    "routeName": "home",
+    "size": "desktop",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "theme": "dark",
+    "status": 200,
+    "title": "Zubaan — Speak. Understand. Agree. Track.",
+    "heading": "A clear agreement starts with a conversation.",
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "visibleButtons": [
+      "Light",
+      "Start a work agreement ",
+      " Explore the sample",
+      "Explore this sample ",
+      "See the full product guide ",
+      " Explore the voice studio",
+      "Start a work agreement "
+    ],
+    "visibleLinks": [
+      "Skip to main content",
+      "ZubaanZubaan",
+      "How it works",
+      "Trust",
+      "FAQ",
+      "Try the demo",
+      "Start a conversation ",
+      "ZubaanZubaan",
+      "Start a conversation",
+      "Fictional demo",
+      "Voice studio",
+      "How it works",
+      "Help and limits",
+      "Privacy boundaries",
+      "Source on GitHub"
+    ],
+    "errors": []
+  },
+  {
+    "route": "/",
+    "routeName": "home",
+    "size": "mobile",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "theme": "light",
+    "status": 200,
+    "title": "Zubaan — Speak. Understand. Agree. Track.",
+    "heading": "A clear agreement starts with a conversation.",
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "visibleButtons": [
+      "Dark",
+      "",
+      "Start a work agreement ",
+      " Explore the sample",
+      "Explore this sample ",
+      "See the full product guide ",
+      " Explore the voice studio",
+      "Start a work agreement "
+    ],
+    "visibleLinks": [
+      "Skip to main content",
+      "ZubaanZubaan",
+      "Start a conversation ",
+      "ZubaanZubaan",
+      "Start a conversation",
+      "Fictional demo",
+      "Voice studio",
+      "How it works",
+      "Help and limits",
+      "Privacy boundaries",
+      "Source on GitHub"
+    ],
+    "errors": []
+  },
+  {
+    "route": "/",
+    "routeName": "home",
+    "size": "mobile",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "theme": "dark",
+    "status": 200,
+    "title": "Zubaan — Speak. Understand. Agree. Track.",
+    "heading": "A clear agreement starts with a conversation.",
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "visibleButtons": [
+      "Light",
+      "",
+      "Start a work agreement ",
+      " Explore the sample",
+      "Explore this sample ",
+      "See the full product guide ",
+      " Explore the voice studio",
+      "Start a work agreement "
+    ],
+    "visibleLinks": [
+      "Skip to main content",
+      "ZubaanZubaan",
+      "Start a conversation ",
+      "ZubaanZubaan",
+      "Start a conversation",
+      "Fictional demo",
+      "Voice studio",
+      "How it works",
+      "Help and limits",
+      "Privacy boundaries",
+      "Source on GitHub"
+    ],
+    "errors": []
+  },
+  {
+    "route": "/app",
+    "routeName": "workspace",
+    "size": "desktop",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "theme": "light",
+    "status": 200,
+    "title": "Zubaan — Speak. Understand. Agree. Track.",
+    "heading": "Make the important terms clear.",
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "visibleButtons": [
+      "Dark",
+      "Collapse",
+      " Start a work agreement ",
+      "Start your first conversation "
+    ],
+    "visibleLinks": [
+      "Skip to main content",
+      "ZubaanZubaan",
+      " New agreement",
+      "Overview",
+      "New agreement",
+      "My agreements",
+      "Voice studio",
+      "Settings",
+      " Walk through a sample",
+      "View all ",
+      "Read about limits "
+    ],
+    "errors": []
+  },
+  {
+    "route": "/app",
+    "routeName": "workspace",
+    "size": "desktop",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "theme": "dark",
+    "status": 200,
+    "title": "Zubaan — Speak. Understand. Agree. Track.",
+    "heading": "Make the important terms clear.",
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "visibleButtons": [
+      "Light",
+      "Collapse",
+      " Start a work agreement ",
+      "Start your first conversation "
+    ],
+    "visibleLinks": [
+      "Skip to main content",
+      "ZubaanZubaan",
+      " New agreement",
+      "Overview",
+      "New agreement",
+      "My agreements",
+      "Voice studio",
+      "Settings",
+      " Walk through a sample",
+      "View all ",
+      "Read about limits "
+    ],
+    "errors": []
+  },
+  {
+    "route": "/app",
+    "routeName": "workspace",
+    "size": "mobile",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "theme": "light",
+    "status": 200,
+    "title": "Zubaan — Speak. Understand. Agree. Track.",
+    "heading": "Make the important terms clear.",
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "visibleButtons": [
+      "Dark",
+      " Start a work agreement ",
+      "Start your first conversation ",
+      "More"
+    ],
+    "visibleLinks": [
+      "Skip to main content",
+      "ZubaanZubaan",
+      " Walk through a sample",
+      "View all ",
+      "Home",
+      "New",
+      "Records"
+    ],
+    "errors": []
+  },
+  {
+    "route": "/app",
+    "routeName": "workspace",
+    "size": "mobile",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "theme": "dark",
+    "status": 200,
+    "title": "Zubaan — Speak. Understand. Agree. Track.",
+    "heading": "Make the important terms clear.",
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "visibleButtons": [
+      "Light",
+      " Start a work agreement ",
+      "Start your first conversation ",
+      "More"
+    ],
+    "visibleLinks": [
+      "Skip to main content",
+      "ZubaanZubaan",
+      " Walk through a sample",
+      "View all ",
+      "Home",
+      "New",
+      "Records"
+    ],
+    "errors": []
+  },
+  {
+    "route": "/app/new",
+    "routeName": "agreement",
+    "size": "desktop",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "theme": "light",
+    "status": 200,
+    "title": "Zubaan — Speak. Understand. Agree. Track.",
+    "heading": "Start with a work proposal.",
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "visibleButtons": [
+      "Dark",
+      "Collapse",
+      "Continue as guest"
+    ],
+    "visibleLinks": [
+      "Skip to main content",
+      "ZubaanZubaan",
+      " New agreement",
+      "Overview",
+      "New agreement",
+      "My agreements",
+      "Voice studio",
+      "Settings",
+      "← Workspace"
+    ],
+    "errors": []
+  },
+  {
+    "route": "/app/new",
+    "routeName": "agreement",
+    "size": "desktop",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "theme": "dark",
+    "status": 200,
+    "title": "Zubaan — Speak. Understand. Agree. Track.",
+    "heading": "Start with a work proposal.",
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "visibleButtons": [
+      "Light",
+      "Collapse",
+      "Continue as guest"
+    ],
+    "visibleLinks": [
+      "Skip to main content",
+      "ZubaanZubaan",
+      " New agreement",
+      "Overview",
+      "New agreement",
+      "My agreements",
+      "Voice studio",
+      "Settings",
+      "← Workspace"
+    ],
+    "errors": []
+  },
+  {
+    "route": "/app/new",
+    "routeName": "agreement",
+    "size": "mobile",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "theme": "light",
+    "status": 200,
+    "title": "Zubaan — Speak. Understand. Agree. Track.",
+    "heading": "Start with a work proposal.",
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "visibleButtons": [
+      "Dark",
+      "Continue as guest",
+      "More"
+    ],
+    "visibleLinks": [
+      "Skip to main content",
+      "ZubaanZubaan",
+      "← Workspace",
+      "Home",
+      "New",
+      "Records"
+    ],
+    "errors": []
+  },
+  {
+    "route": "/app/new",
+    "routeName": "agreement",
+    "size": "mobile",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "theme": "dark",
+    "status": 200,
+    "title": "Zubaan — Speak. Understand. Agree. Track.",
+    "heading": "Start with a work proposal.",
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "visibleButtons": [
+      "Light",
+      "Continue as guest",
+      "More"
+    ],
+    "visibleLinks": [
+      "Skip to main content",
+      "ZubaanZubaan",
+      "← Workspace",
+      "Home",
+      "New",
+      "Records"
+    ],
+    "errors": []
+  },
+  {
+    "route": "/app/new?demo=1",
+    "routeName": "agreement-sample",
+    "size": "desktop",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "theme": "light",
+    "status": 200,
+    "title": "Zubaan — Speak. Understand. Agree. Track.",
+    "heading": "Tell us what was proposed.",
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "visibleButtons": [
+      "Dark",
+      "Collapse",
+      "Speak a proposal",
+      "Try fictional sample",
+      "Use this phrase",
+      "Review these terms"
+    ],
+    "visibleLinks": [
+      "Skip to main content",
+      "ZubaanZubaan",
+      " New agreement",
+      "Overview",
+      "New agreement",
+      "My agreements",
+      "Voice studio",
+      "Settings",
+      "← Workspace"
+    ],
+    "errors": []
+  },
+  {
+    "route": "/app/new?demo=1",
+    "routeName": "agreement-sample",
+    "size": "desktop",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "theme": "dark",
+    "status": 200,
+    "title": "Zubaan — Speak. Understand. Agree. Track.",
+    "heading": "Tell us what was proposed.",
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "visibleButtons": [
+      "Light",
+      "Collapse",
+      "Speak a proposal",
+      "Try fictional sample",
+      "Use this phrase",
+      "Review these terms"
+    ],
+    "visibleLinks": [
+      "Skip to main content",
+      "ZubaanZubaan",
+      " New agreement",
+      "Overview",
+      "New agreement",
+      "My agreements",
+      "Voice studio",
+      "Settings",
+      "← Workspace"
+    ],
+    "errors": []
+  },
+  {
+    "route": "/app/new?demo=1",
+    "routeName": "agreement-sample",
+    "size": "mobile",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "theme": "light",
+    "status": 200,
+    "title": "Zubaan — Speak. Understand. Agree. Track.",
+    "heading": "Tell us what was proposed.",
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "visibleButtons": [
+      "Dark",
+      "Speak a proposal",
+      "Try fictional sample",
+      "Use this phrase",
+      "Review these terms",
+      "More"
+    ],
+    "visibleLinks": [
+      "Skip to main content",
+      "ZubaanZubaan",
+      "← Workspace",
+      "Home",
+      "New",
+      "Records"
+    ],
+    "errors": []
+  },
+  {
+    "route": "/app/new?demo=1",
+    "routeName": "agreement-sample",
+    "size": "mobile",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "theme": "dark",
+    "status": 200,
+    "title": "Zubaan — Speak. Understand. Agree. Track.",
+    "heading": "Tell us what was proposed.",
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "visibleButtons": [
+      "Light",
+      "Speak a proposal",
+      "Try fictional sample",
+      "Use this phrase",
+      "Review these terms",
+      "More"
+    ],
+    "visibleLinks": [
+      "Skip to main content",
+      "ZubaanZubaan",
+      "← Workspace",
+      "Home",
+      "New",
+      "Records"
+    ],
+    "errors": []
+  },
+  {
+    "route": "/app/voice",
+    "routeName": "voice-studio",
+    "size": "desktop",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "theme": "light",
+    "status": 200,
+    "title": "Zubaan — Speak. Understand. Agree. Track.",
+    "heading": "Speak in your language.",
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "visibleButtons": [
+      "Dark",
+      "Collapse",
+      " Start recording",
+      " Listen to transcript",
+      "Copy text",
+      "Clear"
+    ],
+    "visibleLinks": [
+      "Skip to main content",
+      "ZubaanZubaan",
+      " New agreement",
+      "Overview",
+      "New agreement",
+      "My agreements",
+      "Voice studio",
+      "Settings",
+      " Workspace"
+    ],
+    "errors": []
+  },
+  {
+    "route": "/app/voice",
+    "routeName": "voice-studio",
+    "size": "desktop",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "theme": "dark",
+    "status": 200,
+    "title": "Zubaan — Speak. Understand. Agree. Track.",
+    "heading": "Speak in your language.",
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "visibleButtons": [
+      "Light",
+      "Collapse",
+      " Start recording",
+      " Listen to transcript",
+      "Copy text",
+      "Clear"
+    ],
+    "visibleLinks": [
+      "Skip to main content",
+      "ZubaanZubaan",
+      " New agreement",
+      "Overview",
+      "New agreement",
+      "My agreements",
+      "Voice studio",
+      "Settings",
+      " Workspace"
+    ],
+    "errors": []
+  },
+  {
+    "route": "/app/voice",
+    "routeName": "voice-studio",
+    "size": "mobile",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "theme": "light",
+    "status": 200,
+    "title": "Zubaan — Speak. Understand. Agree. Track.",
+    "heading": "Speak in your language.",
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "visibleButtons": [
+      "Dark",
+      " Start recording",
+      " Listen to transcript",
+      "Copy text",
+      "Clear",
+      "More"
+    ],
+    "visibleLinks": [
+      "Skip to main content",
+      "ZubaanZubaan",
+      " Workspace",
+      "Home",
+      "New",
+      "Records"
+    ],
+    "errors": []
+  },
+  {
+    "route": "/app/voice",
+    "routeName": "voice-studio",
+    "size": "mobile",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "theme": "dark",
+    "status": 200,
+    "title": "Zubaan — Speak. Understand. Agree. Track.",
+    "heading": "Speak in your language.",
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "visibleButtons": [
+      "Light",
+      " Start recording",
+      " Listen to transcript",
+      "Copy text",
+      "Clear",
+      "More"
+    ],
+    "visibleLinks": [
+      "Skip to main content",
+      "ZubaanZubaan",
+      " Workspace",
+      "Home",
+      "New",
+      "Records"
+    ],
+    "errors": []
+  },
+  {
+    "route": "/app/records",
+    "routeName": "records",
+    "size": "desktop",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "theme": "light",
+    "status": 200,
+    "title": "Zubaan — Speak. Understand. Agree. Track.",
+    "heading": "My agreements",
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "visibleButtons": [
+      "Dark",
+      "Collapse"
+    ],
+    "visibleLinks": [
+      "Skip to main content",
+      "ZubaanZubaan",
+      " New agreement",
+      "Overview",
+      "New agreement",
+      "My agreements",
+      "Voice studio",
+      "Settings",
+      "Start a work agreement"
+    ],
+    "errors": []
+  },
+  {
+    "route": "/app/records",
+    "routeName": "records",
+    "size": "desktop",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "theme": "dark",
+    "status": 200,
+    "title": "Zubaan — Speak. Understand. Agree. Track.",
+    "heading": "My agreements",
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "visibleButtons": [
+      "Light",
+      "Collapse"
+    ],
+    "visibleLinks": [
+      "Skip to main content",
+      "ZubaanZubaan",
+      " New agreement",
+      "Overview",
+      "New agreement",
+      "My agreements",
+      "Voice studio",
+      "Settings",
+      "Start a work agreement"
+    ],
+    "errors": []
+  },
+  {
+    "route": "/app/records",
+    "routeName": "records",
+    "size": "mobile",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "theme": "light",
+    "status": 200,
+    "title": "Zubaan — Speak. Understand. Agree. Track.",
+    "heading": "My agreements",
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "visibleButtons": [
+      "Dark",
+      "More"
+    ],
+    "visibleLinks": [
+      "Skip to main content",
+      "ZubaanZubaan",
+      "Start a work agreement",
+      "Home",
+      "New",
+      "Records"
+    ],
+    "errors": []
+  },
+  {
+    "route": "/app/records",
+    "routeName": "records",
+    "size": "mobile",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "theme": "dark",
+    "status": 200,
+    "title": "Zubaan — Speak. Understand. Agree. Track.",
+    "heading": "My agreements",
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "visibleButtons": [
+      "Light",
+      "More"
+    ],
+    "visibleLinks": [
+      "Skip to main content",
+      "ZubaanZubaan",
+      "Start a work agreement",
+      "Home",
+      "New",
+      "Records"
+    ],
+    "errors": []
+  },
+  {
+    "route": "/app/records/not-found",
+    "routeName": "record-not-found",
+    "size": "desktop",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "theme": "light",
+    "status": 200,
+    "title": "Zubaan — Speak. Understand. Agree. Track.",
+    "heading": "Record not found in this browser.",
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "visibleButtons": [
+      "Dark",
+      "Collapse"
+    ],
+    "visibleLinks": [
+      "Skip to main content",
+      "ZubaanZubaan",
+      " New agreement",
+      "Overview",
+      "New agreement",
+      "My agreements",
+      "Voice studio",
+      "Settings",
+      "← My agreements"
+    ],
+    "errors": []
+  },
+  {
+    "route": "/app/records/not-found",
+    "routeName": "record-not-found",
+    "size": "desktop",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "theme": "dark",
+    "status": 200,
+    "title": "Zubaan — Speak. Understand. Agree. Track.",
+    "heading": "Record not found in this browser.",
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "visibleButtons": [
+      "Light",
+      "Collapse"
+    ],
+    "visibleLinks": [
+      "Skip to main content",
+      "ZubaanZubaan",
+      " New agreement",
+      "Overview",
+      "New agreement",
+      "My agreements",
+      "Voice studio",
+      "Settings",
+      "← My agreements"
+    ],
+    "errors": []
+  },
+  {
+    "route": "/app/records/not-found",
+    "routeName": "record-not-found",
+    "size": "mobile",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "theme": "light",
+    "status": 200,
+    "title": "Zubaan — Speak. Understand. Agree. Track.",
+    "heading": "Record not found in this browser.",
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "visibleButtons": [
+      "Dark",
+      "More"
+    ],
+    "visibleLinks": [
+      "Skip to main content",
+      "ZubaanZubaan",
+      "← My agreements",
+      "Home",
+      "New",
+      "Records"
+    ],
+    "errors": []
+  },
+  {
+    "route": "/app/records/not-found",
+    "routeName": "record-not-found",
+    "size": "mobile",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "theme": "dark",
+    "status": 200,
+    "title": "Zubaan — Speak. Understand. Agree. Track.",
+    "heading": "Record not found in this browser.",
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "visibleButtons": [
+      "Light",
+      "More"
+    ],
+    "visibleLinks": [
+      "Skip to main content",
+      "ZubaanZubaan",
+      "← My agreements",
+      "Home",
+      "New",
+      "Records"
+    ],
+    "errors": []
+  },
+  {
+    "route": "/app/settings",
+    "routeName": "settings",
+    "size": "desktop",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "theme": "light",
+    "status": 200,
+    "title": "Zubaan — Speak. Understand. Agree. Track.",
+    "heading": "Settings",
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "visibleButtons": [
+      "Dark",
+      "Collapse",
+      "Save preferences",
+      "Open voice diagnostics",
+      "Clear profile preferences",
+      "Delete local records and reset preferences"
+    ],
+    "visibleLinks": [
+      "Skip to main content",
+      "ZubaanZubaan",
+      " New agreement",
+      "Overview",
+      "New agreement",
+      "My agreements",
+      "Voice studio",
+      "Settings",
+      "Open multilingual voice studio"
+    ],
+    "errors": []
+  },
+  {
+    "route": "/app/settings",
+    "routeName": "settings",
+    "size": "desktop",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "theme": "dark",
+    "status": 200,
+    "title": "Zubaan — Speak. Understand. Agree. Track.",
+    "heading": "Settings",
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "visibleButtons": [
+      "Light",
+      "Collapse",
+      "Save preferences",
+      "Open voice diagnostics",
+      "Clear profile preferences",
+      "Delete local records and reset preferences"
+    ],
+    "visibleLinks": [
+      "Skip to main content",
+      "ZubaanZubaan",
+      " New agreement",
+      "Overview",
+      "New agreement",
+      "My agreements",
+      "Voice studio",
+      "Settings",
+      "Open multilingual voice studio"
+    ],
+    "errors": []
+  },
+  {
+    "route": "/app/settings",
+    "routeName": "settings",
+    "size": "mobile",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "theme": "light",
+    "status": 200,
+    "title": "Zubaan — Speak. Understand. Agree. Track.",
+    "heading": "Settings",
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "visibleButtons": [
+      "Dark",
+      "Save preferences",
+      "Open voice diagnostics",
+      "Clear profile preferences",
+      "Delete local records and reset preferences",
+      "More"
+    ],
+    "visibleLinks": [
+      "Skip to main content",
+      "ZubaanZubaan",
+      "Open multilingual voice studio",
+      "Home",
+      "New",
+      "Records"
+    ],
+    "errors": []
+  },
+  {
+    "route": "/app/settings",
+    "routeName": "settings",
+    "size": "mobile",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "theme": "dark",
+    "status": 200,
+    "title": "Zubaan — Speak. Understand. Agree. Track.",
+    "heading": "Settings",
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "visibleButtons": [
+      "Light",
+      "Save preferences",
+      "Open voice diagnostics",
+      "Clear profile preferences",
+      "Delete local records and reset preferences",
+      "More"
+    ],
+    "visibleLinks": [
+      "Skip to main content",
+      "ZubaanZubaan",
+      "Open multilingual voice studio",
+      "Home",
+      "New",
+      "Records"
+    ],
+    "errors": []
+  },
+  {
+    "route": "/app/settings/voice",
+    "routeName": "voice-settings",
+    "size": "desktop",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "theme": "light",
+    "status": 200,
+    "title": "Zubaan — Speak. Understand. Agree. Track.",
+    "heading": "Test your voice setup.",
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "visibleButtons": [
+      "Dark",
+      "Collapse",
+      "Home",
+      " हिन्दी",
+      " English",
+      "Enable microphone test",
+      "Submit typed text",
+      "Try sample (P01-L01)",
+      "Enable spoken playback",
+      " Start speaking",
+      "Finish speaking",
+      "Cancel test",
+      "Withdraw consent and clear",
+      "Clear result",
+      " Play prompt",
+      "Stop playback"
+    ],
+    "visibleLinks": [
+      "Skip to main content",
+      "ZubaanZubaan",
+      " New agreement",
+      "Overview",
+      "New agreement",
+      "My agreements",
+      "Voice studio",
+      "Settings"
+    ],
+    "errors": []
+  },
+  {
+    "route": "/app/settings/voice",
+    "routeName": "voice-settings",
+    "size": "desktop",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "theme": "dark",
+    "status": 200,
+    "title": "Zubaan — Speak. Understand. Agree. Track.",
+    "heading": "Test your voice setup.",
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "visibleButtons": [
+      "Light",
+      "Collapse",
+      "Home",
+      " हिन्दी",
+      " English",
+      "Enable microphone test",
+      "Submit typed text",
+      "Try sample (P01-L01)",
+      "Enable spoken playback",
+      " Start speaking",
+      "Finish speaking",
+      "Cancel test",
+      "Withdraw consent and clear",
+      "Clear result",
+      " Play prompt",
+      "Stop playback"
+    ],
+    "visibleLinks": [
+      "Skip to main content",
+      "ZubaanZubaan",
+      " New agreement",
+      "Overview",
+      "New agreement",
+      "My agreements",
+      "Voice studio",
+      "Settings"
+    ],
+    "errors": []
+  },
+  {
+    "route": "/app/settings/voice",
+    "routeName": "voice-settings",
+    "size": "mobile",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "theme": "light",
+    "status": 200,
+    "title": "Zubaan — Speak. Understand. Agree. Track.",
+    "heading": "Test your voice setup.",
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "visibleButtons": [
+      "Dark",
+      "Home",
+      " हिन्दी",
+      " English",
+      "Enable microphone test",
+      "Submit typed text",
+      "Try sample (P01-L01)",
+      "Enable spoken playback",
+      " Start speaking",
+      "Finish speaking",
+      "Cancel test",
+      "Withdraw consent and clear",
+      "Clear result",
+      " Play prompt",
+      "Stop playback",
+      "More"
+    ],
+    "visibleLinks": [
+      "Skip to main content",
+      "ZubaanZubaan",
+      "Home",
+      "New",
+      "Records"
+    ],
+    "errors": []
+  },
+  {
+    "route": "/app/settings/voice",
+    "routeName": "voice-settings",
+    "size": "mobile",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "theme": "dark",
+    "status": 200,
+    "title": "Zubaan — Speak. Understand. Agree. Track.",
+    "heading": "Test your voice setup.",
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "visibleButtons": [
+      "Light",
+      "Home",
+      " हिन्दी",
+      " English",
+      "Enable microphone test",
+      "Submit typed text",
+      "Try sample (P01-L01)",
+      "Enable spoken playback",
+      " Start speaking",
+      "Finish speaking",
+      "Cancel test",
+      "Withdraw consent and clear",
+      "Clear result",
+      " Play prompt",
+      "Stop playback",
+      "More"
+    ],
+    "visibleLinks": [
+      "Skip to main content",
+      "ZubaanZubaan",
+      "Home",
+      "New",
+      "Records"
+    ],
+    "errors": []
+  },
+  {
+    "route": "/help",
+    "routeName": "help",
+    "size": "desktop",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "theme": "light",
+    "status": 200,
+    "title": "Zubaan — Speak. Understand. Agree. Track.",
+    "heading": "Make your first test feel simple.",
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "visibleButtons": [
+      "Dark",
+      "Collapse",
+      "Home"
+    ],
+    "visibleLinks": [
+      "Skip to main content",
+      "ZubaanZubaan",
+      " New agreement",
+      "Overview",
+      "New agreement",
+      "My agreements",
+      "Voice studio",
+      "Settings",
+      "Open voice studio"
+    ],
+    "errors": []
+  },
+  {
+    "route": "/help",
+    "routeName": "help",
+    "size": "desktop",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "theme": "dark",
+    "status": 200,
+    "title": "Zubaan — Speak. Understand. Agree. Track.",
+    "heading": "Make your first test feel simple.",
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "visibleButtons": [
+      "Light",
+      "Collapse",
+      "Home"
+    ],
+    "visibleLinks": [
+      "Skip to main content",
+      "ZubaanZubaan",
+      " New agreement",
+      "Overview",
+      "New agreement",
+      "My agreements",
+      "Voice studio",
+      "Settings",
+      "Open voice studio"
+    ],
+    "errors": []
+  },
+  {
+    "route": "/help",
+    "routeName": "help",
+    "size": "mobile",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "theme": "light",
+    "status": 200,
+    "title": "Zubaan — Speak. Understand. Agree. Track.",
+    "heading": "Make your first test feel simple.",
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "visibleButtons": [
+      "Dark",
+      "Home",
+      "More"
+    ],
+    "visibleLinks": [
+      "Skip to main content",
+      "ZubaanZubaan",
+      "Open voice studio",
+      "Home",
+      "New",
+      "Records"
+    ],
+    "errors": []
+  },
+  {
+    "route": "/help",
+    "routeName": "help",
+    "size": "mobile",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "theme": "dark",
+    "status": 200,
+    "title": "Zubaan — Speak. Understand. Agree. Track.",
+    "heading": "Make your first test feel simple.",
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "visibleButtons": [
+      "Light",
+      "Home",
+      "More"
+    ],
+    "visibleLinks": [
+      "Skip to main content",
+      "ZubaanZubaan",
+      "Open voice studio",
+      "Home",
+      "New",
+      "Records"
+    ],
+    "errors": []
+  }
+]
