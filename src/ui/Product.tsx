@@ -7,6 +7,7 @@ import type { TurnContext } from "../voice/types";
 import { readbackText } from "../dialogue/prompts";
 import { makeExport, toDownloadText, verifyExport } from "../export/snapshot";
 import { extractAnswer } from "../nlp/answer";
+import { Icon } from "./Icon";
 
 const newId = () => {
   if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();
@@ -41,52 +42,184 @@ export function makeRepository() {
   return createRecordRepository({ newId });
 }
 
-export function Workspace({ onNew }: { onNew: () => void }) {
+export function Workspace({
+  onNew,
+  repo,
+}: {
+  onNew: () => void;
+  repo: ReturnType<typeof makeRepository>;
+}) {
+  const [records, setRecords] = useState<RecordAggregate[]>([]);
+  const [loadError, setLoadError] = useState("");
   const alias = localStorage.getItem("zubaan-profile-v1")?.trim();
+
+  useEffect(() => {
+    let active = true;
+    void (async () => {
+      const opened = await repo.open();
+      if (!opened.ok) {
+        if (active)
+          setLoadError(
+            "Local records are unavailable in this browser session.",
+          );
+        return;
+      }
+      const result = await repo.list();
+      if (!active) return;
+      if (!result.ok)
+        setLoadError(
+          "Saved records could not be loaded. Your existing data was not changed.",
+        );
+      else setRecords(result.value);
+    })();
+    return () => {
+      active = false;
+    };
+  }, [repo]);
+
+  const sharedCount = records.filter(
+    (record) => record.path === "SHARED",
+  ).length;
+  const recent = records.slice(0, 3);
   return (
     <section className="product-page workspace-page">
-      <p className="eyebrow">Your workspace · guest mode</p>
-      <h1>
-        {alias ? `Welcome, ${alias}.` : "Make the important terms clear."}
-      </h1>
-      <p className="lead">
-        Start a fictional work conversation, review its terms together, and keep
-        a local record only when you choose.
-      </p>
-      <div className="product-actions">
-        <button onClick={onNew}>Start a work agreement</button>
-        <a className="button-link secondary" href="/app/records">
-          My agreements
-        </a>
-        <a className="button-link secondary" href="/app/settings">
-          Settings
-        </a>
+      <div className="workspace-welcome">
+        <div>
+          <p className="eyebrow">
+            Your private workspace{" "}
+            <span className="guest-pill">
+              <Icon name="shield" size={14} /> Guest mode
+            </span>
+          </p>
+          <h1>
+            {alias ? `Welcome, ${alias}.` : "Make the important terms clear."}
+          </h1>
+          <p className="lead">
+            Start a fictional work conversation, review the terms together, and
+            keep a local record only when you choose.
+          </p>
+        </div>
+        <div className="workspace-primary-actions">
+          <button onClick={onNew} type="button">
+            <Icon name="mic" size={18} /> Start a work agreement{" "}
+            <Icon name="arrow-right" size={17} />
+          </button>
+          <a className="button-link secondary" href="/app/new?demo=1">
+            <Icon name="book" size={17} /> Walk through a sample
+          </a>
+        </div>
       </div>
-      <div className="product-grid">
-        <article className="product-card">
-          <span className="step-number">01</span>
-          <h2>Speak or type the offer</h2>
-          <p>
-            Hindi and English browser recognition, typed phrases, and a
-            fictional sample all enter the same bounded term workflow.
-          </p>
-        </article>
-        <article className="product-card">
-          <span className="step-number">02</span>
-          <h2>Check what each number means</h2>
-          <p>
-            Review the rate unit, planned total, proposed advance, work dates,
-            and payment date before either role decides.
-          </p>
-        </article>
-        <article className="product-card">
-          <span className="step-number">03</span>
-          <h2>Keep or share by choice</h2>
-          <p>
-            Save a personal record or invite a separate role review. Records
-            stay in this browser on this device.
-          </p>
-        </article>
+      {records.length > 0 && (
+        <div aria-label="Local records summary" className="workspace-stats">
+          <article>
+            <span>Saved records</span>
+            <strong>{records.length}</strong>
+            <small>In this browser</small>
+          </article>
+          <article>
+            <span>Shared reviews</span>
+            <strong>{sharedCount}</strong>
+            <small>Self-declared roles</small>
+          </article>
+          <article>
+            <span>Latest save</span>
+            <strong>
+              {new Date(records[0]!.updatedAt).toLocaleDateString("en-IN", {
+                day: "numeric",
+                month: "short",
+              })}
+            </strong>
+            <small>Local device time</small>
+          </article>
+        </div>
+      )}
+      <div className="workspace-content-grid">
+        <section aria-labelledby="recent-heading" className="workspace-recent">
+          <div className="section-heading compact-heading">
+            <div>
+              <p className="eyebrow">Your activity</p>
+              <h2 id="recent-heading">Recent agreements</h2>
+            </div>
+            <a href="/app/records">
+              View all <Icon name="arrow-right" size={16} />
+            </a>
+          </div>
+          {loadError ? (
+            <p className="alert" role="alert">
+              {loadError}
+            </p>
+          ) : recent.length ? (
+            <div className="recent-record-list">
+              {recent.map((record) => {
+                const currentRevision = record.revisions.find(
+                  (revision) =>
+                    revision.revisionId === record.currentRevisionId,
+                );
+                const title =
+                  currentRevision?.terms.workLabel ||
+                  "Fictional work agreement";
+                return (
+                  <a
+                    className="recent-record"
+                    href={`/app/records/${encodeURIComponent(record.recordId)}`}
+                    key={record.recordId}
+                  >
+                    <span className="record-icon">
+                      <Icon name="folder" size={18} />
+                    </span>
+                    <span className="record-main">
+                      <strong>{title}</strong>
+                      <small>
+                        {record.path === "SHARED"
+                          ? "Shared role review"
+                          : "Personal record"}{" "}
+                        · {currentRevision?.terms.plannedDays ?? "—"} planned
+                        days
+                      </small>
+                    </span>
+                    <span className="record-date">
+                      {new Date(record.updatedAt).toLocaleDateString("en-IN", {
+                        day: "numeric",
+                        month: "short",
+                      })}
+                    </span>
+                    <Icon className="record-arrow" name="chevron" size={17} />
+                  </a>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="workspace-empty">
+              <span className="empty-orbit">
+                <Icon name="folder" size={25} />
+              </span>
+              <h3>Your first saved record will appear here</h3>
+              <p>
+                Nothing is stored until you explicitly choose to save a reviewed
+                conversation.
+              </p>
+              <button className="secondary" onClick={onNew} type="button">
+                Start your first conversation{" "}
+                <Icon name="arrow-right" size={16} />
+              </button>
+            </div>
+          )}
+        </section>
+        <aside className="workspace-help-card">
+          <div className="help-card-icon">
+            <Icon name="shield" size={20} />
+          </div>
+          <p className="eyebrow">Before you begin</p>
+          <h2>Made for a clear review.</h2>
+          <ul>
+            <li>Choose Hindi or English</li>
+            <li>Confirm every important detail</li>
+            <li>Keep records on this device</li>
+          </ul>
+          <a href="/help">
+            Read about limits <Icon name="arrow-right" size={16} />
+          </a>
+        </aside>
       </div>
       <p className="privacy-note">
         Fictional demonstration only. Role labels are self-declared and do not
@@ -95,7 +228,6 @@ export function Workspace({ onNew }: { onNew: () => void }) {
     </section>
   );
 }
-
 type Controller = ReturnType<typeof createSessionController>;
 export function AgreementFlow({
   repo,
@@ -120,13 +252,20 @@ export function AgreementFlow({
   );
   const [phrase, setPhrase] = useState("");
   const recorderRef = useRef<MediaRecorder | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
   const captureRequestRef = useRef(0);
+  const transcribeAbortRef = useRef<AbortController | null>(null);
+  const autoStopRef = useRef<number | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const speakAbortRef = useRef<AbortController | null>(null);
+  const speakOperationRef = useRef(0);
+  const speakUrlRef = useRef<string | null>(null);
   const [phraseSource, setPhraseSource] = useState<
     "SAMPLE" | "TEXT" | "LIVE_ASR" | "MANUAL"
   >("MANUAL");
   const [listening, setListening] = useState(false);
   const [recording, setRecording] = useState(false);
+  const [transcribing, setTranscribing] = useState(false);
   const [micConsent, setMicConsent] = useState(false);
   const [busy, setBusy] = useState(false);
   const demoLoaded = useRef(false);
@@ -137,6 +276,38 @@ export function AgreementFlow({
   const [ttsPlayedKey, setTtsPlayedKey] = useState<string | null>(null);
   const revisionKey = currentRevisionKey(state);
   const ttsPlayed = ttsPlayedKey === revisionKey;
+
+  const cancelReadback = () => {
+    speakOperationRef.current += 1;
+    speakAbortRef.current?.abort();
+    speakAbortRef.current = null;
+    audioRef.current?.pause();
+    audioRef.current = null;
+    if (speakUrlRef.current) URL.revokeObjectURL(speakUrlRef.current);
+    speakUrlRef.current = null;
+  };
+
+  const cancelCapture = (announce = true) => {
+    captureRequestRef.current += 1;
+    if (autoStopRef.current !== null) {
+      window.clearTimeout(autoStopRef.current);
+      autoStopRef.current = null;
+    }
+    transcribeAbortRef.current?.abort();
+    transcribeAbortRef.current = null;
+    const recorder = recorderRef.current;
+    recorderRef.current = null;
+    if (recorder && recorder.state !== "inactive") recorder.stop();
+    streamRef.current?.getTracks().forEach((track) => track.stop());
+    streamRef.current = null;
+    if (announce) {
+      setRecording(false);
+      setListening(false);
+      setTranscribing(false);
+      setError("");
+      setMessage("Voice turn cancelled. No transcript was applied.");
+    }
+  };
   useEffect(() => {
     if (state?.stage === "READBACK") {
       document.querySelector(".agreement-page")?.scrollIntoView({
@@ -148,7 +319,13 @@ export function AgreementFlow({
     }
   }, [state?.stage]);
   useEffect(() => {
+    speakOperationRef.current += 1;
+    speakAbortRef.current?.abort();
+    speakAbortRef.current = null;
     audioRef.current?.pause();
+    audioRef.current = null;
+    if (speakUrlRef.current) URL.revokeObjectURL(speakUrlRef.current);
+    speakUrlRef.current = null;
   }, [revisionKey, state?.role]);
   useEffect(() => {
     const unsubscribe = controller.subscribe(() =>
@@ -161,8 +338,15 @@ export function AgreementFlow({
   useEffect(
     () => () => {
       captureRequestRef.current += 1;
+      if (autoStopRef.current !== null)
+        window.clearTimeout(autoStopRef.current);
+      transcribeAbortRef.current?.abort();
       recorderRef.current?.stop();
+      streamRef.current?.getTracks().forEach((track) => track.stop());
+      speakOperationRef.current += 1;
+      speakAbortRef.current?.abort();
       audioRef.current?.pause();
+      if (speakUrlRef.current) URL.revokeObjectURL(speakUrlRef.current);
       controller.dispose();
     },
     [controller],
@@ -215,6 +399,7 @@ export function AgreementFlow({
   const setField = <K extends keyof Terms>(key: K, value: Terms[K]) =>
     setForm((current) => ({ ...current, [key]: value }));
   const submitPhrase = (text: string, source: "SAMPLE" | "TEXT") => {
+    if (listening || transcribing) cancelCapture(false);
     setError("");
     if (controller.snapshot()?.stage === "CONSENT")
       controller.beginTextSession();
@@ -296,6 +481,7 @@ export function AgreementFlow({
         stream.getTracks().forEach((track) => track.stop());
         return;
       }
+      streamRef.current = stream;
       const mimeType = [
         "audio/webm;codecs=opus",
         "audio/webm",
@@ -316,9 +502,15 @@ export function AgreementFlow({
           "Microphone capture failed. You can type your response instead.",
         );
       recorder.onstop = async () => {
+        if (autoStopRef.current !== null) {
+          window.clearTimeout(autoStopRef.current);
+          autoStopRef.current = null;
+        }
         stream?.getTracks().forEach((track) => track.stop());
-        recorderRef.current = null;
+        if (streamRef.current === stream) streamRef.current = null;
+        if (recorderRef.current === recorder) recorderRef.current = null;
         setRecording(false);
+        if (captureRequest !== captureRequestRef.current) return;
         setListening(false);
         const audio = new Blob(chunks, {
           type: recorder.mimeType || "audio/webm",
@@ -329,6 +521,10 @@ export function AgreementFlow({
           );
           return;
         }
+        const abortController = new AbortController();
+        transcribeAbortRef.current = abortController;
+        setTranscribing(true);
+        setMessage("Sending this short turn for transcription…");
         try {
           const response = await fetch("/api/voice/transcribe", {
             method: "POST",
@@ -337,6 +533,7 @@ export function AgreementFlow({
               "X-Voice-Locale": context.locale,
             },
             body: audio,
+            signal: abortController.signal,
           });
           const payload = (await response.json()) as {
             transcript?: string;
@@ -345,6 +542,7 @@ export function AgreementFlow({
           };
           if (!response.ok || !payload.transcript?.trim())
             throw new Error(payload.message || "No speech was recognized.");
+          if (captureRequest !== captureRequestRef.current) return;
           if (expected === "CHECK") {
             const checked = controller.check(
               extractAnswer(payload.transcript, "LIVE_ASR"),
@@ -380,18 +578,33 @@ export function AgreementFlow({
             `Transcript received from ${payload.provider ?? "speech service"}. Check every term; recognition does not confirm agreement.`,
           );
         } catch (cause) {
+          if (
+            captureRequest !== captureRequestRef.current ||
+            (cause instanceof DOMException && cause.name === "AbortError")
+          )
+            return;
           setMessage("");
           setError(
             cause instanceof Error
               ? cause.message
               : "Voice transcription failed. You can type your response instead.",
           );
+        } finally {
+          if (transcribeAbortRef.current === abortController)
+            transcribeAbortRef.current = null;
+          if (captureRequest === captureRequestRef.current)
+            setTranscribing(false);
         }
       };
       recorder.start();
       recorderRef.current = recorder;
-      window.setTimeout(() => {
-        if (recorder.state !== "inactive") recorder.stop();
+      autoStopRef.current = window.setTimeout(() => {
+        if (recorderRef.current === recorder && recorder.state !== "inactive") {
+          setMessage(
+            "The 15-second recording limit was reached. Transcribing this turn…",
+          );
+          recorder.stop();
+        }
       }, 15000);
     } catch {
       stream?.getTracks().forEach((track) => track.stop());
@@ -448,6 +661,10 @@ export function AgreementFlow({
   };
   const speakReadback = async () => {
     if (!terms || !state) return;
+    cancelReadback();
+    const operation = speakOperationRef.current;
+    const abortController = new AbortController();
+    speakAbortRef.current = abortController;
     setError("");
     setMessage(
       "Preparing spoken read-back with the configured speech provider…",
@@ -460,30 +677,73 @@ export function AgreementFlow({
           text: readbackText(terms, state.locale),
           locale: state.locale,
         }),
+        signal: abortController.signal,
       });
       if (!response.ok) {
         const payload = (await response.json()) as { message?: string };
         throw new Error(payload.message || "Speech synthesis is unavailable.");
       }
       const blob = await response.blob();
+      if (
+        operation !== speakOperationRef.current ||
+        currentRevisionKey(controller.snapshot()) !== revisionKey
+      )
+        return;
       const url = URL.createObjectURL(blob);
-      audioRef.current?.pause();
-      if (audioRef.current?.src.startsWith("blob:"))
-        URL.revokeObjectURL(audioRef.current.src);
+      speakUrlRef.current = url;
       const audio = new Audio(url);
       audioRef.current = audio;
-      await audio.play();
       await new Promise<void>((resolve, reject) => {
-        audio.onended = () => resolve();
-        audio.onerror = () =>
+        const cleanup = () => {
+          audio.removeEventListener("ended", onEnded);
+          audio.removeEventListener("error", onError);
+          audio.removeEventListener("pause", onPause);
+        };
+        const onEnded = () => {
+          cleanup();
+          resolve();
+        };
+        const onError = () => {
+          cleanup();
           reject(new Error("The generated audio could not be played."));
+        };
+        const onPause = () => {
+          if (operation !== speakOperationRef.current) {
+            cleanup();
+            reject(new DOMException("Read-back cancelled.", "AbortError"));
+          }
+        };
+        audio.addEventListener("ended", onEnded, { once: true });
+        audio.addEventListener("error", onError, { once: true });
+        audio.addEventListener("pause", onPause);
+        void audio.play().catch((cause: unknown) => {
+          cleanup();
+          reject(cause);
+        });
       });
+      if (
+        operation !== speakOperationRef.current ||
+        currentRevisionKey(controller.snapshot()) !== revisionKey
+      )
+        return;
       URL.revokeObjectURL(url);
+      speakUrlRef.current = null;
+      audioRef.current = null;
+      speakAbortRef.current = null;
       setTtsPlayedKey(revisionKey);
       setMessage(
         "Read-back playback completed. Confirm that you heard and reviewed the current version.",
       );
     } catch (cause) {
+      if (
+        operation !== speakOperationRef.current ||
+        (cause instanceof DOMException && cause.name === "AbortError")
+      )
+        return;
+      if (speakUrlRef.current) URL.revokeObjectURL(speakUrlRef.current);
+      speakUrlRef.current = null;
+      audioRef.current = null;
+      speakAbortRef.current = null;
       setMessage("");
       setError(
         cause instanceof Error
@@ -500,7 +760,9 @@ export function AgreementFlow({
     setBusy(false);
     if (!result.ok)
       setError(
-        "The record was not saved. Your browser may be out of storage or the record is not ready.",
+        result.code === "LIMIT_EXCEEDED"
+          ? "This browser has reached its 100-record limit. Export records you want to keep, then delete selected records from My agreements or clear all local records in Settings before saving another. You can also discard this unsaved conversation."
+          : "The record was not saved. Your browser may be out of storage or the record is not ready.",
       );
     else onSaved(controller.snapshot()?.recordId ?? "");
   };
@@ -548,6 +810,26 @@ export function AgreementFlow({
 
   const terms = current.revisions.at(-1)?.terms;
   const total = terms ? money(terms.dailyRatePaise * terms.plannedDays) : null;
+  const previewTerms = { ...current.draft, ...form };
+  const previewHasValues = Object.values(previewTerms).some(
+    (value) => value !== undefined && value !== "",
+  );
+  const progressStep = current.stage.includes("SAVED")
+    ? 4
+    : ["BOTH_ACCEPTED", "ONE_ACCEPTED", "PERSONAL_READY"].includes(
+          current.stage,
+        )
+      ? 4
+      : ["READBACK", "REVIEWING", "REPAIRING", "DECLINED"].includes(
+            current.stage,
+          )
+        ? 3
+        : 1;
+  const previewTotal =
+    previewTerms.dailyRatePaise !== undefined &&
+    previewTerms.plannedDays !== undefined
+      ? money(previewTerms.dailyRatePaise * previewTerms.plannedDays)
+      : null;
   return (
     <section className="product-page agreement-page">
       <a className="button-link secondary" href="/app">
@@ -588,563 +870,693 @@ export function AgreementFlow({
           {message}
         </p>
       )}
-      {(current.stage === "CONSENT" || current.stage === "DRAFT") && (
-        <div className="product-card">
-          <h2>Start with one phrase</h2>
-          <p>
-            Hindi voice uses Sarvam and English voice uses Deepgram. Audio is
-            sent only after you choose to speak, is limited to 15 seconds, and
-            is not stored by Zubaan. Typed and fictional sample modes remain
-            available.
-          </p>
-          <label className="check-label">
-            <input
-              type="checkbox"
-              checked={micConsent}
-              onChange={(e) => setMicConsent(e.target.checked)}
-            />
-            I understand this short voice turn will be sent to our configured
-            speech provider for transcription.
-          </label>
-          <div className="product-actions">
-            {listening ? (
+      <div className="agreement-workspace-grid">
+        <div className="agreement-main-column">
+          {(current.stage === "CONSENT" || current.stage === "DRAFT") && (
+            <div className="product-card">
+              <h2>Start with one phrase</h2>
+              <p>
+                Hindi voice uses Sarvam and English voice uses Deepgram. Audio
+                is sent only after you choose to speak, is limited to 15
+                seconds, and is not stored by Zubaan. Typed and fictional sample
+                modes remain available.
+              </p>
+              <label className="check-label">
+                <input
+                  type="checkbox"
+                  checked={micConsent}
+                  onChange={(e) => setMicConsent(e.target.checked)}
+                />
+                I understand this short voice turn will be sent to our
+                configured speech provider for transcription.
+              </label>
+              <div className="product-actions">
+                {listening ? (
+                  <button
+                    className="secondary"
+                    onClick={() => {
+                      if (recorderRef.current) {
+                        recorderRef.current.stop();
+                        setMessage(
+                          "Recording stopped. Sending this short turn for transcription…",
+                        );
+                      } else {
+                        cancelCapture();
+                      }
+                    }}
+                  >
+                    {recording
+                      ? "Finish and transcribe"
+                      : "Cancel microphone request"}
+                  </button>
+                ) : (
+                  <button
+                    onClick={() => listen("PROPOSAL")}
+                    disabled={
+                      transcribing || (!micConsent && !currentHasMicConsent)
+                    }
+                  >
+                    Speak a proposal
+                  </button>
+                )}
+                {(listening || transcribing) && (
+                  <>
+                    {transcribing && (
+                      <span role="status" aria-live="polite">
+                        Transcribing this turn…
+                      </span>
+                    )}
+                    <button
+                      className="text-button"
+                      onClick={() => cancelCapture()}
+                    >
+                      Cancel voice turn
+                    </button>
+                  </>
+                )}
+                <button
+                  className="secondary"
+                  disabled={listening || transcribing}
+                  onClick={() =>
+                    submitPhrase(
+                      "Teen din painting, saat sau rupaye roz, paanch sau advance.",
+                      "SAMPLE",
+                    )
+                  }
+                >
+                  Try fictional sample
+                </button>
+              </div>
+              <label htmlFor="proposal-phrase">Or type what was proposed</label>
+              <textarea
+                id="proposal-phrase"
+                rows={3}
+                maxLength={500}
+                value={phrase}
+                onChange={(e) => setPhrase(e.target.value)}
+                placeholder="For example: three days of painting at seven hundred rupees per day"
+              />
               <button
                 className="secondary"
-                onClick={() => {
-                  if (recorderRef.current) {
-                    recorderRef.current.stop();
-                    setMessage(
-                      "Recording stopped. Sending this short turn for transcription…",
-                    );
-                  } else {
-                    captureRequestRef.current += 1;
-                    setListening(false);
-                    setMessage("Microphone request cancelled.");
-                  }
-                }}
+                onClick={() => submitPhrase(phrase, "TEXT")}
+                disabled={!phrase.trim()}
               >
-                {recording
-                  ? "Stop and transcribe"
-                  : "Cancel microphone request"}
-              </button>
-            ) : (
-              <button
-                onClick={() => listen("PROPOSAL")}
-                disabled={!micConsent && !currentHasMicConsent}
-              >
-                Speak a proposal
-              </button>
-            )}
-            <button
-              className="secondary"
-              onClick={() =>
-                submitPhrase(
-                  "Teen din painting, saat sau rupaye roz, paanch sau advance.",
-                  "SAMPLE",
-                )
-              }
-            >
-              Try fictional sample
-            </button>
-          </div>
-          <label htmlFor="proposal-phrase">Or type what was proposed</label>
-          <textarea
-            id="proposal-phrase"
-            rows={3}
-            maxLength={500}
-            value={phrase}
-            onChange={(e) => setPhrase(e.target.value)}
-            placeholder="For example: three days of painting at seven hundred rupees per day"
-          />
-          <button
-            className="secondary"
-            onClick={() => submitPhrase(phrase, "TEXT")}
-            disabled={!phrase.trim()}
-          >
-            Use this phrase
-          </button>
-        </div>
-      )}
-      {(current.stage === "DRAFT" ||
-        (current.stage === "READBACK" && !terms)) && (
-        <div className="product-card">
-          <h2>Confirm the details</h2>
-          <p>
-            Fill any missing information. Dates use YYYY-MM-DD so the record is
-            unambiguous.
-          </p>
-          <div className="terms-form">
-            <label>
-              Worker name
-              <input
-                value={String(
-                  form.workerAlias ?? current.draft.workerAlias ?? "",
-                )}
-                onChange={(e) => setField("workerAlias", e.target.value)}
-              />
-            </label>
-            <label>
-              Hirer name
-              <input
-                value={String(
-                  form.hirerAlias ?? current.draft.hirerAlias ?? "",
-                )}
-                onChange={(e) => setField("hirerAlias", e.target.value)}
-              />
-            </label>
-            <label>
-              Work description
-              <input
-                value={String(form.workLabel ?? current.draft.workLabel ?? "")}
-                onChange={(e) => setField("workLabel", e.target.value)}
-              />
-            </label>
-            <label>
-              Start date
-              <input
-                type="date"
-                value={String(form.startDate ?? current.draft.startDate ?? "")}
-                onChange={(e) => setField("startDate", e.target.value)}
-              />
-            </label>
-            <label>
-              Whole days
-              <input
-                type="number"
-                min="1"
-                max="30"
-                value={String(
-                  form.plannedDays ?? current.draft.plannedDays ?? "",
-                )}
-                onChange={(e) =>
-                  setField("plannedDays", Number(e.target.value))
-                }
-              />
-            </label>
-            <label>
-              Daily rate (₹)
-              <input
-                type="number"
-                min="1"
-                step="0.01"
-                value={
-                  form.dailyRatePaise !== undefined
-                    ? form.dailyRatePaise / 100
-                    : current.draft.dailyRatePaise !== undefined
-                      ? current.draft.dailyRatePaise / 100
-                      : ""
-                }
-                onChange={(e) =>
-                  setField(
-                    "dailyRatePaise",
-                    Math.round(Number(e.target.value) * 100),
-                  )
-                }
-              />
-            </label>
-            <label>
-              Proposed advance (₹)
-              <input
-                type="number"
-                min="0"
-                step="0.01"
-                value={
-                  form.proposedAdvancePaise !== undefined
-                    ? form.proposedAdvancePaise / 100
-                    : ""
-                }
-                onChange={(e) =>
-                  setField(
-                    "proposedAdvancePaise",
-                    Math.round(Number(e.target.value) * 100),
-                  )
-                }
-              />
-            </label>
-            <label>
-              Payment due date
-              <input
-                type="date"
-                value={String(form.paymentDueDate ?? "")}
-                onChange={(e) => setField("paymentDueDate", e.target.value)}
-              />
-            </label>
-          </div>
-          <button onClick={submitTerms} disabled={busy}>
-            {busy ? "Preparing read-back…" : "Review these terms"}
-          </button>
-        </div>
-      )}
-      {current.stage === "READBACK" && terms && (
-        <div className="product-card readback-card">
-          <h2>
-            Version {current.revisions.at(-1)?.revisionNo} · complete term
-            read-back
-          </h2>
-          <p>{readbackText(terms, current.locale)}</p>
-          <dl className="term-summary">
-            <div>
-              <dt>Daily rate</dt>
-              <dd>{money(terms.dailyRatePaise)} / day</dd>
-            </div>
-            <div>
-              <dt>Planned total</dt>
-              <dd>{total}</dd>
-            </div>
-            <div>
-              <dt>Advance</dt>
-              <dd>
-                {money(terms.proposedAdvancePaise)} proposed · not received
-              </dd>
-            </div>
-            <div>
-              <dt>Payment due</dt>
-              <dd>{terms.paymentDueDate}</dd>
-            </div>
-          </dl>
-          <p className="privacy-note">
-            The planned total assumes every planned day is worked. It is not a
-            payment balance. If you choose spoken read-back, Sarvam receives
-            this text to generate speech; Zubaan does not store the audio.
-          </p>
-          <div className="product-actions">
-            <button className="secondary" onClick={() => void speakReadback()}>
-              Play spoken read-back
-            </button>
-            <button
-              onClick={() => {
-                const r = controller.confirmReadback(
-                  ttsPlayed ? "TTS" : "TEXT",
-                );
-                if (!r.ok)
-                  setError(
-                    "The read-back is no longer current. Please review the latest version.",
-                  );
-                else setMessage("Review recorded. This is not acceptance.");
-              }}
-            >
-              I reviewed these terms
-            </button>
-          </div>
-        </div>
-      )}
-      {current.stage === "PERSONAL_READY" && (
-        <div className="product-card">
-          <h2>Keep this on your device?</h2>
-          <p>
-            No record is saved until you choose. Saving creates a fictional
-            personal record in this browser’s local database.
-          </p>
-          <div className="product-actions">
-            <button
-              onClick={() => {
-                controller.confirmPersonal();
-                void save();
-              }}
-              disabled={busy}
-            >
-              {busy ? "Saving…" : "Save personal record"}
-            </button>
-            <button
-              className="secondary"
-              onClick={() => {
-                const reviewed = controller.confirmPersonal();
-                if (!reviewed.ok) {
-                  setError(
-                    "Review the current terms before inviting another role.",
-                  );
-                  return;
-                }
-                controller.grantConsent("SHARED_REVIEW");
-                const r = controller.openSharedReview();
-                if (!r.ok)
-                  setError(
-                    `Shared review could not start (${r.messageKey}). The personal option remains available.`,
-                  );
-              }}
-            >
-              Invite the other role to review
-            </button>
-            <button
-              className="text-button"
-              onClick={() => controller.discard()}
-            >
-              Discard without saving
-            </button>
-          </div>
-          <p className="privacy-note">
-            If the other person does not participate, this personal path is
-            still available.
-          </p>
-        </div>
-      )}
-      {(current.stage === "REVIEWING" || current.stage === "REPAIRING") && (
-        <div className="product-card">
-          <h2>
-            {current.role === "WORKER" ? "Worker review" : "Hirer review"} ·
-            revision {current.revisions.at(-1)?.revisionNo}
-          </h2>
-          {current.role === "HIRER" && !currentHasSharedConsent && (
-            <div className="notice">
-              <p>
-                Only continue if you voluntarily agree to review these fictional
-                terms. This role label does not verify identity.
-              </p>
-              <button onClick={() => controller.grantConsent("SHARED_REVIEW")}>
-                I agree to review this version
+                Use this phrase
               </button>
             </div>
           )}
-          {(current.role === "WORKER" || currentHasSharedConsent) && (
-            <>
-              <p>{readbackText(terms!, current.locale)}</p>
-              {!currentHasMicConsent && (
-                <label className="check-label">
+          {(current.stage === "DRAFT" ||
+            (current.stage === "READBACK" && !terms)) && (
+            <div className="product-card">
+              <h2>Confirm the details</h2>
+              <p>
+                Fill any missing information. Dates use YYYY-MM-DD so the record
+                is unambiguous.
+              </p>
+              <div className="terms-form">
+                <label>
+                  Worker name
                   <input
-                    type="checkbox"
-                    checked={micConsent}
-                    onChange={(e) => setMicConsent(e.target.checked)}
+                    value={String(
+                      form.workerAlias ?? current.draft.workerAlias ?? "",
+                    )}
+                    onChange={(e) => setField("workerAlias", e.target.value)}
                   />
-                  I consent to send this role’s fictional voice response to the
-                  configured speech provider for transcription.
                 </label>
-              )}
-              {!controller.hasCurrentReadback() && (
-                <div className="product-actions">
-                  <button
-                    className="secondary"
-                    onClick={() => void speakReadback()}
-                  >
-                    Play spoken read-back
-                  </button>
-                  <button
-                    onClick={() => {
-                      const r = controller.confirmReadback(
-                        ttsPlayed ? "TTS" : "TEXT",
+                <label>
+                  Hirer name
+                  <input
+                    value={String(
+                      form.hirerAlias ?? current.draft.hirerAlias ?? "",
+                    )}
+                    onChange={(e) => setField("hirerAlias", e.target.value)}
+                  />
+                </label>
+                <label>
+                  Work description
+                  <input
+                    value={String(
+                      form.workLabel ?? current.draft.workLabel ?? "",
+                    )}
+                    onChange={(e) => setField("workLabel", e.target.value)}
+                  />
+                </label>
+                <label>
+                  Start date
+                  <input
+                    type="date"
+                    value={String(
+                      form.startDate ?? current.draft.startDate ?? "",
+                    )}
+                    onChange={(e) => setField("startDate", e.target.value)}
+                  />
+                </label>
+                <label>
+                  Whole days
+                  <input
+                    type="number"
+                    min="1"
+                    max="30"
+                    value={String(
+                      form.plannedDays ?? current.draft.plannedDays ?? "",
+                    )}
+                    onChange={(e) =>
+                      setField("plannedDays", Number(e.target.value))
+                    }
+                  />
+                </label>
+                <label>
+                  Daily rate (₹)
+                  <input
+                    type="number"
+                    min="1"
+                    step="0.01"
+                    value={
+                      form.dailyRatePaise !== undefined
+                        ? form.dailyRatePaise / 100
+                        : current.draft.dailyRatePaise !== undefined
+                          ? current.draft.dailyRatePaise / 100
+                          : ""
+                    }
+                    onChange={(e) =>
+                      setField(
+                        "dailyRatePaise",
+                        Math.round(Number(e.target.value) * 100),
+                      )
+                    }
+                  />
+                </label>
+                <label>
+                  Proposed advance (₹)
+                  <input
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    value={
+                      form.proposedAdvancePaise !== undefined
+                        ? form.proposedAdvancePaise / 100
+                        : ""
+                    }
+                    onChange={(e) =>
+                      setField(
+                        "proposedAdvancePaise",
+                        Math.round(Number(e.target.value) * 100),
+                      )
+                    }
+                  />
+                </label>
+                <label>
+                  Payment due date
+                  <input
+                    type="date"
+                    value={String(form.paymentDueDate ?? "")}
+                    onChange={(e) => setField("paymentDueDate", e.target.value)}
+                  />
+                </label>
+              </div>
+              <button onClick={submitTerms} disabled={busy}>
+                {busy ? "Preparing read-back…" : "Review these terms"}
+              </button>
+            </div>
+          )}
+          {current.stage === "READBACK" && terms && (
+            <div className="product-card readback-card">
+              <h2>
+                Version {current.revisions.at(-1)?.revisionNo} · complete term
+                read-back
+              </h2>
+              <p>{readbackText(terms, current.locale)}</p>
+              <dl className="term-summary">
+                <div>
+                  <dt>Daily rate</dt>
+                  <dd>{money(terms.dailyRatePaise)} / day</dd>
+                </div>
+                <div>
+                  <dt>Planned total</dt>
+                  <dd>{total}</dd>
+                </div>
+                <div>
+                  <dt>Advance</dt>
+                  <dd>
+                    {money(terms.proposedAdvancePaise)} proposed · not received
+                  </dd>
+                </div>
+                <div>
+                  <dt>Payment due</dt>
+                  <dd>{terms.paymentDueDate}</dd>
+                </div>
+              </dl>
+              <p className="privacy-note">
+                The planned total assumes every planned day is worked. It is not
+                a payment balance. If you choose spoken read-back, Sarvam
+                receives this text to generate speech; Zubaan does not store the
+                audio.
+              </p>
+              <div className="product-actions">
+                <button
+                  className="secondary"
+                  onClick={() => void speakReadback()}
+                >
+                  Play spoken read-back
+                </button>
+                <button
+                  onClick={() => {
+                    const r = controller.confirmReadback(
+                      ttsPlayed ? "TTS" : "TEXT",
+                    );
+                    if (!r.ok)
+                      setError(
+                        "The read-back is no longer current. Please review the latest version.",
                       );
-                      if (!r.ok)
-                        setError("The read-back is no longer current.");
-                      else
-                        setMessage(
-                          "Review recorded. Next, check the daily amount and unit.",
-                        );
-                    }}
+                    else setMessage("Review recorded. This is not acceptance.");
+                  }}
+                >
+                  I reviewed these terms
+                </button>
+              </div>
+            </div>
+          )}
+          {current.stage === "PERSONAL_READY" && (
+            <div className="product-card">
+              <h2>Keep this on your device?</h2>
+              <p>
+                No record is saved until you choose. Saving creates a fictional
+                personal record in this browser’s local database.
+              </p>
+              <div className="product-actions">
+                <button
+                  onClick={() => {
+                    controller.confirmPersonal();
+                    void save();
+                  }}
+                  disabled={busy}
+                >
+                  {busy ? "Saving…" : "Save personal record"}
+                </button>
+                <button
+                  className="secondary"
+                  onClick={() => {
+                    const reviewed = controller.confirmPersonal();
+                    if (!reviewed.ok) {
+                      setError(
+                        "Review the current terms before inviting another role.",
+                      );
+                      return;
+                    }
+                    controller.grantConsent("SHARED_REVIEW");
+                    const r = controller.openSharedReview();
+                    if (!r.ok)
+                      setError(
+                        `Shared review could not start (${r.messageKey}). The personal option remains available.`,
+                      );
+                  }}
+                >
+                  Invite the other role to review
+                </button>
+                <button
+                  className="text-button"
+                  onClick={() => controller.discard()}
+                >
+                  Discard without saving
+                </button>
+              </div>
+              <p className="privacy-note">
+                If the other person does not participate, this personal path is
+                still available.
+              </p>
+            </div>
+          )}
+          {(current.stage === "REVIEWING" || current.stage === "REPAIRING") && (
+            <div className="product-card">
+              <h2>
+                {current.role === "WORKER" ? "Worker review" : "Hirer review"} ·
+                revision {current.revisions.at(-1)?.revisionNo}
+              </h2>
+              {current.role === "HIRER" && !currentHasSharedConsent && (
+                <div className="notice">
+                  <p>
+                    Only continue if you voluntarily agree to review these
+                    fictional terms. This role label does not verify identity.
+                  </p>
+                  <button
+                    onClick={() => controller.grantConsent("SHARED_REVIEW")}
                   >
-                    I reviewed this version
+                    I agree to review this version
                   </button>
                 </div>
               )}
-              {!terms ||
-              !current.revisions.length ||
-              !current.currentDigest ||
-              !controller.hasCurrentReadback() ? null : !current.decisions.some(
-                  (d) =>
-                    d.revisionDigest === current.currentDigest &&
-                    d.role === current.role &&
-                    d.outcome === "ACCEPT",
-                ) && !controller.hasCurrentCheck() ? (
+              {(current.role === "WORKER" || currentHasSharedConsent) && (
                 <>
-                  {current.stage === "REPAIRING" && (
-                    <p role="status">
-                      The amount or unit did not match. Read the term card, then
-                      try again.
-                    </p>
-                  )}
-                  <div className="review-check">
-                    <label htmlFor="rate-check">
-                      What is the amount for one full day? Include “per day”.
+                  <p>{readbackText(terms!, current.locale)}</p>
+                  {!currentHasMicConsent && (
+                    <label className="check-label">
+                      <input
+                        type="checkbox"
+                        checked={micConsent}
+                        onChange={(e) => setMicConsent(e.target.checked)}
+                      />
+                      I consent to send this role’s fictional voice response to
+                      the configured speech provider for transcription.
                     </label>
-                    <input
-                      id="rate-check"
-                      value={answer}
-                      onChange={(e) => setAnswer(e.target.value)}
-                      placeholder="700 per day"
-                    />
-                    <div className="review-actions">
-                      <button onClick={submitCheck} disabled={!answer.trim()}>
-                        Check my understanding
-                      </button>
+                  )}
+                  {!controller.hasCurrentReadback() && (
+                    <div className="product-actions">
                       <button
                         className="secondary"
-                        onClick={() => listen("CHECK")}
-                        disabled={!micConsent && !currentHasMicConsent}
+                        onClick={() => void speakReadback()}
                       >
-                        Speak my answer
+                        Play spoken read-back
+                      </button>
+                      <button
+                        onClick={() => {
+                          const r = controller.confirmReadback(
+                            ttsPlayed ? "TTS" : "TEXT",
+                          );
+                          if (!r.ok)
+                            setError("The read-back is no longer current.");
+                          else
+                            setMessage(
+                              "Review recorded. Next, check the daily amount and unit.",
+                            );
+                        }}
+                      >
+                        I reviewed this version
                       </button>
                     </div>
-                  </div>
+                  )}
+                  {!terms ||
+                  !current.revisions.length ||
+                  !current.currentDigest ||
+                  !controller.hasCurrentReadback() ? null : !current.decisions.some(
+                      (d) =>
+                        d.revisionDigest === current.currentDigest &&
+                        d.role === current.role &&
+                        d.outcome === "ACCEPT",
+                    ) && !controller.hasCurrentCheck() ? (
+                    <>
+                      {current.stage === "REPAIRING" && (
+                        <p role="status">
+                          The amount or unit did not match. Read the term card,
+                          then try again.
+                        </p>
+                      )}
+                      <div className="review-check">
+                        <label htmlFor="rate-check">
+                          What is the amount for one full day? Include “per
+                          day”.
+                        </label>
+                        <input
+                          id="rate-check"
+                          value={answer}
+                          onChange={(e) => setAnswer(e.target.value)}
+                          placeholder="700 per day"
+                        />
+                        <div className="review-actions">
+                          <button
+                            onClick={submitCheck}
+                            disabled={!answer.trim()}
+                          >
+                            Check my understanding
+                          </button>
+                          <button
+                            className="secondary"
+                            onClick={() => listen("CHECK")}
+                            disabled={!micConsent && !currentHasMicConsent}
+                          >
+                            Speak my answer
+                          </button>
+                        </div>
+                      </div>
+                    </>
+                  ) : null}
+                  {current.stage === "REVIEWING" &&
+                    controller.hasCurrentCheck() &&
+                    !current.decisions.some(
+                      (d) =>
+                        d.revisionDigest === current.currentDigest &&
+                        d.role === current.role &&
+                        d.outcome === "ACCEPT",
+                    ) && (
+                      <button onClick={accept}>
+                        I accept this exact version
+                      </button>
+                    )}
                 </>
-              ) : null}
-              {current.stage === "REVIEWING" &&
-                controller.hasCurrentCheck() &&
-                !current.decisions.some(
-                  (d) =>
-                    d.revisionDigest === current.currentDigest &&
-                    d.role === current.role &&
-                    d.outcome === "ACCEPT",
-                ) && (
-                  <button onClick={accept}>I accept this exact version</button>
+              )}
+              <div className="review-stop-actions">
+                {current.stage === "REVIEWING" && (
+                  <button
+                    className="text-button danger-button"
+                    onClick={() => {
+                      const result = controller.decide("DECLINE");
+                      if (!result.ok)
+                        setError("The review could not be stopped.");
+                    }}
+                  >
+                    Decline shared review and stop
+                  </button>
                 )}
-            </>
+                <button
+                  className="text-button"
+                  onClick={() => controller.discard()}
+                >
+                  Cancel and discard this unsaved conversation
+                </button>
+              </div>
+            </div>
           )}
-          <div className="review-stop-actions">
-            {current.stage === "REVIEWING" && (
+          {current.stage.includes("SAVED") && (
+            <div className="product-card">
+              <p role="status">
+                Saved in this browser only. Open My agreements to review it.
+              </p>
+              <a
+                className="button-link"
+                href={`/app/records/${encodeURIComponent(current.recordId)}`}
+              >
+                View saved record
+              </a>
+            </div>
+          )}
+          {current.stage === "ONE_ACCEPTED" && (
+            <div className="product-card">
+              <h2>Next: hand over for a separate review</h2>
+              <p>
+                Only the current revision is awaiting the other role. Earlier
+                decisions do not transfer when terms change.
+              </p>
               <button
-                className="text-button danger-button"
                 onClick={() => {
-                  const result = controller.decide("DECLINE");
-                  if (!result.ok) setError("The review could not be stopped.");
+                  const result = controller.handover("HIRER");
+                  if (!result.ok)
+                    setError("The other role can review after a handover.");
+                  else {
+                    setMessage("");
+                    setMicConsent(false);
+                  }
                 }}
               >
-                Decline shared review and stop
+                Hand over to hirer
               </button>
-            )}
-            <button
-              className="text-button"
-              onClick={() => controller.discard()}
-            >
-              Cancel and discard this unsaved conversation
-            </button>
-          </div>
-        </div>
-      )}
-      {current.stage.includes("SAVED") && (
-        <div className="product-card">
-          <p role="status">
-            Saved in this browser only. Open My agreements to review it.
-          </p>
-          <a
-            className="button-link"
-            href={`/app/records/${encodeURIComponent(current.recordId)}`}
-          >
-            View saved record
-          </a>
-        </div>
-      )}
-      {current.stage === "ONE_ACCEPTED" && (
-        <div className="product-card">
-          <h2>Next: hand over for a separate review</h2>
-          <p>
-            Only the current revision is awaiting the other role. Earlier
-            decisions do not transfer when terms change.
-          </p>
-          <button
-            onClick={() => {
-              const result = controller.handover("HIRER");
-              if (!result.ok)
-                setError("The other role can review after a handover.");
-              else {
-                setMessage("");
-                setMicConsent(false);
-              }
-            }}
-          >
-            Hand over to hirer
-          </button>
-        </div>
-      )}
-      {current.stage === "BOTH_ACCEPTED" && (
-        <div className="product-card">
-          <h2>
-            Both roles reviewed revision {current.revisions.at(-1)?.revisionNo}
-          </h2>
-          <p>
-            These are role actions on a shared device. Save only if you choose
-            to keep the record in this browser.
-          </p>
-          {current.role === "HIRER" ? (
-            <button onClick={() => controller.returnToWorkerForSave()}>
-              Return to worker for final save choice
-            </button>
-          ) : (
-            <button onClick={save} disabled={busy}>
-              {busy ? "Saving…" : "Worker: save shared record"}
-            </button>
+            </div>
+          )}
+          {current.stage === "BOTH_ACCEPTED" && (
+            <div className="product-card">
+              <h2>
+                Both roles reviewed revision{" "}
+                {current.revisions.at(-1)?.revisionNo}
+              </h2>
+              <p>
+                These are role actions on a shared device. Save only if you
+                choose to keep the record in this browser.
+              </p>
+              {current.role === "HIRER" ? (
+                <button onClick={() => controller.returnToWorkerForSave()}>
+                  Return to worker for final save choice
+                </button>
+              ) : (
+                <button onClick={save} disabled={busy}>
+                  {busy ? "Saving…" : "Worker: save shared record"}
+                </button>
+              )}
+            </div>
+          )}
+          {current.stage === "DECLINED" && (
+            <div className="product-card">
+              <h2>No record was saved</h2>
+              <p>
+                Shared review has stopped. If the worker wants a personal copy,
+                start a fresh worker-only review. Shared decisions and history
+                will not be carried into it.
+              </p>
+              <button
+                onClick={() => {
+                  const result = controller.forkPersonalAfterDecline();
+                  if (!result.ok) {
+                    setError("A fresh personal copy could not be started.");
+                    return;
+                  }
+                  setForm({ ...(controller.snapshot()?.draft ?? {}) });
+                  setPhraseSource("MANUAL");
+                  setMessage(
+                    "A fresh worker-only draft is ready. Review these terms again before saving; shared history was not copied.",
+                  );
+                }}
+              >
+                Return to worker and start a personal copy
+              </button>
+              <a className="button-link secondary" href="/app">
+                Leave without saving
+              </a>
+            </div>
+          )}
+          {current.stage === "DISCARDED" && (
+            <div className="product-card">
+              <h2>Nothing was saved</h2>
+              <p>This conversation has been discarded.</p>
+              <a className="button-link" href="/app">
+                Return to workspace
+              </a>
+            </div>
+          )}
+          {current.stage === "ONE_ACCEPTED" && terms && (
+            <div className="product-card">
+              <h2>Propose a change</h2>
+              <p>
+                A change creates a new revision and requires fresh checks and
+                decisions.
+              </p>
+              <label htmlFor="new-due-date">New payment due date</label>
+              <input
+                id="new-due-date"
+                type="date"
+                value={String(form.paymentDueDate ?? terms.paymentDueDate)}
+                onChange={(e) => setField("paymentDueDate", e.target.value)}
+              />
+              <button
+                className="secondary"
+                onClick={() => {
+                  if (form.paymentDueDate === terms.paymentDueDate) {
+                    setError(
+                      "Choose a different date to create a new revision.",
+                    );
+                    return;
+                  }
+                  const r = controller.submitManual(
+                    "paymentDueDate",
+                    form.paymentDueDate,
+                  );
+                  if (!r.ok) {
+                    setError("The date could not be applied.");
+                    return;
+                  }
+                  setBusy(true);
+                  void controller.prepare().then((result) => {
+                    setBusy(false);
+                    if (!result.ok) setError("The changed terms are invalid.");
+                    else
+                      setMessage(
+                        "New revision created. Both old approvals remain attached to the prior version and do not carry forward.",
+                      );
+                  });
+                }}
+              >
+                Review revised date
+              </button>
+            </div>
           )}
         </div>
-      )}
-      {current.stage === "DECLINED" && (
-        <div className="product-card">
-          <h2>No record was saved</h2>
-          <p>
-            Shared review has stopped. If the worker wants a personal copy,
-            start a fresh worker-only review. Shared decisions and history will
-            not be carried into it.
+        <details className="terms-sidebar" open>
+          <summary>
+            <span>
+              <Icon name="book" size={18} /> Terms at a glance
+            </span>
+            <span className="terms-source-chip">
+              {phraseSource.replace("_", " ")}
+            </span>
+          </summary>
+          {previewHasValues ? (
+            <dl className="live-terms-list">
+              {previewTerms.workLabel && (
+                <div>
+                  <dt>Work</dt>
+                  <dd>{previewTerms.workLabel}</dd>
+                </div>
+              )}
+              {previewTerms.plannedDays !== undefined && (
+                <div>
+                  <dt>Planned days</dt>
+                  <dd>{previewTerms.plannedDays}</dd>
+                </div>
+              )}
+              {previewTerms.dailyRatePaise !== undefined && (
+                <div>
+                  <dt>Rate per day</dt>
+                  <dd>{money(previewTerms.dailyRatePaise)}</dd>
+                </div>
+              )}
+              {previewTotal && (
+                <div className="live-total">
+                  <dt>Planned total</dt>
+                  <dd>{previewTotal}</dd>
+                </div>
+              )}
+              {previewTerms.proposedAdvancePaise !== undefined && (
+                <div>
+                  <dt>Advance</dt>
+                  <dd>
+                    {money(previewTerms.proposedAdvancePaise)} proposed · not
+                    received
+                  </dd>
+                </div>
+              )}
+              {previewTerms.startDate && (
+                <div>
+                  <dt>Starts</dt>
+                  <dd>{previewTerms.startDate}</dd>
+                </div>
+              )}
+              {previewTerms.paymentDueDate && (
+                <div>
+                  <dt>Payment due</dt>
+                  <dd>{previewTerms.paymentDueDate}</dd>
+                </div>
+              )}
+            </dl>
+          ) : (
+            <p className="empty-terms-preview">
+              The terms you enter will appear here. Missing details stay visible
+              until you confirm them.
+            </p>
+          )}
+          <ol aria-label="Agreement progress" className="agreement-progress">
+            {["Proposal", "Read-back", "Role review", "Save choice"].map(
+              (label, index) => (
+                <li
+                  aria-current={progressStep === index + 1 ? "step" : undefined}
+                  className={
+                    progressStep >= index + 1 ? "is-complete" : undefined
+                  }
+                  key={label}
+                >
+                  <span>
+                    {progressStep > index + 1 ? (
+                      <Icon name="check" size={13} />
+                    ) : (
+                      index + 1
+                    )}
+                  </span>
+                  {label}
+                </li>
+              ),
+            )}
+          </ol>
+          <p className="terms-sidebar-note">
+            Fictional information only. A planned total is not a payment
+            balance.
           </p>
-          <button
-            onClick={() => {
-              const result = controller.forkPersonalAfterDecline();
-              if (!result.ok) {
-                setError("A fresh personal copy could not be started.");
-                return;
-              }
-              setForm({ ...(controller.snapshot()?.draft ?? {}) });
-              setPhraseSource("MANUAL");
-              setMessage(
-                "A fresh worker-only draft is ready. Review these terms again before saving; shared history was not copied.",
-              );
-            }}
-          >
-            Return to worker and start a personal copy
-          </button>
-          <a className="button-link secondary" href="/app">
-            Leave without saving
-          </a>
-        </div>
-      )}
-      {current.stage === "DISCARDED" && (
-        <div className="product-card">
-          <h2>Nothing was saved</h2>
-          <p>This conversation has been discarded.</p>
-          <a className="button-link" href="/app">
-            Return to workspace
-          </a>
-        </div>
-      )}
-      {current.stage === "ONE_ACCEPTED" && terms && (
-        <div className="product-card">
-          <h2>Propose a change</h2>
-          <p>
-            A change creates a new revision and requires fresh checks and
-            decisions.
-          </p>
-          <label htmlFor="new-due-date">New payment due date</label>
-          <input
-            id="new-due-date"
-            type="date"
-            value={String(form.paymentDueDate ?? terms.paymentDueDate)}
-            onChange={(e) => setField("paymentDueDate", e.target.value)}
-          />
-          <button
-            className="secondary"
-            onClick={() => {
-              if (form.paymentDueDate === terms.paymentDueDate) {
-                setError("Choose a different date to create a new revision.");
-                return;
-              }
-              const r = controller.submitManual(
-                "paymentDueDate",
-                form.paymentDueDate,
-              );
-              if (!r.ok) {
-                setError("The date could not be applied.");
-                return;
-              }
-              setBusy(true);
-              void controller.prepare().then((result) => {
-                setBusy(false);
-                if (!result.ok) setError("The changed terms are invalid.");
-                else
-                  setMessage(
-                    "New revision created. Both old approvals remain attached to the prior version and do not carry forward.",
-                  );
-              });
-            }}
-          >
-            Review revised date
-          </button>
-        </div>
-      )}
+        </details>
+      </div>
     </section>
   );
 }
@@ -1230,6 +1642,7 @@ export function RecordDetail({
 }) {
   const [record, setRecord] = useState<RecordAggregate | null>(null);
   const [status, setStatus] = useState("");
+  const [deleting, setDeleting] = useState(false);
   useEffect(() => {
     let live = true;
     void repo
@@ -1273,6 +1686,37 @@ export function RecordDetail({
     setStatus(
       "Export created and its snapshot digest verified in this browser.",
     );
+  };
+  const removeRecord = async () => {
+    if (!record || deleting) return;
+    const confirmed = window.confirm(
+      "Remove this record from this browser? This cannot be undone. Export it first if you need a copy.",
+    );
+    if (!confirmed) return;
+
+    setDeleting(true);
+    setStatus("");
+    const control = await repo.readControl();
+    if (!control.ok) {
+      setStatus("The record could not be removed from this browser.");
+      setDeleting(false);
+      return;
+    }
+    const result = await repo.delete(
+      record.recordId,
+      record.storageVersion,
+      control.value.epoch,
+    );
+    if (!result.ok) {
+      setStatus(
+        result.code === "CONFLICT"
+          ? "This record changed in another tab. Reload it before removing it."
+          : "The record could not be removed from this browser.",
+      );
+      setDeleting(false);
+      return;
+    }
+    window.location.assign("/app/records?deleted=1");
   };
   if (!record)
     return (
@@ -1373,6 +1817,13 @@ export function RecordDetail({
         <button onClick={() => void download()}>
           Export and verify record
         </button>
+        <button
+          className="secondary"
+          onClick={() => void removeRecord()}
+          disabled={deleting}
+        >
+          {deleting ? "Removing…" : "Delete this local record"}
+        </button>
         <a className="button-link secondary" href="/app/settings">
           Settings
         </a>
@@ -1400,6 +1851,12 @@ export function Settings({
       localStorage.getItem("zubaan-motion-v1") === "reduce" ||
       matchMedia("(prefers-reduced-motion: reduce)").matches,
   );
+  const [fontScale, setFontScale] = useState<"standard" | "large" | "largest">(
+    () => {
+      const saved = localStorage.getItem("zubaan-font-scale-v1");
+      return saved === "large" || saved === "largest" ? saved : "standard";
+    },
+  );
   const [status, setStatus] = useState(() =>
     new URLSearchParams(window.location.search).get("reset") === "done"
       ? "Local records and preferences were cleared from this browser."
@@ -1408,6 +1865,9 @@ export function Settings({
   useEffect(() => {
     document.documentElement.dataset.motion = reducedMotion ? "reduce" : "full";
   }, [reducedMotion]);
+  useEffect(() => {
+    document.documentElement.dataset.fontScale = fontScale;
+  }, [fontScale]);
   return (
     <section className="product-page">
       <p className="eyebrow">Local preferences</p>
@@ -1437,6 +1897,20 @@ export function Settings({
             <option value="en-IN">English</option>
           </select>
         </label>
+        <label htmlFor="pref-font-scale">
+          Text size
+          <select
+            id="pref-font-scale"
+            value={fontScale}
+            onChange={(event) =>
+              setFontScale(event.target.value as typeof fontScale)
+            }
+          >
+            <option value="standard">Default</option>
+            <option value="large">Larger</option>
+            <option value="largest">Largest</option>
+          </select>
+        </label>
         <label className="check-label">
           <input
             type="checkbox"
@@ -1453,6 +1927,7 @@ export function Settings({
               "zubaan-motion-v1",
               reducedMotion ? "reduce" : "full",
             );
+            localStorage.setItem("zubaan-font-scale-v1", fontScale);
             setStatus("Preferences saved in this browser.");
           }}
         >
@@ -1470,11 +1945,13 @@ export function Settings({
             localStorage.removeItem("zubaan-profile-v1");
             localStorage.removeItem("zubaan-locale-v1");
             localStorage.removeItem("zubaan-motion-v1");
+            localStorage.removeItem("zubaan-font-scale-v1");
             setAlias("");
             setLocale("hi-IN");
             setReducedMotion(
               matchMedia("(prefers-reduced-motion: reduce)").matches,
             );
+            setFontScale("standard");
             setStatus(
               "Profile preferences were cleared. Saved records and theme choice were not changed.",
             );
@@ -1515,6 +1992,7 @@ export function Settings({
                 "zubaan-profile-v1",
                 "zubaan-locale-v1",
                 "zubaan-motion-v1",
+                "zubaan-font-scale-v1",
                 "zubaan-theme",
               ])
                 localStorage.removeItem(key);

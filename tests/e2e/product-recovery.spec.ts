@@ -1,5 +1,95 @@
 import { expect, test } from "@playwright/test";
 
+test("home feature cards stay readable and contained across responsive breakpoints", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const heroHeading = page.getByRole("heading", {
+    name: /A clear agreement starts with a conversation\./,
+  });
+  const heroAction = page.locator(".hero-copy").getByRole("button", {
+    name: "Start a work agreement",
+  });
+  await expect(heroHeading).toBeVisible();
+  await expect(heroAction).toBeVisible();
+  await page.waitForTimeout(800);
+  const grid = page.locator(".feature-grid");
+  const cards = grid.locator(":scope > .workflow-card");
+  await expect(cards).toHaveCount(4);
+
+  for (const width of [320, 360, 390, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const theme of ["dark", "light"]) {
+      await page.evaluate((value) => {
+        document.documentElement.dataset.theme = value;
+      }, theme);
+      const metrics = await grid.evaluate((element) => {
+        const style = getComputedStyle(element);
+        const gridColumns = style.gridTemplateColumns
+          .split(" ")
+          .filter(Boolean).length;
+        const gridRect = element.getBoundingClientRect();
+        const cardRects = Array.from(element.children, (card) => {
+          const rect = card.getBoundingClientRect();
+          return { left: rect.left, right: rect.right, width: rect.width };
+        });
+        const action = element.querySelector(".workflow-card h3");
+        const actionRect = action?.getBoundingClientRect();
+        const actionCardRect = action
+          ?.closest(".card")
+          ?.getBoundingClientRect();
+        return {
+          gridColumns,
+          gridLeft: gridRect.left,
+          gridRight: gridRect.right,
+          cardRects,
+          contentWithinCard:
+            !!actionRect &&
+            !!actionCardRect &&
+            actionRect.left >= actionCardRect.left &&
+            actionRect.right <= actionCardRect.right,
+        };
+      });
+      const expectedColumns = width <= 540 ? 1 : width <= 900 ? 2 : 4;
+      expect(metrics.gridColumns).toBe(expectedColumns);
+      expect(metrics.gridLeft).toBeGreaterThanOrEqual(0);
+      expect(metrics.gridRight).toBeLessThanOrEqual(width);
+      expect(
+        metrics.cardRects.every(
+          (rect) => rect.width > 0 && rect.left >= 0 && rect.right <= width,
+        ),
+      ).toBe(true);
+      expect(metrics.contentWithinCard).toBe(true);
+      expect(await page.locator("html").getAttribute("data-theme")).toBe(theme);
+      const heroMetrics = await page.evaluate(() => {
+        const heading = document.querySelector(".hero h1")!;
+        const action = [...document.querySelectorAll(".hero button")].find(
+          (button) => button.textContent?.includes("Start a work agreement"),
+        )!;
+        const hero = document.querySelector(".hero")!;
+        const rect = (node: Element) => {
+          const box = node.getBoundingClientRect();
+          return { left: box.left, right: box.right, width: box.width };
+        };
+        return {
+          heading: rect(heading),
+          action: rect(action),
+          hero: rect(hero),
+          opacity: getComputedStyle(heading).opacity,
+        };
+      });
+      expect(Number(heroMetrics.opacity)).toBeGreaterThan(0.99);
+      expect(heroMetrics.heading.width).toBeGreaterThan(0);
+      expect(heroMetrics.action.left).toBeGreaterThanOrEqual(
+        heroMetrics.hero.left,
+      );
+      expect(heroMetrics.action.right).toBeLessThanOrEqual(
+        heroMetrics.hero.right,
+      );
+    }
+  }
+});
+
 test("agreement read-back cards and sticky navigation render cleanly in both themes", async ({
   page,
 }) => {
@@ -87,7 +177,9 @@ test("fictional sample follows the personal review, save, reload, and verified e
   await expect(
     page.getByRole("heading", { name: /complete term read-back/ }),
   ).toBeVisible();
-  await expect(page.getByText("₹2,100")).toBeVisible();
+  await expect(
+    page.locator(".readback-card").getByText("₹2,100"),
+  ).toBeVisible();
   await expect(page.getByText(/अग्रिम प्रस्ताव है/)).toBeVisible();
   await page.getByRole("button", { name: "I reviewed these terms" }).click();
   await expect(
@@ -328,10 +420,12 @@ test("a changed payment date creates revision 2 and requires fresh role decision
   await page
     .getByRole("button", { name: "I accept this exact version" })
     .click();
-  await page.getByLabel("New payment due date").fill("2026-12-12");
+  await page.getByLabel("Payment due date").fill("2026-12-12");
   await page.getByRole("button", { name: "Review revised date" }).click();
   await expect(page.getByRole("heading", { name: /Version 2/ })).toBeVisible();
-  await expect(page.getByText("2026-12-12", { exact: true })).toBeVisible();
+  await expect(
+    page.locator(".readback-card").getByText("2026-12-12", { exact: true }),
+  ).toBeVisible();
   await page.getByRole("button", { name: "I reviewed these terms" }).click();
   await page
     .getByLabel("What is the amount for one full day? Include “per day”.")

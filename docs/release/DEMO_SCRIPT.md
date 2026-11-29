@@ -1,19 +1,21 @@
-# Demo script (rehearsal plan, not evidence)
+# Three-minute demo script (rehearsal plan only)
 
-Status: **DRAFT — no recording or successful live-voice rehearsal is claimed**
+**Status:** Draft; no recording or successful live-voice rehearsal is claimed.
+**Target:** <=180 seconds.
+**Data:** Fictional names and terms only.
+**Setup:** Exact candidate build in branded desktop Chrome, two consenting participants, mic and speaker checked before recording.
 
-Target length: at most 180 seconds. Use the actual built app in branded desktop Chrome on localhost and two consenting team members. Use only the fictional scenario below. Do not display credentials, real worker details, or private browser data. This script must be revised to match the exact release candidate before recording.
-
-| Time | On-screen action and narration |
-|---|---|
-| 0:00–0:15 | State that Zubaan helps people review fictional short daily-rate work terms. Say plainly that it is not identity verification, a legal signature, or proof of payment. |
-| 0:15–0:40 | Show the language/voice entry and consent notice. Select Hindi or English explicitly. Obtain microphone permission only with the participant's consent. Speak the fictional proposal through the real browser recognizer; show the source label and visible fallback. |
-| 0:40–1:05 | Read back 3 days of painting at ₹700 per day, a planned total of ₹2,100, a proposed ₹500 advance (not received), and the due date. If recognition is incorrect or unavailable, stop and disclose it; do not replace it with a sample while implying live speech. |
-| 1:05–1:30 | Have the worker identify the rate-unit misunderstanding in a distinct response. Show the app asking for the unresolved unit/value and making clear that a comprehension check is not acceptance. |
-| 1:30–1:55 | Have the second participant enter shared review voluntarily. Correct one material term through the visible counter-offer flow, read back the new revision, and show each role making a separate current-version decision. Do not act as if role selection proves identity. |
-| 1:55–2:20 | Show the saved fictional record and export/verification path if these controls are present in the release candidate. State that the digest only detects changes relative to the retained file; it does not prove who agreed or when. |
-| 2:20–2:45 | Show a clear text/sample fallback or provider-unavailable state without representing it as live voice. End with the limits: browser/OS/provider support varies; no raw audio is stored by the app; provider processing may occur as disclosed. |
+| Time | Show and say | Evidence shown |
+|---|---|---|
+| 0:00–0:15 | “Zubaan helps two people make the important terms in a short work conversation easier to review. This is a fictional prototype, not identity verification, a legal signature, or proof of payment.” | Landing page, product promise and visible limits |
+| 0:15–0:35 | Start as guest, select Hindi or English, read the external-processing consent, and request microphone permission only after the participant agrees. | Guest entry, selected locale, explicit consent |
+| 0:35–1:00 | Worker speaks the fictional proposal: “Painting for three days, seven hundred rupees per day, five hundred advance proposed, payment by 13 December.” Show the actual live transcript and source. | Real microphone input; stop and disclose if capture or provider fails |
+| 1:00–1:25 | Review the visible rate, planned total ₹2,100, proposed advance (not received), and due date. Correct any mistaken field explicitly. | Structured terms and clarification; no silent inference |
+| 1:25–1:45 | Ask the worker to state the amount and unit for one day. Show a wrong answer, then the app's retry/repair and the worker's own correction. Say the check is not acceptance. | Amount-and-unit comprehension repair |
+| 1:45–2:20 | The second participant voluntarily takes the hirer role, proposes one material change, reviews the new read-back, then both roles make separate decisions on the same current revision. | Revision increment and current-version decisions; role is self-declared |
+| 2:20–2:40 | Worker chooses explicit save. Open the record, show revision history, export and verify the snapshot. | Local record and digest verification; digest is not a signature |
+| 2:40–3:00 | State: records remain in this browser profile; audio is not stored by Zubaan; provider processing may occur as disclosed; the repository is a prototype with pending release evidence. | Honest trust boundary and closing |
 
 ## Stop conditions
 
-Stop the recording if the browser does not produce a real, visible live result, if the audio source label is wrong, if a critical term is silently misrepresented, if either role has not freely chosen to participate, or if the final flow cannot be completed within the time limit. Keep the failure as a blocker and rehearse again only after diagnosing it. Never splice synthetic/sample output into the live-voice portion or present a scripted click as a participant decision.
+Stop if the product does not show a genuine live transcript/source, a term is silently wrong, either person declines, or the actual flow cannot finish in time. Do not substitute a sample in the live segment, splice a transcript, or script participant decisions. If live speech fails, the recording must either show that failure transparently or be rescheduled; a separate typed/sample demo must label that input mode clearly. Rehearse until the measured duration is <=180 seconds and compare the recording against the exact final candidate SHA.

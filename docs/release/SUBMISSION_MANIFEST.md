@@ -2,11 +2,13 @@
 
 Status: **NOT READY — no submission or release candidate authorized**
 
-Snapshot reference: merged `main` commit `920d063` (2026-11-29). This is a tracking record, not an assertion that the artifacts below exist.
+The audit/fix is committed and pushed on `docs/round2-release-evidence`; PR #23 is open but unstable, with two zero-step failed checks and no review decision. Docker and current-branch keyless clone tests passed. See `ROUND2_FINAL_VERIFICATION.md`.
+
+Snapshot reference: the historic manifest referenced merged `main` commit `920d063` (2026-11-29). Current base inspected for the audit: `9267768450485d37e6a3e8fc38d1e4fee04beb9d`. The branch is pushed for review; no merge, release or submission is claimed. This is a tracking record, not an assertion that the artifacts below exist.
 
 | Deliverable / gate | State | Required evidence |
 |---|---|---|
-| Public repository | Pending | Confirm public visibility and signed-out clone on approved candidate |
+| Public repository | Owner approval required | Repository remains private. Obtain explicit owner authorization before a visibility change; then verify a signed-out clone of the approved candidate |
 | Candidate commit/tag | Pending | Freeze one verified SHA; no release tag currently exists |
 | Root Docker Compose keyless launch | Local checks recorded | Independent anonymous clone and required canonical-port run remain pending |
 | Actual speech and full shared conversation | Not run | Branded Chrome, consenting participants, supported locale, live report |

@@ -7,11 +7,12 @@ test("mobile landing, persistent theme, and guest workspace", async ({
   await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { name: /Agree on work.*in your own words/ }),
+    page.getByRole("heading", {
+      name: /A clear agreement starts with a conversation/,
+    }),
   ).toBeVisible();
-  await expect(
-    page.getByText("Fictional example · Source: SAMPLE"),
-  ).toBeVisible();
+  await expect(page.getByText("A fictional example")).toBeVisible();
+  await expect(page.getByText("SAMPLE", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Switch to dark theme" }).click();
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
@@ -37,12 +38,12 @@ test("help and voice diagnostics remain reachable under settings", async ({
 }) => {
   await page.setViewportSize({ width: 375, height: 850 });
   await page.goto("/");
-  await page.getByRole("button", { name: "How it works" }).click();
+  await page.getByRole("button", { name: "Open site menu" }).click();
+  await page.getByRole("link", { name: "Product guide" }).click();
   await expect(
     page.getByRole("heading", { name: "Make your first test feel simple." }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Home" }).click();
-  await page.getByRole("link", { name: "Settings" }).click();
+  await page.goto("/app/settings");
   await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible();
   await page.getByRole("button", { name: "Open voice diagnostics" }).click();
   await expect(
@@ -60,10 +61,41 @@ test("landing has a named brand mark and guest entry without fake account action
   page,
 }) => {
   await page.goto("/");
-  await expect(page.getByRole("img", { name: "Zubaan mark" })).toBeVisible();
+  await expect(
+    page.getByRole("banner").getByRole("img", { name: "Zubaan" }),
+  ).toBeVisible();
   await expect(
     page.getByRole("button", { name: "Start a work agreement" }).first(),
   ).toBeVisible();
   await expect(page.getByRole("button", { name: "Log in" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Sign up" })).toHaveCount(0);
+});
+
+test("text size and reduced motion preferences apply immediately and persist", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/app/settings");
+  const root = page.locator("html");
+  const before = await root.evaluate((element) =>
+    Number.parseFloat(getComputedStyle(element).fontSize),
+  );
+
+  await page.getByLabel("Text size").selectOption("large");
+  await expect(root).toHaveAttribute("data-font-scale", "large");
+  const enlarged = await root.evaluate((element) =>
+    Number.parseFloat(getComputedStyle(element).fontSize),
+  );
+  expect(enlarged).toBeGreaterThan(before);
+  await page.getByLabel("Prefer reduced motion").check();
+  await page.getByRole("button", { name: "Save preferences" }).click();
+  await page.reload();
+
+  await expect(page.getByLabel("Text size")).toHaveValue("large");
+  await expect(root).toHaveAttribute("data-font-scale", "large");
+  await expect(root).toHaveAttribute("data-motion", "reduce");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    390,
+  );
 });

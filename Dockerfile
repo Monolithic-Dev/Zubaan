@@ -5,6 +5,7 @@ COPY package.json package-lock.json .npmrc ./
 RUN npm ci
 COPY index.html tsconfig.json vite.config.ts ./
 COPY src ./src
+COPY public ./public
 ARG BUILD_VERSION=phase-01
 ENV VITE_BUILD_VERSION=$BUILD_VERSION
 RUN npm run build

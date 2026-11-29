@@ -7,23 +7,25 @@
 
 [Quick start](#quick-start) · [Try the product](#product-flow) · [Technology](#technology) · [Development](#development-and-verification) · [Limitations](#limitations)
 
+**Release status:** Working synthetic, local-first prototype; not an approved production release. The mobile home-card defect is fixed and local automated checks plus current-branch Docker and keyless-clone smoke pass. Real microphone/provider operation, independent second-machine clone, manual accessibility review, GitHub Actions CI, and submission assets remain unverified or blocked. The GitHub repository is private; no public release or submission is claimed. See the [implementation re-audit](docs/release/IMPLEMENTATION_REAUDIT.md) and [Round 2 verification record](docs/release/ROUND2_FINAL_VERIFICATION.md).
+
 ## Product flow
 
 Start from the landing page, choose **Start a work agreement** or **Try a fictional demo**, then continue as a guest. The agreement screen accepts a browser-recognized phrase, typed proposal, or labelled sample. The same bounded parser and session controller handle those inputs; the user confirms unresolved terms in an explicit form before a revision is created.
 
 The prototype supports these routes:
 
-| Route                 | Purpose                                                   |
-| --------------------- | --------------------------------------------------------- |
-| `/`                   | Product landing page and fictional example                |
-| `/app`                | Guest workspace                                           |
-| `/app/new`            | New fictional agreement and guided review                 |
-| `/app/voice`          | Temporary speech studio for transcription and spoken text |
-| `/app/records`        | Records explicitly saved in this browser                  |
-| `/app/records/:id`    | Record terms, revision history and export verification    |
-| `/app/settings`       | Local profile, language, motion preference and data reset |
-| `/app/settings/voice` | Browser voice diagnostics                                 |
-| `/help`               | Product explanation and limits                            |
+| Route                 | Purpose                                                                      |
+| --------------------- | ---------------------------------------------------------------------------- |
+| `/`                   | Product landing page and fictional example                                   |
+| `/app`                | Guest workspace                                                              |
+| `/app/new`            | New fictional agreement and guided review                                    |
+| `/app/voice`          | Temporary speech studio for transcription and spoken text                    |
+| `/app/records`        | Records explicitly saved in this browser                                     |
+| `/app/records/:id`    | Record terms, revision history, verified export and confirmed local deletion |
+| `/app/settings`       | Local profile, language, motion preference and data reset                    |
+| `/app/settings/voice` | Browser voice diagnostics                                                    |
+| `/help`               | Product explanation and limits                                               |
 
 For shared review, each role must review the exact current revision, pass a daily-rate/unit comprehension check, and explicitly accept it. Changing the payment date creates a new revision and requires new decisions. A worker can also save a personal record without inviting another role. Saving is a separate, explicit action. Export uses the saved snapshot and verifies its digest before download.
 
@@ -138,11 +140,11 @@ npm run test:e2e
 Remove-Item Env:E2E_BASE_URL
 ```
 
-The current Playwright coverage exercises guest routes, typed/sample entry, personal save, reload, export verification, two-role teach-back, date revision, stale approval replacement and mobile layout. Automated tests do not establish real microphone accuracy or that a person heard TTS.
+The current Playwright coverage exercises guest routes, typed/sample entry, personal save, reload, export verification, two-role teach-back, date revision, stale approval replacement, mobile layout, the 100-record storage cap and confirmed local deletion. Automated tests do not establish real microphone accuracy or that a person heard TTS.
 
 ## Local data and privacy
 
-Saved records remain in IndexedDB for this browser profile and origin. They do not sync or have a server backup. The Settings reset action deletes local records and preferences from this browser after confirmation. Exported files are separate copies and are not erased by that reset.
+Up to 100 saved records remain in IndexedDB for this browser profile and origin. They do not sync or have a server backup. You can export a record, then remove it individually from its detail page after confirmation. The Settings reset action deletes all local records and preferences from this browser after confirmation. Exported files are separate copies and are not erased by either action.
 
 All names and work terms in the demo should be fictional. Role selection and acceptance are self-declared actions on a shared device; they do not verify identity, free consent or legal enforceability. A proposed advance is not money received. The planned total assumes every planned day is worked. The app does not verify work, payment or wage recovery.
 
@@ -157,4 +159,4 @@ All names and work terms in the demo should be fictional. Role selection and acc
 - Physical microphone and speaker tests on branded desktop Chrome, provider degradation benchmarks, the 40-utterance protocol, and field validation remain pending. CI transcripts are not live-speech evidence.
 - Login/signup, cross-device sync and the payment ledger are intentionally absent. No worker's real personal data should be entered.
 
-This repository is a synthetic hackathon prototype, not a production workforce records service. See [the recovery audit](docs/implementation/PRODUCT_RECOVERY_AUDIT.md), [phase specifications](phases/00_IMPLEMENTATION_INDEX.md), [threat review](docs/security/THREAT_REVIEW.md) and [manual speech protocol](tests/live-protocol.md) for additional evidence and release gates.
+This repository is a synthetic hackathon prototype, not a production workforce records service. See [the recovery audit](docs/implementation/PRODUCT_RECOVERY_AUDIT.md), [phase specifications](phases/00_IMPLEMENTATION_INDEX.md), [threat review](docs/security/THREAT_REVIEW.md), [implementation re-audit](docs/release/IMPLEMENTATION_REAUDIT.md), [Round 2 verification](docs/release/ROUND2_FINAL_VERIFICATION.md), [manual speech protocol](tests/live-protocol.md), and the separate [finale evolution proposal](docs/product/FINALE_ENTERPRISE_EVOLUTION_PROPOSAL.md) for evidence and limits. The proposal is not implementation authorization; the approved plan stops at Phase 07.
