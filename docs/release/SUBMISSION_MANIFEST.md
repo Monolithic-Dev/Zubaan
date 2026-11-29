@@ -2,7 +2,9 @@
 
 Status: **NOT READY — no submission or release candidate authorized**
 
-Snapshot reference: merged `main` commit `920d063` (2026-11-29). This is a tracking record, not an assertion that the artifacts below exist.
+Current audit work is uncommitted on `docs/round2-release-evidence`; Docker rebuild is blocked by daemon permissions; GitHub authentication is invalid. See `ROUND2_FINAL_VERIFICATION.md`.
+
+Snapshot reference: the historic manifest referenced merged `main` commit `920d063` (2026-11-29). Current base inspected for the audit: `9267768450485d37e6a3e8fc38d1e4fee04beb9d`. Audit changes are not committed or published. This is a tracking record, not an assertion that the artifacts below exist.
 
 | Deliverable / gate | State | Required evidence |
 |---|---|---|

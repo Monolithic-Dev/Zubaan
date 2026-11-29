@@ -1,0 +1,93 @@
+# Implementation re-audit
+
+**Audit date:** 2026-11-29 (IST)
+**Base inspected:** `main` at `9267768450485d37e6a3e8fc38d1e4fee04beb9d`
+**Audit branch:** `docs/round2-release-evidence`
+**Scope:** Existing Round 2 build and verified release evidence. This is a code/document inspection and local automated run, not a live speech or release sign-off.
+
+## Status vocabulary
+
+Use only: `VERIFIED_AUTOMATED`, `VERIFIED_MANUAL`, `IMPLEMENTED_UNVERIFIED`, `PARTIAL`, `MISSING`, `BLOCKED`.
+
+`VERIFIED_AUTOMATED` means the named deterministic automated check passed. `VERIFIED_MANUAL` means a reproducible human-observed run is recorded. Configuration flags, mocks, historical PR descriptions and screenshots do not prove upstream service success. No live microphone or provider result was produced in this audit.
+
+## Repository baseline and review inventory
+
+- `main` was at `9267768450485d37e6a3e8fc38d1e4fee04beb9d`; the feature branch was created from it. The supplied `docs/ZUBAAN_PRODUCT_AUDIT_AND_ENTERPRISE_EVOLUTION.md` was present as an untracked user file and is intentionally preserved, unstaged, and unmodified.
+- Origin is `https://github.com/Monolithic-Dev/Zubaan.git`; the project status report identifies it as private. Existing local branches cover Phases 01–07 and prior recovery/release work. No tag was listed. `gh auth status` reports the GitHub token for `Mahakisore7` is invalid, so current remote PR/check/review state cannot be queried or updated here.
+- Read the project status brief, completion/recovery brief, supplied audit and embedded prompt; all eight present `docs/architecture/` files; all files in `docs/implementation/`, `docs/release/`, and `docs/evaluation/`; the phase index and all seven phase specifications; README, Compose, `.env.example`, CI, provider ADR, and Phase 07 handoff.
+- The archive's named `docs/architecture/06*` and `07*` files are absent; canonical phase specs are under `phases/`. `docs/phases/` does not exist. No absent architecture file was inferred or recreated.
+- The seven approved phase specifications and Phase 07 handoff explicitly freeze this plan at Phase 07. This work is release evidence and a responsive defect fix; it does not create Phase 08 or implement the finale proposal.
+- Host runtime is Node `v26.5.0` / npm `11.17.0`, outside the declared Node `>=24.13.0 <25` and npm `11.6.2` pins. Local JavaScript tests ran successfully on this host, but this is not a supported host-runtime verification. Docker's daemon pipe is inaccessible in this session, preventing a fresh container build.
+
+## Requirements and implementation evidence
+
+| ID | Expected behavior | Relevant implementation | Status | Automated evidence | Manual evidence still required | Severity / corrective action |
+|---|---|---|---|---|---|---|
+| P0-01 / FR-01 | Keyless product entry, fictional example, help, `/healthz`; no auth wall | `src/app/App.tsx`, `src/ui/Home.tsx`, `src/ui/Help.tsx`, `docker-compose.yml`, Nginx config | `PARTIAL` | Local route/browser tests pass; prior `CLEAN_CLONE.md` records a keyless local Docker clone at older SHA | Rebuild current candidate in Docker and independently clone on a second machine; verify exact health response | High: repeat pinned-container/independent clone checks |
+| P0-02 / FR-02 | Deliberate consent; bounded Hindi/English speech and read-aloud; graceful errors | `src/voice/`, `src/ui/VoicePreflight.tsx`, `src/ui/SpeechStudio.tsx`, `server/voice-gateway.mjs` | `IMPLEMENTED_UNVERIFIED` | Adapter/gateway mocks and consent/cancel Playwright tests pass | Physical branded Chrome microphone and audible output, consent denial, silence, cancellation, provider timeout/quota/invalid-key cases | Critical: obtain live browser/provider evidence; capability booleans only show env configuration |
+| P0-03 / FR-03 | Hindi/Indian English agreement support; separate broader transcription studio | `server/speech-languages.mjs`, `src/nlp/`, `src/i18n/`, `src/ui/SpeechStudio.tsx` | `PARTIAL` | Locale mapping and deterministic parser tests; supported UI paths covered in Playwright | Measure actual locale-specific quality; wider studio locales are not agreement understanding | High: keep claims bounded and run consented language benchmark |
+| P0-04 / FR-04 | Bounded proposal parsing, explicit ambiguity resolution; no silent inference | `src/nlp/normalize.ts`, `numbers.ts`, `dates.ts`, `candidate.ts`, `src/app/sessionController.ts` | `VERIFIED_AUTOMATED` | Synthetic parser/evaluator tests pass; deterministic test suite includes Hindi/English examples | Validate real speech recognition-to-term extraction with recorded denominator | High: live benchmark remains a release gate |
+| P0-05 / FR-05/07 | Personal save, optional shared review and discard, with separate current-revision decisions | `src/domain/reducer.ts`, `src/app/sessionController.ts`, `src/ui/Product.tsx` | `VERIFIED_AUTOMATED` | Personal and two-role Playwright paths pass, including decline-to-fresh-personal path | Two consenting people rehearse entire live interaction; self-declared roles are not identity | Critical for submission: record human rehearsal |
+| P0-06 / FR-06 | Amount-and-unit comprehension check and correction; not acceptance | `src/dialogue/policy.ts`, `src/dialogue/prompts.ts`, `src/domain/reducer.ts` | `VERIFIED_AUTOMATED` | Shared-review E2E covers wrong total then correct daily rate/unit | Observe real conversation/repair; check prompt accessibility and plain language | High: human interaction review |
+| P0-07 / FR-08 | Material counter-offer creates revision and invalidates stale decisions | `src/domain/revision.ts`, `src/domain/reducer.ts`, session controller | `VERIFIED_AUTOMATED` | Unit and E2E tests cover changed due date, revision 2, fresh role decisions | Confirm the complete live counter-offer scenario | High: include in two-person rehearsal |
+| P0-08 / FR-09/10/11 | Explicit local save, reload/history, bounded JSON export, digest verification, print projection | `src/persistence/db.ts`, `recordRepository.ts`, `src/export/snapshot.ts`, `canonical.ts`, `print.ts` | `VERIFIED_AUTOMATED` | 65 Vitest and Playwright save/reload/export digest path pass | Verify on supported target browser and communicate local-only storage | High: no sync/backup is provided |
+| P0-09 / FR-12/13 | Clear source/fallback labels, no sample substitution, reset/consent boundaries | `src/voice/`, `src/ui/`, `server/voice-gateway.mjs` | `VERIFIED_AUTOMATED` | Voice fallback, explicit consent, pending-permission cancel, reset E2E and gateway tests pass | Verify physical browser/provider failure modes and manual privacy language | High: explicitly test errors and user-selected fallback |
+| P0-10 / FR-14 | CI jobs execute/pass, public/keyless reproducibility, human voice/accessibility, submission assets | `.github/workflows/ci.yml`, `docs/release/` | `BLOCKED` | Local format/lint/type/test/coverage/eval/build/E2E pass; GitHub CLI auth invalid | GitHub runner pass, anonymous clone, real voice, human accessibility, demo and PDF | Critical: restore GitHub auth/billing runner, complete evidence and assets |
+| NFR-01 | Reproducible supported pinned runtime and fresh keyless clone | `.nvmrc`, lockfile, Dockerfiles, Compose | `PARTIAL` | Historical local no-env clone is recorded in `CLEAN_CLONE.md`; current host is outside supported Node range | Rebuild current candidate in pinned Node 24 container and teammate machine | High: current Docker verification blocked by daemon access |
+| NFR-02 | Performance measured against documented target | `docs/release/PERFORMANCE.md` | `MISSING` | No qualifying timing run | Reference-device timings and 100-record p95 | Medium: run approved protocol; do not imply performance from build speed |
+| NFR-03 | Voice reliability thresholds measured over frozen live set | `tests/live-protocol.md`, evaluation docs | `MISSING` | Synthetic evaluation has 2 tests; not a live benchmark | Frozen 40 utterances with participants, device, locale, model, attempts and errors | Critical: do not fabricate benchmark |
+| NFR-04 | State/revision invariants reject stale/invalid changes | `src/domain/`, `src/app/sessionController.ts` | `VERIFIED_AUTOMATED` | Unit/E2E state and stale decision cases pass | Human scenario still required for usability, not state logic | High if regression; keep revision tests |
+| NFR-05 | Typed/sample flow survives provider unavailability | `src/ui/`, voice adapters and controller | `VERIFIED_AUTOMATED` | Provider-disabled/fallback and typed/sample tests pass | Manual offline-after-assets-loaded run | Medium: document offline scope |
+| NFR-06 | Secrets server-side; request limits and privacy boundaries | `server/voice-gateway.mjs`, Compose, `.env.example`, Nginx config | `PARTIAL` | Mock gateway suite; static configuration inspection; secrets were not read or emitted | Human threat/privacy review, confirm key rotation/account settings, exercise live errors | Critical: no security certification claim |
+| NFR-07 | Accessible responsive UI in both themes at specified widths | `src/styles.css`, semantic React views, Playwright E2E | `PARTIAL` | 19 Playwright pass against fresh local preview; responsive check covers 320/360/390/768/1024/1440 and dark/light | Keyboard-only, screen reader, contrast and target size review | High: manual accessibility evidence pending |
+| NFR-08 | Maintainable build and core parser/domain coverage | npm scripts and coverage configuration | `VERIFIED_AUTOMATED` | Format/lint/typecheck/tests/coverage/build pass; parser branches 91.25%, domain 81.81%, overall branches 65.94% | Remote CI pass | Medium: preserve exact commands and supported runtime |
+| NFR-09 | Local persistence/reload without claiming backup | IndexedDB repository and E2E | `VERIFIED_AUTOMATED` | Save/reload/reset E2E passes | Real browser storage-loss messaging review | High data limitation: no server backup |
+| NFR-10 | Operational logs/metrics privacy review | `server/voice-gateway.mjs`, deployment config | `PARTIAL` | Gateway normalizes errors; no transcript logging found on inspected request path | Review runtime proxy/container logs under live failures | Medium: no production observability SLO |
+| NFR-11 | Safety claims accurately distinguish roles, consent, money, legal force | UI labels, README, threat review | `PARTIAL` | Product copy and deterministic tests inspected | Human safeguarding/legal review; no legal outcome claim | Critical: synthetic-only demo; no real work data |
+| NFR-12 | <=180 second live demo and selectable-text pitch PDF | `docs/release/DEMO_SCRIPT.md`, `PITCH_DECK_OUTLINE.md` | `MISSING` | Script and content outline exist only | Create/review actual video and PDF tied to final SHA | Critical submission artifact gate |
+| NFR-13 / FR-15–21 | Cloud/auth/payment ledger and independent device access | Finale proposal only; no Phase 08 | `BLOCKED` | Not in frozen Round 2 implementation; ledger feature disabled | New approved product requirements, privacy/security/legal design | Deferred; do not implement in Round 2 |
+
+## Routes and primary interaction trace
+
+`src/app/App.tsx` dispatches `/`, `/app`, `/app/new`, `/app/voice`, `/app/records`, `/app/records/:id`, `/app/settings`, `/app/settings/voice`, `/help`, and not-found. `src/ui/AppShell.tsx` owns primary navigation and theme preference. Browser test coverage visits core product routes, checks deep links and unknown records, and exercises buttons in the proposal, review, save, export, voice-studio and reset paths. Static callback inspection found the reviewed primary controls connected to callbacks; the 19-test run is not an exhaustive proof that every possible UI state is accessible or usable.
+
+## Voice and persistence traces
+
+The core app captures consented, bounded audio in the browser, sends it to a same-origin Node gateway, routes Hindi/Sarvam and Indian English/Deepgram, labels result provenance, then uses the same bounded normalization/parser/session/domain logic as typed and sample inputs. Sarvam Saaras v4 is configured for STT; Deepgram Nova-3 for Indian English agreement STT; Sarvam Bulbul v3 is configured for TTS. Credentials are read by the server process from environment variables, not frontend bundles. No live provider request or microphone capture was run in this audit. `/api/voice/capabilities` reports configuration presence only.
+
+Saving is deliberate through the session/repository boundary into IndexedDB. Reads validate stored aggregates; exports use canonical JSON and Web Crypto SHA-256 verification. The digest is self-consistency/tamper detection relative to the exported content, not identity, timestamp, legal signature, payment or backup evidence.
+
+## Current verification run (2026-11-29)
+
+Run from the audit branch with host Node `v26.5.0` / npm `11.17.0` (outside repo pins):
+
+| Command/check | Result |
+|---|---|
+| `npm.cmd run format:check` | PASS after formatting the new E2E test |
+| `npm.cmd run lint` | PASS |
+| `npm.cmd run typecheck` | PASS |
+| `npm.cmd test` | PASS, 65 Vitest + 6 Node gateway tests |
+| `npm.cmd run test:coverage` | PASS, 65 tests; 91.25% parser/NLP branch, 81.81% domain branch, 65.94% overall branch |
+| `npm.cmd run eval:synthetic` | PASS, 2 tests (not the live 40-utterance protocol) |
+| `npm.cmd run build` | PASS, Vite production output built |
+| `npm.cmd run test:e2e` against `http://127.0.0.1:4173` fresh preview | PASS, 19 Playwright tests, including new responsive card regression at six widths and two themes |
+| Existing Docker app on `:8082` | An initial run against its stale pre-fix image failed the new regression, confirming it had not been rebuilt; this is not a regression in current source |
+| `docker compose ps/build` in current session | BLOCKED by access denied to Docker Desktop named pipe/config |
+| GitHub CLI authentication | BLOCKED: token invalid; no current Actions, PR, or review query possible |
+
+The first responsive regression run intentionally exposed the stale Compose image; the fresh preview run passed. No current-container fix is claimed. Prior `CLEAN_CLONE.md` Docker evidence refers to earlier code/SHA and must not be applied to this branch's new CSS change.
+
+## Release severity summary and corrective actions
+
+1. **Critical: live speech/provider evidence absent.** Run physical microphone, live STT, audible TTS, cancellation and failure cases with fictional content and participant consent; retain denominators and sanitized evidence.
+2. **Critical: CI/remote review state unavailable.** Reauthenticate GitHub, resolve any account runner/billing issue if still present, and obtain an actual workflow result and human review. No stale historical failure is represented as current status.
+3. **Critical: public/independent clone gate pending.** Repository is reported private; changing visibility requires explicit owner approval. Do not make it public from this audit.
+4. **Critical: submission artifacts missing.** Record and validate actual <=180s demo and selectable-text PDF against exact final SHA before submission.
+5. **High: manual accessibility and complete live shared review pending.** Complete keyboard/screen-reader/contrast/target-size review and two-person scenario.
+6. **High: current Docker build cannot be checked in this session.** Restore Docker Desktop access and build/run the exact candidate; prior clean-clone evidence is historical.
+7. **Medium: runtime version.** Use repo-pinned Node 24/npm 11.6.2 in CI/container; local tests passed under Node 26 but should be repeated in the supported runtime.
+
+## Explicit non-goals
+
+No Phase 08, login, cloud database, PostgreSQL, cross-device sync, real employment data, multilingual agreement interpretation, LLM decision-making, payment ledger, or public visibility change is part of this audit fix.

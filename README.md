@@ -7,6 +7,8 @@
 
 [Quick start](#quick-start) · [Try the product](#product-flow) · [Technology](#technology) · [Development](#development-and-verification) · [Limitations](#limitations)
 
+**Release status:** Working synthetic, local-first prototype; not an approved production release. The current release re-audit fixes a mobile home-card layout defect. Local automated checks pass on `docs/round2-release-evidence`, while current-branch Docker, real microphone/provider operation, independent public clone, manual accessibility review and submission assets remain unverified. The GitHub repository is private; no public release or submission is claimed. See the [implementation re-audit](docs/release/IMPLEMENTATION_REAUDIT.md) and [Round 2 verification record](docs/release/ROUND2_FINAL_VERIFICATION.md).
+
 ## Product flow
 
 Start from the landing page, choose **Start a work agreement** or **Try a fictional demo**, then continue as a guest. The agreement screen accepts a browser-recognized phrase, typed proposal, or labelled sample. The same bounded parser and session controller handle those inputs; the user confirms unresolved terms in an explicit form before a revision is created.
@@ -157,4 +159,4 @@ All names and work terms in the demo should be fictional. Role selection and acc
 - Physical microphone and speaker tests on branded desktop Chrome, provider degradation benchmarks, the 40-utterance protocol, and field validation remain pending. CI transcripts are not live-speech evidence.
 - Login/signup, cross-device sync and the payment ledger are intentionally absent. No worker's real personal data should be entered.
 
-This repository is a synthetic hackathon prototype, not a production workforce records service. See [the recovery audit](docs/implementation/PRODUCT_RECOVERY_AUDIT.md), [phase specifications](phases/00_IMPLEMENTATION_INDEX.md), [threat review](docs/security/THREAT_REVIEW.md) and [manual speech protocol](tests/live-protocol.md) for additional evidence and release gates.
+This repository is a synthetic hackathon prototype, not a production workforce records service. See [the recovery audit](docs/implementation/PRODUCT_RECOVERY_AUDIT.md), [phase specifications](phases/00_IMPLEMENTATION_INDEX.md), [threat review](docs/security/THREAT_REVIEW.md), [implementation re-audit](docs/release/IMPLEMENTATION_REAUDIT.md), [Round 2 verification](docs/release/ROUND2_FINAL_VERIFICATION.md), [manual speech protocol](tests/live-protocol.md), and the separate [finale evolution proposal](docs/product/FINALE_ENTERPRISE_EVOLUTION_PROPOSAL.md) for evidence and limits. The proposal is not implementation authorization; the approved plan stops at Phase 07.

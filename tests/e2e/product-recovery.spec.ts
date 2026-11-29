@@ -1,5 +1,95 @@
 import { expect, test } from "@playwright/test";
 
+test("home feature cards stay readable and contained across responsive breakpoints", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const heroHeading = page.getByRole("heading", {
+    name: /Agree on work in your own words\./,
+  });
+  const heroAction = page.locator(".hero-copy").getByRole("button", {
+    name: "Start a work agreement",
+  });
+  await expect(heroHeading).toBeVisible();
+  await expect(heroAction).toBeVisible();
+  await page.waitForTimeout(800);
+  const grid = page.locator(".feature-grid");
+  const cards = grid.locator(":scope > .card");
+  await expect(cards).toHaveCount(4);
+
+  for (const width of [320, 360, 390, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const theme of ["dark", "light"]) {
+      await page.evaluate((value) => {
+        document.documentElement.dataset.theme = value;
+      }, theme);
+      const metrics = await grid.evaluate((element) => {
+        const style = getComputedStyle(element);
+        const gridColumns = style.gridTemplateColumns
+          .split(" ")
+          .filter(Boolean).length;
+        const gridRect = element.getBoundingClientRect();
+        const cardRects = Array.from(element.children, (card) => {
+          const rect = card.getBoundingClientRect();
+          return { left: rect.left, right: rect.right, width: rect.width };
+        });
+        const action = element.querySelector("button");
+        const actionRect = action?.getBoundingClientRect();
+        const actionCardRect = action
+          ?.closest(".card")
+          ?.getBoundingClientRect();
+        return {
+          gridColumns,
+          gridLeft: gridRect.left,
+          gridRight: gridRect.right,
+          cardRects,
+          actionWithinCard:
+            !!actionRect &&
+            !!actionCardRect &&
+            actionRect.left >= actionCardRect.left &&
+            actionRect.right <= actionCardRect.right,
+        };
+      });
+      const expectedColumns = width <= 540 ? 1 : width <= 900 ? 2 : 4;
+      expect(metrics.gridColumns).toBe(expectedColumns);
+      expect(metrics.gridLeft).toBeGreaterThanOrEqual(0);
+      expect(metrics.gridRight).toBeLessThanOrEqual(width);
+      expect(
+        metrics.cardRects.every(
+          (rect) => rect.width > 0 && rect.left >= 0 && rect.right <= width,
+        ),
+      ).toBe(true);
+      expect(metrics.actionWithinCard).toBe(true);
+      expect(await page.locator("html").getAttribute("data-theme")).toBe(theme);
+      const heroMetrics = await page.evaluate(() => {
+        const heading = document.querySelector(".hero h1")!;
+        const action = [...document.querySelectorAll(".hero button")].find(
+          (button) => button.textContent?.includes("Start a work agreement"),
+        )!;
+        const hero = document.querySelector(".hero")!;
+        const rect = (node: Element) => {
+          const box = node.getBoundingClientRect();
+          return { left: box.left, right: box.right, width: box.width };
+        };
+        return {
+          heading: rect(heading),
+          action: rect(action),
+          hero: rect(hero),
+          opacity: getComputedStyle(heading).opacity,
+        };
+      });
+      expect(Number(heroMetrics.opacity)).toBeGreaterThan(0.99);
+      expect(heroMetrics.heading.width).toBeGreaterThan(0);
+      expect(heroMetrics.action.left).toBeGreaterThanOrEqual(
+        heroMetrics.hero.left,
+      );
+      expect(heroMetrics.action.right).toBeLessThanOrEqual(
+        heroMetrics.hero.right,
+      );
+    }
+  }
+});
+
 test("agreement read-back cards and sticky navigation render cleanly in both themes", async ({
   page,
 }) => {

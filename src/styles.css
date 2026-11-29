@@ -1471,6 +1471,20 @@ main:has(.landing) {
   transform: translateY(-5px);
   box-shadow: 0 20px 50px #203d3020;
 }
+@media (max-width: 900px) {
+  .feature-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 540px) {
+  .feature-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .feature-grid .card {
+    min-height: 0;
+    padding: 1.5rem;
+  }
+}
 .feature-icon {
   display: grid;
   place-items: center;
