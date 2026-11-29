@@ -1851,6 +1851,12 @@ export function Settings({
       localStorage.getItem("zubaan-motion-v1") === "reduce" ||
       matchMedia("(prefers-reduced-motion: reduce)").matches,
   );
+  const [fontScale, setFontScale] = useState<"standard" | "large" | "largest">(
+    () => {
+      const saved = localStorage.getItem("zubaan-font-scale-v1");
+      return saved === "large" || saved === "largest" ? saved : "standard";
+    },
+  );
   const [status, setStatus] = useState(() =>
     new URLSearchParams(window.location.search).get("reset") === "done"
       ? "Local records and preferences were cleared from this browser."
@@ -1859,6 +1865,9 @@ export function Settings({
   useEffect(() => {
     document.documentElement.dataset.motion = reducedMotion ? "reduce" : "full";
   }, [reducedMotion]);
+  useEffect(() => {
+    document.documentElement.dataset.fontScale = fontScale;
+  }, [fontScale]);
   return (
     <section className="product-page">
       <p className="eyebrow">Local preferences</p>
@@ -1888,6 +1897,20 @@ export function Settings({
             <option value="en-IN">English</option>
           </select>
         </label>
+        <label htmlFor="pref-font-scale">
+          Text size
+          <select
+            id="pref-font-scale"
+            value={fontScale}
+            onChange={(event) =>
+              setFontScale(event.target.value as typeof fontScale)
+            }
+          >
+            <option value="standard">Default</option>
+            <option value="large">Larger</option>
+            <option value="largest">Largest</option>
+          </select>
+        </label>
         <label className="check-label">
           <input
             type="checkbox"
@@ -1904,6 +1927,7 @@ export function Settings({
               "zubaan-motion-v1",
               reducedMotion ? "reduce" : "full",
             );
+            localStorage.setItem("zubaan-font-scale-v1", fontScale);
             setStatus("Preferences saved in this browser.");
           }}
         >
@@ -1921,11 +1945,13 @@ export function Settings({
             localStorage.removeItem("zubaan-profile-v1");
             localStorage.removeItem("zubaan-locale-v1");
             localStorage.removeItem("zubaan-motion-v1");
+            localStorage.removeItem("zubaan-font-scale-v1");
             setAlias("");
             setLocale("hi-IN");
             setReducedMotion(
               matchMedia("(prefers-reduced-motion: reduce)").matches,
             );
+            setFontScale("standard");
             setStatus(
               "Profile preferences were cleared. Saved records and theme choice were not changed.",
             );
@@ -1966,6 +1992,7 @@ export function Settings({
                 "zubaan-profile-v1",
                 "zubaan-locale-v1",
                 "zubaan-motion-v1",
+                "zubaan-font-scale-v1",
                 "zubaan-theme",
               ])
                 localStorage.removeItem(key);

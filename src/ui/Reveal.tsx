@@ -14,9 +14,9 @@ export function Reveal({
   useEffect(() => {
     const element = elementRef.current;
     if (!element) return;
-    const reducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
+    const reducedMotion =
+      document.documentElement.dataset.motion === "reduce" ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reducedMotion || !("IntersectionObserver" in window)) {
       element.classList.add("is-visible");
       return;

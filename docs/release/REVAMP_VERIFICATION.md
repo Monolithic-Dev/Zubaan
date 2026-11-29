@@ -19,6 +19,7 @@ Date: 2026-11-29 (Asia/Kolkata). This is a factual handoff for `fix/revamp-funct
 - Added semantic light/dark tokens, responsive desktop/tablet/mobile layouts, self-hosted Manrope, Inter, and Noto Sans Devanagari fonts, Lucide icons, one-shot scroll reveals, and reduced-motion handling.
 - Reworked the workspace to use actual local record counts, saved-record links, meaningful empty state, and a local-only help card; no fake chart or account state.
 - Added an agreement workbench layout with a persistent terms-at-a-glance panel and explicit proposal/read-back/review/save progress. The panel derives from the existing controller state and draft fields.
+- Added persistent text-size preferences (default, large, largest) that apply immediately and before app render after reload. Wired the reduced-motion setting into scroll reveals and global motion styles.
 - Fixed responsive workflow grid collisions, section headline compression, secondary link contrast, and multiple stale browser-test assumptions found during screenshot review.
 
 ### Voice and safety
@@ -40,7 +41,7 @@ Environment: Windows host Node `v26.5.0` and npm `11.17.0` (outside the reposito
 | `npm.cmd run test` | PASS; 21 Vitest files / 65 tests and 6 Node gateway tests |
 | `npm.cmd run test:coverage` | PASS; 65 tests; 67.15% statements, 65.80% branches, 67.33% functions, 71.19% lines |
 | `npm.cmd run eval:synthetic` | PASS; 2 deterministic evaluation tests |
-| `npm.cmd run test:e2e -- --workers=3 --reporter=html` | PASS; 23 Playwright tests against Docker `http://127.0.0.1:18081`; HTML report generated |
+| `npm.cmd run test:e2e -- --workers=3 --reporter=html` | PASS; 24 Playwright tests against Docker `http://127.0.0.1:18081`; HTML report generated |
 | Browser route/theme matrix on production Docker image | PASS; 40 captures, all HTTP 200, no page errors, no document horizontal overflow in captured manifest |
 | Visual screenshot inspection | Reviewed dark marketing page, light workspace, and dark mobile sample agreement; fixed heading/CTA defects found. Additional route-by-route human visual review remains. |
 | `docker compose config --quiet` | PASS |
@@ -69,11 +70,11 @@ The full Playwright run and screenshot matrix used the rebuilt keyless Docker ap
 ## Screenshot evidence and route inventory
 
 - Baseline: `artifacts/revamp/baseline/` (40 screenshots + manifest, captured against the pre-change Docker app).
-- Current: `artifacts/revamp/current/` (40 screenshots + manifest, captured against the final keyless Docker production image).
+- Current: `artifacts/revamp/current/` (40 screenshots + manifest, captured against the final keyless Docker image after text-size/reduced-motion changes).
 - Routes: `/`, `/app`, `/app/new`, `/app/new?demo=1`, `/app/voice`, `/app/records`, `/app/records/not-found`, `/app/settings`, `/app/settings/voice`, `/help`.
 - Each route captured at 1440×1000 and 390×844 in light and dark themes with reduced motion enabled.
 - Matrix script: `scripts/capture-ui-matrix.mjs`. The JSON manifest stores page title, main heading, visible links/buttons, HTTP status, widths, and JavaScript page errors.
-- The `playwright-report/` directory contains the passing 23-test HTML report. `test-results/` contains traces/screenshots for failures found during implementation.
+- The `playwright-report/` directory contains the passing 24-test HTML report. `test-results/` contains traces/screenshots for failures found during implementation.
 
 | Route | Important actions | Automated coverage |
 |---|---|---|
@@ -110,7 +111,7 @@ Pattern choices and license notes are recorded in [the component register](../de
 
 ## Classification
 
-- **VERIFIED_AUTOMATED:** host build, typecheck, lint, 65 unit tests, 6 gateway tests, 23 Playwright tests, 40 preview screenshots (HTTP status/page errors/width metadata), compose config syntax.
+- **VERIFIED_AUTOMATED:** host build, typecheck, lint, 65 unit tests, 6 gateway tests, 24 Playwright tests, 40 Docker screenshots (HTTP status/page errors/width metadata), compose config syntax, Docker health and sample/save/export smoke.
 - **VERIFIED_HUMAN:** limited source screenshot inspection of marketing, workspace, and mobile sample screens; this is not a complete accessibility or device audit.
 - **BLOCKED:** both open PRs have failed GitHub required CI before any steps (billing/spending-limit blocker); human microphone/speaker and live provider checks.
 - **DEFERRED:** real accounts/PostgreSQL, exact submission deadline confirmation, deck/video/PDF assets, full R4 coverage and independent signed-out clone.

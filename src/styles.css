@@ -2171,6 +2171,19 @@ main {
   --shadow-card: 0 12px 32px #00000025;
   --ring: #c4a3ff;
 }
+html[data-font-scale="large"] {
+  font-size: 112.5%;
+}
+html[data-font-scale="largest"] {
+  font-size: 125%;
+}
+[data-motion="reduce"] *,
+[data-motion="reduce"] *::before,
+[data-motion="reduce"] *::after {
+  scroll-behavior: auto !important;
+  transition-duration: 0.01ms !important;
+  animation-duration: 0.01ms !important;
+}
 * {
   box-sizing: border-box;
 }

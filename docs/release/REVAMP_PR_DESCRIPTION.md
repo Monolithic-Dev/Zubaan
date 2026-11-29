@@ -18,6 +18,7 @@ Review this change in [PR #24](https://github.com/Monolithic-Dev/Zubaan/pull/24)
 - Adds self-hosted Manrope, Inter, and Noto Sans Devanagari plus Lucide icons, theme pre-init, mobile drawer/focus handling, reduced-motion-aware section reveals, and an original inline wordmark.
 - Reworks the workspace to show actual local saved records and purposeful empty state.
 - Adds a live terms summary and progress panel to the existing agreement flow.
+- Adds persistent text-size options and ensures reduced-motion settings actually disable scroll reveals and global transitions.
 - Makes voice capture/STT cancellation explicit, stops captured media, aborts in-flight requests, ignores stale results, and cancels/revokes stale speech playback resources.
 - Preserves guest routes, local persistence, consent, fictional-only boundaries, record cap, deletion confirmation, and existing domain flow.
 - Adds Playwright cancellation regressions, updates selectors to the redesigned experience, and records component decisions and current release evidence.
@@ -29,8 +30,8 @@ Review this change in [PR #24](https://github.com/Monolithic-Dev/Zubaan/pull/24)
 - `npm.cmd run test:coverage` — pass; 67.15% statement coverage (not full coverage).
 - `npm.cmd run eval:synthetic` — 2 tests pass.
 - Pinned Docker build — pass with Node 24.13.0/npm 11.6.2. Isolated keyless compose project healthy at `http://127.0.0.1:18081`; `/healthz` returns `ok`.
-- `E2E_BASE_URL=http://127.0.0.1:18081 npm run test:e2e -- --workers=3 --reporter=html` — 23 Playwright tests pass.
-- Forty current screenshots and 40 baseline screenshots are in `artifacts/revamp/{current,baseline}/`; each set covers ten routes, desktop/mobile, light/dark. The passing HTML report is in `playwright-report/`.
+- `E2E_BASE_URL=http://127.0.0.1:18081 npm run test:e2e -- --workers=3 --reporter=html` — 24 Playwright tests pass.
+- Forty current screenshots and 40 baseline screenshots are in `artifacts/revamp/{current,baseline}/`; each set covers ten routes, desktop/mobile, light/dark. The passing 24-test HTML report is in `playwright-report/`.
 
 ## Security, data, and limitations
 

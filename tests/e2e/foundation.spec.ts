@@ -70,3 +70,32 @@ test("landing has a named brand mark and guest entry without fake account action
   await expect(page.getByRole("button", { name: "Log in" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Sign up" })).toHaveCount(0);
 });
+
+test("text size and reduced motion preferences apply immediately and persist", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/app/settings");
+  const root = page.locator("html");
+  const before = await root.evaluate((element) =>
+    Number.parseFloat(getComputedStyle(element).fontSize),
+  );
+
+  await page.getByLabel("Text size").selectOption("large");
+  await expect(root).toHaveAttribute("data-font-scale", "large");
+  const enlarged = await root.evaluate((element) =>
+    Number.parseFloat(getComputedStyle(element).fontSize),
+  );
+  expect(enlarged).toBeGreaterThan(before);
+  await page.getByLabel("Prefer reduced motion").check();
+  await page.getByRole("button", { name: "Save preferences" }).click();
+  await page.reload();
+
+  await expect(page.getByLabel("Text size")).toHaveValue("large");
+  await expect(root).toHaveAttribute("data-font-scale", "large");
+  await expect(root).toHaveAttribute("data-motion", "reduce");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    390,
+  );
+});
