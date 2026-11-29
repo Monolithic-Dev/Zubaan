@@ -35,3 +35,7 @@ npm audit
 ```
 
 For image scanning, select an approved scanner and pinned database/image reference, record tool/database versions and exact image digest, review applicability, and attach output before claiming an image scan. Do not suppress findings or upgrade frozen dependencies without review and regression tests.
+
+## Current branch update (2026-11-29)
+
+On the release-evidence branch, both `npm audit --omit=dev` and full `npm audit` were rerun in the pinned Node 24.13.0 / npm 11.6.2 environment and reported zero vulnerabilities. This is a point-in-time dependency advisory result only. A rebuilt Compose image and keyless clone passed route, health, header, and Playwright checks; no image vulnerability scanner, penetration test, or human security sign-off was performed. At the last remote check on PR SHA `03c8199`, GitHub Actions jobs failed before steps due to the account billing/spending-limit annotation.

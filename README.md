@@ -15,17 +15,17 @@ Start from the landing page, choose **Start a work agreement** or **Try a fictio
 
 The prototype supports these routes:
 
-| Route                 | Purpose                                                   |
-| --------------------- | --------------------------------------------------------- |
-| `/`                   | Product landing page and fictional example                |
-| `/app`                | Guest workspace                                           |
-| `/app/new`            | New fictional agreement and guided review                 |
-| `/app/voice`          | Temporary speech studio for transcription and spoken text |
-| `/app/records`        | Records explicitly saved in this browser                  |
-| `/app/records/:id`    | Record terms, revision history and export verification    |
-| `/app/settings`       | Local profile, language, motion preference and data reset |
-| `/app/settings/voice` | Browser voice diagnostics                                 |
-| `/help`               | Product explanation and limits                            |
+| Route                 | Purpose                                                                      |
+| --------------------- | ---------------------------------------------------------------------------- |
+| `/`                   | Product landing page and fictional example                                   |
+| `/app`                | Guest workspace                                                              |
+| `/app/new`            | New fictional agreement and guided review                                    |
+| `/app/voice`          | Temporary speech studio for transcription and spoken text                    |
+| `/app/records`        | Records explicitly saved in this browser                                     |
+| `/app/records/:id`    | Record terms, revision history, verified export and confirmed local deletion |
+| `/app/settings`       | Local profile, language, motion preference and data reset                    |
+| `/app/settings/voice` | Browser voice diagnostics                                                    |
+| `/help`               | Product explanation and limits                                               |
 
 For shared review, each role must review the exact current revision, pass a daily-rate/unit comprehension check, and explicitly accept it. Changing the payment date creates a new revision and requires new decisions. A worker can also save a personal record without inviting another role. Saving is a separate, explicit action. Export uses the saved snapshot and verifies its digest before download.
 
@@ -140,11 +140,11 @@ npm run test:e2e
 Remove-Item Env:E2E_BASE_URL
 ```
 
-The current Playwright coverage exercises guest routes, typed/sample entry, personal save, reload, export verification, two-role teach-back, date revision, stale approval replacement and mobile layout. Automated tests do not establish real microphone accuracy or that a person heard TTS.
+The current Playwright coverage exercises guest routes, typed/sample entry, personal save, reload, export verification, two-role teach-back, date revision, stale approval replacement, mobile layout, the 100-record storage cap and confirmed local deletion. Automated tests do not establish real microphone accuracy or that a person heard TTS.
 
 ## Local data and privacy
 
-Saved records remain in IndexedDB for this browser profile and origin. They do not sync or have a server backup. The Settings reset action deletes local records and preferences from this browser after confirmation. Exported files are separate copies and are not erased by that reset.
+Up to 100 saved records remain in IndexedDB for this browser profile and origin. They do not sync or have a server backup. You can export a record, then remove it individually from its detail page after confirmation. The Settings reset action deletes all local records and preferences from this browser after confirmation. Exported files are separate copies and are not erased by either action.
 
 All names and work terms in the demo should be fictional. Role selection and acceptance are self-declared actions on a shared device; they do not verify identity, free consent or legal enforceability. A proposed advance is not money received. The planned total assumes every planned day is worked. The app does not verify work, payment or wage recovery.
 

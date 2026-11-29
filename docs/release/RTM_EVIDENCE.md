@@ -74,3 +74,15 @@ Snapshot: application behavior tested on merged code at `8e6a71d`; current docs-
 ## Evidence provenance
 
 Commands and result counts above are the recorded local implementation checks on 2026-11-28; the clean-clone run is separately detailed in `CLEAN_CLONE.md`. GitHub Actions on PRs #17–#20 were marked failed before job steps executed, so they produced no code-level CI result. This record does not turn unrun/manual tests into passes. Human reviewer names and sign-off are pending.
+
+## Current release-candidate evidence update (2026-11-29)
+
+This update supplements the historical snapshot above; it does not convert live or human gates into passes.
+
+| Area | Latest recorded evidence | Remaining gate |
+|---|---|---|
+| Pinned runtime and build | Clean clone with Node 24.13.0 / npm 11.6.2; format, lint, typecheck, tests, coverage, synthetic evaluation, and production build passed. | GitHub Actions must execute and pass on the current PR head. |
+| Browser and container | 21 Playwright tests passed against the current source preview and latest no-cache, empty-env Compose build; health and browser flows passed. Persistence regressions cover the 100-record limit, data preservation, and confirmed single-record deletion. | Independent second-machine clone and human review remain open. |
+| GitHub Actions | At the last remote check on PR SHA `03c8199`, both workflows failed before any step; annotations cite account payment or spending-limit status. | Resolve the account gate and obtain a genuine remote pass. Local commands are not a remote CI pass. |
+| Live voice and shared review | No real microphone, provider request, audible TTS, or two-person rehearsal was run. | Record consented manual results with fictional data. |
+| Accessibility and submission | Responsive automation passed; no manual assistive-technology review, demo video, or final PDF is recorded. | Complete and attach those human/submission artifacts against the final candidate. |
