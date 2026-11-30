@@ -4,6 +4,7 @@ export type Route =
   | "NEW_AGREEMENT"
   | "RECORDS"
   | "RECORD"
+  | "VERIFY"
   | "SETTINGS"
   | "VOICE_DIAGNOSTICS"
   | "HELP"

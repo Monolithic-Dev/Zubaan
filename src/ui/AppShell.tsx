@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Icon } from "./Icon";
+import { VernacularExplainerModal } from "./VernacularExplainerModal";
 
 function BrandMark() {
   return (
@@ -64,6 +65,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   });
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [glossaryOpen, setGlossaryOpen] = useState(false);
   const drawerRef = useRef<HTMLDivElement>(null);
   const drawerTriggerRef = useRef<HTMLButtonElement>(null);
 
@@ -161,6 +163,16 @@ export function AppShell({ children }: { children: ReactNode }) {
             <a href="/help">
               <Icon name="help" /> Help and limits
             </a>
+            <button
+              className="drawer-action-btn secondary"
+              onClick={() => {
+                setDrawerOpen(false);
+                setGlossaryOpen(true);
+              }}
+              type="button"
+            >
+              📚 Vernacular Terms (शब्दावली)
+            </button>
           </nav>
         )}
         <button
@@ -202,6 +214,14 @@ export function AppShell({ children }: { children: ReactNode }) {
           )}
 
           <div className="header-actions actions">
+            <button
+              className="secondary glossary-header-btn"
+              onClick={() => setGlossaryOpen(true)}
+              type="button"
+              title="Vernacular Terms Glossary"
+            >
+              📚 शब्दावली
+            </button>
             {!isMarketing && (
               <span className="guest-state">
                 <Icon name="shield" size={16} /> Guest · on this device
@@ -380,6 +400,10 @@ export function AppShell({ children }: { children: ReactNode }) {
           </p>
         </footer>
       )}
+      <VernacularExplainerModal
+        isOpen={glossaryOpen}
+        onClose={() => setGlossaryOpen(false)}
+      />
       {drawerOpen && mobileMenu}
     </div>
   );

@@ -8,6 +8,9 @@ import { readbackText } from "../dialogue/prompts";
 import { makeExport, toDownloadText, verifyExport } from "../export/snapshot";
 import { extractAnswer } from "../nlp/answer";
 import { Icon } from "./Icon";
+import { HandoffModal } from "./HandoffModal";
+import { UpiIntentCard } from "./UpiIntentCard";
+import { VernacularExplainerModal } from "./VernacularExplainerModal";
 
 const newId = () => {
   if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();
@@ -270,6 +273,8 @@ export function AgreementFlow({
   const [busy, setBusy] = useState(false);
   const demoLoaded = useRef(false);
   const [message, setMessage] = useState("");
+  const [handoffOpen, setHandoffOpen] = useState(false);
+  const [glossaryOpen, setGlossaryOpen] = useState(false);
   const [error, setError] = useState("");
   const [form, setForm] = useState<Partial<Terms>>({});
   const [answer, setAnswer] = useState("");
@@ -1345,19 +1350,27 @@ export function AgreementFlow({
                 Only the current revision is awaiting the other role. Earlier
                 decisions do not transfer when terms change.
               </p>
-              <button
-                onClick={() => {
-                  const result = controller.handover("HIRER");
-                  if (!result.ok)
-                    setError("The other role can review after a handover.");
-                  else {
-                    setMessage("");
-                    setMicConsent(false);
-                  }
-                }}
-              >
-                Hand over to hirer
-              </button>
+              <div className="button-row">
+                <button
+                  onClick={() => {
+                    const result = controller.handover("HIRER");
+                    if (!result.ok)
+                      setError("The other role can review after a handover.");
+                    else {
+                      setMessage("");
+                      setMicConsent(false);
+                    }
+                  }}
+                >
+                  Hand over to hirer on this phone
+                </button>
+                <button
+                  className="secondary"
+                  onClick={() => setHandoffOpen(true)}
+                >
+                  📱 Show QR to Hirer&apos;s Phone
+                </button>
+              </div>
             </div>
           )}
           {current.stage === "BOTH_ACCEPTED" && (
@@ -1370,16 +1383,31 @@ export function AgreementFlow({
                 These are role actions on a shared device. Save only if you
                 choose to keep the record in this browser.
               </p>
-              {current.role === "HIRER" ? (
-                <button onClick={() => controller.returnToWorkerForSave()}>
-                  Return to worker for final save choice
+              <div className="button-row">
+                {current.role === "HIRER" ? (
+                  <button onClick={() => controller.returnToWorkerForSave()}>
+                    Return to worker for final save choice
+                  </button>
+                ) : (
+                  <button onClick={save} disabled={busy}>
+                    {busy ? "Saving…" : "Worker: save shared record"}
+                  </button>
+                )}
+                <button
+                  className="secondary"
+                  onClick={() => setHandoffOpen(true)}
+                >
+                  📱 Share Verified QR with Hirer
                 </button>
-              ) : (
-                <button onClick={save} disabled={busy}>
-                  {busy ? "Saving…" : "Worker: save shared record"}
-                </button>
-              )}
+              </div>
             </div>
+          )}
+          {terms && terms.proposedAdvancePaise > 0 && (
+            <UpiIntentCard
+              workerAlias={terms.workerAlias}
+              proposedAdvancePaise={terms.proposedAdvancePaise}
+              workLabel={terms.workLabel}
+            />
           )}
           {current.stage === "DECLINED" && (
             <div className="product-card">
@@ -1471,8 +1499,22 @@ export function AgreementFlow({
             <span>
               <Icon name="book" size={18} /> Terms at a glance
             </span>
-            <span className="terms-source-chip">
-              {phraseSource.replace("_", " ")}
+            <span className="terms-sidebar-actions">
+              <button
+                type="button"
+                className="glossary-pill-btn"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setGlossaryOpen(true);
+                }}
+                title="Vernacular Terms Glossary"
+              >
+                📚 शब्दावली
+              </button>
+              <span className="terms-source-chip">
+                {phraseSource.replace("_", " ")}
+              </span>
             </span>
           </summary>
           {previewHasValues ? (
@@ -1557,6 +1599,20 @@ export function AgreementFlow({
           </p>
         </details>
       </div>
+      {terms && (
+        <HandoffModal
+          isOpen={handoffOpen}
+          onClose={() => setHandoffOpen(false)}
+          terms={terms}
+          revisionNo={current.revisions.at(-1)?.revisionNo ?? 1}
+          proposedBy={current.role}
+          revisionDigest={current.currentDigest ?? undefined}
+        />
+      )}
+      <VernacularExplainerModal
+        isOpen={glossaryOpen}
+        onClose={() => setGlossaryOpen(false)}
+      />
     </section>
   );
 }
@@ -1643,6 +1699,8 @@ export function RecordDetail({
   const [record, setRecord] = useState<RecordAggregate | null>(null);
   const [status, setStatus] = useState("");
   const [deleting, setDeleting] = useState(false);
+  const [handoffOpen, setHandoffOpen] = useState(false);
+  const [glossaryOpen, setGlossaryOpen] = useState(false);
   useEffect(() => {
     let live = true;
     void repo
@@ -1787,6 +1845,13 @@ export function RecordDetail({
           </dl>
         </div>
       )}
+      {terms && terms.proposedAdvancePaise > 0 && (
+        <UpiIntentCard
+          workerAlias={terms.workerAlias}
+          proposedAdvancePaise={terms.proposedAdvancePaise}
+          workLabel={terms.workLabel}
+        />
+      )}
       <div className="product-card">
         <h2>Revision history</h2>
         {record.revisions.map((revision) => (
@@ -1814,6 +1879,9 @@ export function RecordDetail({
         ))}
       </div>
       <div className="product-actions">
+        <button className="primary" onClick={() => setHandoffOpen(true)}>
+          📱 Show QR to Worker / Hirer
+        </button>
         <button onClick={() => void download()}>
           Export and verify record
         </button>
@@ -1824,11 +1892,40 @@ export function RecordDetail({
         >
           {deleting ? "Removing…" : "Delete this local record"}
         </button>
+        <button className="secondary" onClick={() => setGlossaryOpen(true)}>
+          📚 शब्दावली (Glossary)
+        </button>
         <a className="button-link secondary" href="/app/settings">
           Settings
         </a>
       </div>
       {status && <p role="status">{status}</p>}
+      {terms && (
+        <HandoffModal
+          isOpen={handoffOpen}
+          onClose={() => setHandoffOpen(false)}
+          terms={terms}
+          revisionNo={
+            record.revisions.find(
+              (r) => r.revisionId === record.currentRevisionId,
+            )?.revisionNo ?? 1
+          }
+          proposedBy={
+            record.revisions.find(
+              (r) => r.revisionId === record.currentRevisionId,
+            )?.proposedBy ?? "HIRER"
+          }
+          revisionDigest={
+            record.revisions.find(
+              (r) => r.revisionId === record.currentRevisionId,
+            )?.digest
+          }
+        />
+      )}
+      <VernacularExplainerModal
+        isOpen={glossaryOpen}
+        onClose={() => setGlossaryOpen(false)}
+      />
     </section>
   );
 }
