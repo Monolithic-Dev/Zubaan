@@ -89,9 +89,11 @@ export function HandoffModal({
         </header>
 
         <p className="glossary-intro">
-          Share this exact immutable agreement with the worker or contractor.
-          Point the other phone&apos;s camera to inspect and confirm the exact
-          terms without a cloud server or account:
+          This QR contains the names, work details, dates, and wage terms shown
+          here. Share it only with the intended recipient. The digest detects
+          accidental or deliberate changes; it does not authenticate who sent
+          the link or prove consent. The other person can inspect and save a
+          local copy, but saving does not accept the proposal.
         </p>
 
         <div className="handoff-qr-center">
@@ -101,7 +103,7 @@ export function HandoffModal({
               dangerouslySetInnerHTML={{ __html: qrSvg }}
             />
           ) : (
-            <p>Generating verified QR code...</p>
+            <p>Preparing QR code...</p>
           )}
 
           {digest && (
@@ -124,10 +126,10 @@ export function HandoffModal({
         </div>
 
         <p className="legal-disclaimer">
-          Local-first privacy: The terms and cryptographic digest are
-          transferred directly through the QR optical channel into the
-          browser&apos;s local memory. No database record or tracking is
-          created.
+          The link stores its contents in the URL fragment. Anyone who receives
+          the link can read those terms. Zubaan does not send the fragment to a
+          server as part of the page request, but recipients can copy or share
+          the link. No identity, consent, payment, or legal status is verified.
         </p>
       </div>
     </div>

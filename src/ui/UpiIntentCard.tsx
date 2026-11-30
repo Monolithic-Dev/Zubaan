@@ -13,10 +13,10 @@ export function UpiIntentCard({
   proposedAdvancePaise,
   workLabel,
 }: UpiIntentCardProps) {
-  const defaultVpa = `${workerAlias.toLowerCase().replace(/[^a-z0-9]/g, "") || "worker"}@upi`;
-  const [vpa, setVpa] = useState(defaultVpa);
+  const [vpa, setVpa] = useState("");
   const [showQr, setShowQr] = useState(true);
   const [copied, setCopied] = useState(false);
+  const [copyError, setCopyError] = useState(false);
 
   const formattedAmount = `₹${(proposedAdvancePaise / 100).toLocaleString("en-IN")}`;
 
@@ -31,12 +31,17 @@ export function UpiIntentCard({
     return res.ok ? res.value : null;
   }, [vpa, workerAlias, proposedAdvancePaise, workLabel]);
 
-  const copyUri = () => {
+  const copyUri = async () => {
     if (!intentResult) return;
-    void navigator.clipboard?.writeText(intentResult.uri).then(() => {
+    try {
+      if (!navigator.clipboard) throw new Error("Clipboard unavailable");
+      await navigator.clipboard.writeText(intentResult.uri);
+      setCopyError(false);
       setCopied(true);
-      setTimeout(() => setCopied(false), 2500);
-    });
+      window.setTimeout(() => setCopied(false), 2500);
+    } catch {
+      setCopyError(true);
+    }
   };
 
   if (proposedAdvancePaise <= 0) return null;
@@ -45,8 +50,8 @@ export function UpiIntentCard({
     <div className="product-card upi-intent-card">
       <div className="card-header-row">
         <div>
-          <span className="source-chip">UPI Advance Intent</span>
-          <h3>Pay {formattedAmount} Advance</h3>
+          <span className="source-chip">Optional UPI payment intent</span>
+          <h3>Proposed advance: {formattedAmount}</h3>
         </div>
         <span className="guest-pill">
           <Icon name="shield" size={14} /> Non-custodial
@@ -54,10 +59,10 @@ export function UpiIntentCard({
       </div>
 
       <p className="description-text">
-        An advance of {formattedAmount} was agreed for {workLabel}. Pay directly
-        to
-        <strong> {workerAlias}</strong> via India&apos;s UPI rail without
-        intermediary custody or platform fees.
+        The proposal lists {formattedAmount} as an advance for {workLabel}; it
+        has not been verified as accepted or paid. Enter and verify the
+        recipient&apos;s UPI ID yourself before opening a payment app. Zubaan
+        does not verify the recipient or payment.
       </p>
 
       <div className="vpa-input-group">
@@ -92,10 +97,16 @@ export function UpiIntentCard({
             <button className="secondary" onClick={() => setShowQr(!showQr)}>
               {showQr ? "Hide QR Code" : "Show Scan-to-Pay QR"}
             </button>
-            <button className="secondary" onClick={copyUri}>
+            <button className="secondary" onClick={() => void copyUri()}>
               {copied ? "Link Copied!" : "Copy Payment Link"}
             </button>
           </div>
+          {copyError && (
+            <p className="input-hint error" role="status">
+              Clipboard access is unavailable in this browser. The payment link
+              was not copied.
+            </p>
+          )}
 
           {showQr && (
             <div className="upi-qr-box">
@@ -114,15 +125,15 @@ export function UpiIntentCard({
           )}
         </div>
       ) : (
-        <p className="field-error">
-          Provide a valid UPI ID to generate the payment intent.
+        <p className="input-hint">
+          Enter the recipient&apos;s UPI ID only after confirming it with them.
         </p>
       )}
 
       <p className="legal-disclaimer">
-        Disclaimer: Zubaan is non-custodial. Payment is settled directly through
-        NPCI-authorized banking apps. Zubaan does not hold funds, store bank
-        credentials, or guarantee payment execution.
+        A payment app may show an intent, but this app cannot confirm transfer,
+        settlement, or eligibility. Review the payee and amount in your bank
+        app.
       </p>
     </div>
   );

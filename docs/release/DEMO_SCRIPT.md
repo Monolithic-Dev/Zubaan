@@ -11,7 +11,7 @@
 | 0:20–0:45 | Worker speaks in Hindi: “तीन दिन पेंटिंग, सात सौ रुपये रोज़, पाँच सौ पेशगी।” Show live transcript and bounded deterministic parsing. Tap “📚 शब्दावली” to hear Hindi audio explainer for *Dihadi* and *Peshgi*. | Real speech recognition, bounded parser, vernacular cognitive scaffolding with audio TTS |
 | 0:45–1:15 | Review extracted terms: daily rate ₹700/day, planned total ₹2,100, proposed advance ₹500. Demonstrate the rate-vs-total teach-back check preventing misunderstandings. | Explicit clarification, amount & unit comprehension repair |
 | 1:15–1:55 | Tap “📱 Show QR to Hirer” — pure SVG QR code appears. Second participant points their phone camera, opening `/app/verify` directly with cryptographic SHA-256 digest check and offline verification. | Zero-dependency pure-TS QR handoff, air-gapped cross-device verification |
-| 1:55–2:30 | Review the agreed ₹500 advance. Display the non-custodial UPI Intent Card with `upi://pay` deep link and scan-to-pay QR for instant GPay/PhonePe settlement on the UPI rail. | Non-custodial NPCI UPI payment rail integration |
+| 1:55–2:30 | Show the ₹500 advance as proposed, enter a recipient VPA only after independently confirming it, and demonstrate the optional `upi://pay` intent without claiming that a transfer occurred. | User-entered UPI intent only; recipient and payment are not verified |
 | 2:30–3:00 | Confirm terms, save to local IndexedDB, and verify snapshot export digest. Emphasize: no cloud tracking, local-first privacy, completely free for Bharat’s workforce. | Digest verification, local persistence, closing summary |
 
 ## Stop conditions

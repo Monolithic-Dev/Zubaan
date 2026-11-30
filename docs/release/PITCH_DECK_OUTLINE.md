@@ -9,10 +9,10 @@
 ## Slide 1: Title & Core Value Proposition
 
 * **Title:** Zubaan (ज़ुबान)
-* **Subtitle:** Voice-First Informal Wage Agreements & UPI Advance Settlement for India's 500M+ Workforce.
+* **Subtitle:** A local-first, voice-oriented prototype for reviewing fictional work terms.
 * **Tagline:** *"बोलकर तय करें, साफ़-साफ़ समझें, बिना सर्वर के फ़ोन से फ़ोन मिलाएँ।"* (Agree by speaking, understand with clarity, connect phone-to-phone without cloud servers.)
 * **Team:** Code Blooded (Ramkumar K R)
-* **Key Innovation:** Zero-dependency, local-first voice application with air-gapped QR handoff, cognitive vernacular scaffolding, and direct NPCI UPI payment intent.
+* **Key Innovation:** Local-first guest workflow, QR transfer of proposal terms with digest integrity checking, vernacular glossary, and an optional user-entered UPI payment intent. Sender identity, consent, payment and legal effect are not verified.
 
 ---
 
@@ -27,8 +27,8 @@ Over 500 million informal workers (kirana helpers, painters, carpenters, domesti
 ### The Solution: Zubaan
 * **Voice-First Intake:** Worker and contractor speak natural Hindi or Indian English into their phone. Zubaan extracts the daily rate, schedule, planned total, proposed advance, and payment due date.
 * **Cognitive Safety Check (Teach-Back):** The app explicitly tests comprehension ("Is ₹700 for 1 day or for all 3 days?") before creating an immutable revision.
-* **Air-Gapped QR Handoff:** Neither party needs an account, email, or cloud server. The entire agreement and its SHA-256 digest are transferred via a pure-SVG QR code to the second smartphone in milliseconds.
-* **Non-Custodial UPI Rail:** Directly converts agreed advance terms into NPCI `upi://pay` deep links and QR codes for instant bank-to-bank settlement via GPay, PhonePe, Paytm, or BHIM.
+* **QR Proposal Transfer:** A QR URL carries proposal fields and a SHA-256 terms digest. The receiver can detect term changes, but the digest does not authenticate the sender or establish consent. Anyone receiving the link can read its contents.
+* **Optional UPI Intent:** After the user enters a recipient VPA, the prototype can create a `upi://pay` URI and QR. It does not verify the recipient, initiate a transfer itself, or confirm settlement.
 
 ---
 
@@ -43,7 +43,7 @@ Over 500 million informal workers (kirana helpers, painters, carpenters, domesti
    * Needs a clear record of who was promised what advance without maintaining complex ERPs or bookkeeping books (*bahi-khata*).
 
 ### Total Addressable Population in India
-* **500M+ Informal Workers:** Comprising ~90% of India's total workforce (NSSO / Periodic Labour Force Survey).
+* **Market sizing:** Add a primary, dated source and verified definition before presenting workforce figures. The prototype has no market validation evidence.
 * **63M+ Micro Enterprises & Kiranas:** Relying daily on casual and task-based wage agreements.
 * **Initial Beachhead:** 1.5M informal construction and trade workers across Tier-2/3 economic hubs (Indore, Bhopal, Kanpur, Coimbatore) where mobile UPI adoption is near 100% but verbal wage disputes remain endemic.
 
@@ -60,7 +60,7 @@ Over 500 million informal workers (kirana helpers, painters, carpenters, domesti
 4. **Air-Gapped Optical Handoff:**
    Screen displays an immutable revision badge + pure-SVG QR code. The counterparty scans it with their phone camera to view `/app/verify` with zero cloud sync.
 5. **UPI Advance Intent & Local Record:**
-   If an advance is agreed, an NPCI `upi://pay` action card lets the hirer pay immediately via UPI. Both parties save the SHA-256 digest-verified record to their local device.
+   A proposed advance may be used to prepare an optional UPI intent after the recipient VPA is entered. A receiving device can save a local proposal copy; no acceptance or payment event is recorded by the QR flow.
 
 ---
 
@@ -69,7 +69,7 @@ Over 500 million informal workers (kirana helpers, painters, carpenters, domesti
 | Capability | Legacy / Conventional Approaches | Zubaan Innovation |
 | :--- | :--- | :--- |
 | **Cross-Device Sharing** | Requires cloud databases, user logins, phone OTPs, and cloud storage liability. | **Zero-Dependency Optical QR Handoff:** 130-byte compact wire format + SHA-256 integrity verification. Works offline/air-gapped. |
-| **Payment Integration** | Custodial wallets with 2-3% merchant MDR, banking licenses, escrow compliance. | **Direct DPI (UPI) Rail:** Pure NPCI `upi://pay` intent generator. Direct bank-to-bank transfer with zero fees and zero custody. |
+| **Payment Intent Prototype** | Custodial wallet or payment processing is out of scope. | User-entered `upi://pay` intent. Bank app controls any transfer; recipient, fees, eligibility and settlement are not verified by Zubaan. |
 | **Vernacular Comprehension** | Complex English legal agreements or literal AI translations. | **Vernacular Labor Scaffolding:** Interactive bilingual glossary (*Dihadi, Peshgi, Kharcha, Theka, Hisaab, Hafta*) with one-tap Hindi audio speech synthesis. |
 
 ---
@@ -97,7 +97,7 @@ Over 500 million informal workers (kirana helpers, painters, carpenters, domesti
 
 * **Local-First Bounded Trust:** No central database of workers or contracts. Data lives exclusively on the user's phone in IndexedDB.
 * **No Unbounded LLM Hallucinations:** Term extraction uses deterministic AST parsers for numbers, dates, and currency to prevent hallucinated wage clauses.
-* **Non-Custodial Non-Liability:** Zubaan never touches worker wages, holds escrows, or collects commissions. Payments settle directly on NPCI UPI infrastructure.
+* **Payment Boundary:** Zubaan does not hold or verify payments. Any transfer must be reviewed and completed separately in a payment app.
 * **Explicit Clear Framing:** Zubaan generates mutual accounts of spoken terms with immutable audit digests. It does not pretend to be a court enforcement mechanism.
 
 ---

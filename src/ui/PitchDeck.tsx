@@ -23,30 +23,27 @@ export function PitchDeck() {
             Agree on work and wages, in your own words.
           </h2>
           <p className="slide-lead">
-            Over 500 million informal workers in India negotiate daily wages
-            verbally. Misunderstandings between daily rates, total contracts,
-            and unrecorded advances cost billions in unpaid wages and abandoned
-            jobs. Zubaan is a bounded, local-first voice application that makes
-            wage terms visible, verifiable, and settled on India&apos;s UPI
-            rail.
+            Many informal workers discuss wages verbally. Misunderstandings
+            between daily rates, planned totals, and proposed advances can be
+            difficult to resolve. Zubaan is a local-first prototype that makes
+            fictional work terms visible for review. It does not verify
+            identity, consent, legal enforceability, or payment.
           </p>
           <div className="slide-grid-3">
             <div className="slide-stat-card">
-              <span className="stat-value">500M+</span>
+              <span className="stat-value">Voice-first</span>
               <span className="stat-label">
-                Informal daily wage workers in India
+                Fictional demo terms for local review
               </span>
             </div>
             <div className="slide-stat-card">
               <span className="stat-value">0 Cloud Servers</span>
-              <span className="stat-label">
-                100% Local-first, air-gapped QR handoff
-              </span>
+              <span className="stat-label">Local device copy via QR link</span>
             </div>
             <div className="slide-stat-card">
               <span className="stat-value">₹0 Custody</span>
               <span className="stat-label">
-                Direct bank-to-bank UPI advance settlement
+                Optional payment intent; transfer unverified
               </span>
             </div>
           </div>
@@ -100,9 +97,8 @@ export function PitchDeck() {
                   disputes before work begins.
                 </li>
                 <li>
-                  <strong>Air-Gapped Optical Handoff:</strong> Pure-SVG QR codes
-                  transfer the cryptographic revision directly to the other
-                  phone without servers.
+                  <strong>QR proposal transfer:</strong> a terms digest detects
+                  changes, but does not verify sender identity or consent.
                 </li>
               </ul>
             </div>
@@ -165,8 +161,7 @@ export function PitchDeck() {
     {
       number: "04",
       title: "How It Works: Product Flow",
-      tagline:
-        "From Spoken Words to Cryptographically Verified Agreement in 60 Seconds",
+      tagline: "From Spoken Words to a Digest-Checked Proposal",
       subtitle: "Hands-free, voice-led workflow rooted in real Indian needs",
       category: "Workflow",
       content: (
@@ -197,16 +192,16 @@ export function PitchDeck() {
               <span className="step-num">4</span>
               <h4>QR Handoff</h4>
               <p>
-                Pure-SVG QR code transfers the exact SHA-256 revision to the 2nd
-                phone.
+                QR link transfers proposal terms. A digest can detect changes,
+                but does not authenticate the sender or record consent.
               </p>
             </div>
             <div className="step-card">
               <span className="step-num">5</span>
               <h4>UPI Advance</h4>
               <p>
-                Direct `upi://pay` deep link & scan-to-pay QR for instant bank
-                transfer.
+                Optional `upi://pay` intent after the user enters a recipient
+                VPA. The app cannot verify recipient or transfer completion.
               </p>
             </div>
           </div>
@@ -227,8 +222,8 @@ export function PitchDeck() {
               <div className="feature-icon-bubble">📱</div>
               <h4>Zero-Dependency QR Handoff</h4>
               <p>
-                Enables two phones to sync exact immutable revisions without a
-                central database, user accounts, or cloud storage liabilities.
+                Transfers proposal terms in a QR link and checks that they match
+                a digest. It does not authenticate the sender or record consent.
               </p>
               <span className="feature-tag">
                 Pure TypeScript · SHA-256 verified
@@ -238,9 +233,9 @@ export function PitchDeck() {
               <div className="feature-icon-bubble">⚡</div>
               <h4>Non-Custodial UPI Rail</h4>
               <p>
-                Direct NPCI `upi://pay` URI & QR generator. Hirers pay advance
-                instantly via BHIM, PhonePe, or GPay with zero platform
-                commissions or custodial risk.
+                An optional `upi://pay` intent can be prepared after a user
+                enters a recipient VPA. The app cannot verify recipients or
+                payments.
               </p>
               <span className="feature-tag">
                 Direct Bank-to-Bank · NPCI Compliant
@@ -442,10 +437,10 @@ export function PitchDeck() {
               <Icon name="check" size={18} /> Voice-Native
             </div>
             <div className="vision-badge">
-              <Icon name="shield" size={18} /> Air-Gapped Local-First
+              <Icon name="shield" size={18} /> Local-first prototype
             </div>
             <div className="vision-badge">
-              <Icon name="sparkles" size={18} /> Open UPI DPI Integration
+              <Icon name="sparkles" size={18} /> Optional UPI intent
             </div>
           </div>
           <div className="slide-cta-row">

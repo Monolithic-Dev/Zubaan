@@ -26,7 +26,7 @@ describe("handoff codec and verification", () => {
       sampleTerms,
       1,
       "HIRER",
-      "mock-rev-digest-1234",
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
     );
     expect(payloadRes.ok).toBe(true);
     if (!payloadRes.ok) return;
@@ -48,7 +48,9 @@ describe("handoff codec and verification", () => {
     expect(decoded.value.revisionNo).toBe(1);
     expect(decoded.value.proposedBy).toBe("HIRER");
     expect(decoded.value.termsDigest).toBe(payloadRes.value.termsDigest);
-    expect(decoded.value.revisionDigest).toBe("mock-rev-digest-1234");
+    expect(decoded.value.revisionDigest).toBe(
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    );
   });
 
   it("fails verification with INTEGRITY_FAILED when payload has been tampered with", async () => {
@@ -77,5 +79,36 @@ describe("handoff codec and verification", () => {
     expect(decoded.ok).toBe(false);
     if (decoded.ok) return;
     expect(decoded.code).toBe("INVALID_INPUT");
+  });
+
+  it("rejects invalid revision and proposer metadata instead of defaulting", async () => {
+    const payloadRes = await createHandoffPayload(sampleTerms, 1, "HIRER");
+    expect(payloadRes.ok).toBe(true);
+    if (!payloadRes.ok) return;
+
+    const url = encodeHandoffUrl(
+      "http://localhost:8080/app/verify",
+      payloadRes.value,
+    );
+    const invalidRevision = url.replace("v=1", "v=0");
+    const revisionResult = await decodeHandoffUrl(invalidRevision, refDate);
+    expect(revisionResult.ok).toBe(false);
+    if (!revisionResult.ok) expect(revisionResult.code).toBe("INVALID_INPUT");
+
+    const invalidProposer = url.replace("b=HIRER", "b=UNKNOWN");
+    const proposerResult = await decodeHandoffUrl(invalidProposer, refDate);
+    expect(proposerResult.ok).toBe(false);
+    if (!proposerResult.ok) expect(proposerResult.code).toBe("INVALID_INPUT");
+  });
+
+  it("rejects creating payloads with invalid metadata", async () => {
+    const zeroRevision = await createHandoffPayload(sampleTerms, 0, "HIRER");
+    const invalidRole = await createHandoffPayload(
+      sampleTerms,
+      1,
+      "OTHER" as "HIRER",
+    );
+    expect(zeroRevision.ok).toBe(false);
+    expect(invalidRole.ok).toBe(false);
   });
 });

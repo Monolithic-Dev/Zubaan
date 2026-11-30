@@ -22,6 +22,19 @@ export async function createHandoffPayload(
   proposedBy: Role,
   revisionDigest?: string,
 ): Promise<Result<HandoffPayload>> {
+  if (
+    !Number.isSafeInteger(revisionNo) ||
+    revisionNo < 1 ||
+    (proposedBy !== "WORKER" && proposedBy !== "HIRER") ||
+    (revisionDigest !== undefined && !/^[a-f0-9]{64}$/i.test(revisionDigest))
+  ) {
+    return {
+      ok: false,
+      code: "INVALID_INPUT",
+      messageKey: "handoff.invalid_metadata",
+      retryable: false,
+    };
+  }
   const digestRes = await hashCanonical(terms);
   if (!digestRes.ok) return digestRes;
 
@@ -103,7 +116,12 @@ export async function decodeHandoffUrl(
       !plannedDaysRaw ||
       !dailyRatePaiseRaw ||
       !paymentDueDate ||
-      !expectedTermsDigest
+      !expectedTermsDigest ||
+      !revisionNoRaw ||
+      !proposedByRaw ||
+      !rateUnit ||
+      !currency ||
+      proposedAdvancePaiseRaw === null
     ) {
       return {
         ok: false,
@@ -120,10 +138,10 @@ export async function decodeHandoffUrl(
       startDate,
       plannedDays: Number(plannedDaysRaw),
       dailyRatePaise: Number(dailyRatePaiseRaw),
-      rateUnit: rateUnit || "DAY",
-      proposedAdvancePaise: Number(proposedAdvancePaiseRaw || 0),
+      rateUnit,
+      proposedAdvancePaise: Number(proposedAdvancePaiseRaw),
       paymentDueDate,
-      currency: currency || "INR",
+      currency,
     };
 
     const validated = validateTerms(unvalidatedTerms, referenceDate);
@@ -144,11 +162,21 @@ export async function decodeHandoffUrl(
       };
     }
 
-    const revisionNo = Number(revisionNoRaw) || 1;
-    const proposedBy: Role =
-      proposedByRaw === "WORKER" || proposedByRaw === "HIRER"
-        ? proposedByRaw
-        : "HIRER";
+    const revisionNo = Number(revisionNoRaw);
+    if (
+      !Number.isSafeInteger(revisionNo) ||
+      revisionNo < 1 ||
+      (proposedByRaw !== "WORKER" && proposedByRaw !== "HIRER") ||
+      (revisionDigest !== undefined && !/^[a-f0-9]{64}$/i.test(revisionDigest))
+    ) {
+      return {
+        ok: false,
+        code: "INVALID_INPUT",
+        messageKey: "handoff.invalid_metadata",
+        retryable: false,
+      };
+    }
+    const proposedBy: Role = proposedByRaw;
 
     return {
       ok: true,
