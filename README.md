@@ -7,7 +7,7 @@
 
 [Quick start](#quick-start) · [Try the product](#product-flow) · [Technology](#technology) · [Development](#development-and-verification) · [Limitations](#limitations)
 
-**Release status:** Working synthetic, local-first prototype; not an approved production release. The mobile home-card defect is fixed and local automated checks plus current-branch Docker and keyless-clone smoke pass. Real microphone/provider operation, independent second-machine clone, manual accessibility review, GitHub Actions CI, and submission assets remain unverified or blocked. The GitHub repository is private; no public release or submission is claimed. See the [implementation re-audit](docs/release/IMPLEMENTATION_REAUDIT.md) and [Round 2 verification record](docs/release/ROUND2_FINAL_VERIFICATION.md).
+**Release status:** Working synthetic, local-first prototype; not an approved production release. Cloudflare Workers deployment configuration is in progress and there is no hosted URL yet. Real microphone/provider operation and manual accessibility review remain pending. See the [Cloudflare deployment guide](docs/release/CLOUDFLARE_DEPLOYMENT.md), [implementation re-audit](docs/release/IMPLEMENTATION_REAUDIT.md), and [Round 2 verification record](docs/release/ROUND2_FINAL_VERIFICATION.md).
 
 ## Product flow
 
@@ -58,6 +58,8 @@ curl -fsS http://localhost:8080/healthz
 
 The static health endpoint returns `ok`; it does not certify speech-provider or microphone availability. If the port is occupied, identify the process using it before restarting Compose.
 
+For a hosted demo without Render's paid-service setup, see the [Cloudflare Workers deployment guide](docs/release/CLOUDFLARE_DEPLOYMENT.md). The free plan has request and CPU limits, and Deepgram/Sarvam usage can have separate provider charges. No hosted deployment is currently claimed.
+
 ## Voice and input modes
 
 - **Agreement conversation:** bounded term understanding and prompts support Hindi and Indian English only. Hindi speech recognition uses Sarvam Saaras v4 in code-mixed mode; Indian English uses Deepgram Nova-3.
@@ -89,7 +91,7 @@ The available transcription locales are Assamese (`as-IN`), Bengali (`bn-IN`), B
 | Domain                 | Bounded Hindi/English number and date parsing, term validation, revision and decision controller                                          |
 | Persistence and export | IndexedDB, Web Crypto SHA-256 snapshots, JSON export                                                                                      |
 | Tests                  | Vitest 5.1.2, Playwright 1.65.1                                                                                                           |
-| Runtime                | Digest-pinned Node voice gateway and unprivileged Nginx web container                                                                     |
+| Runtime                | Docker gateway and Nginx locally; optional Cloudflare Workers hosted runtime                                                                     |
 
 Icons in this section link to TechIcons. The application has no runtime dependency on the icon host or external fonts.
 

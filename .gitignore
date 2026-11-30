@@ -12,6 +12,8 @@ test-results/
 *.log
 .tmp/
 tmp/
+.wrangler/
+.dev.vars*
 .vscode/
 .idea/
 .DS_Store
