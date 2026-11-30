@@ -8,6 +8,9 @@ import { readbackText } from "../dialogue/prompts";
 import { makeExport, toDownloadText, verifyExport } from "../export/snapshot";
 import { extractAnswer } from "../nlp/answer";
 import { Icon } from "./Icon";
+import { HandoffModal } from "./HandoffModal";
+import { UpiIntentCard } from "./UpiIntentCard";
+import { VernacularExplainerModal } from "./VernacularExplainerModal";
 
 const newId = () => {
   if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();
@@ -270,6 +273,8 @@ export function AgreementFlow({
   const [busy, setBusy] = useState(false);
   const demoLoaded = useRef(false);
   const [message, setMessage] = useState("");
+  const [handoffOpen, setHandoffOpen] = useState(false);
+  const [glossaryOpen, setGlossaryOpen] = useState(false);
   const [error, setError] = useState("");
   const [form, setForm] = useState<Partial<Terms>>({});
   const [answer, setAnswer] = useState("");
@@ -666,67 +671,96 @@ export function AgreementFlow({
     const abortController = new AbortController();
     speakAbortRef.current = abortController;
     setError("");
-    setMessage(
-      "Preparing spoken read-back with the configured speech provider…",
-    );
+    setMessage("Preparing spoken read-back…");
     try {
-      const response = await fetch("/api/voice/synthesize", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          text: readbackText(terms, state.locale),
-          locale: state.locale,
-        }),
-        signal: abortController.signal,
-      });
-      if (!response.ok) {
-        const payload = (await response.json()) as { message?: string };
-        throw new Error(payload.message || "Speech synthesis is unavailable.");
-      }
-      const blob = await response.blob();
-      if (
-        operation !== speakOperationRef.current ||
-        currentRevisionKey(controller.snapshot()) !== revisionKey
-      )
-        return;
-      const url = URL.createObjectURL(blob);
-      speakUrlRef.current = url;
-      const audio = new Audio(url);
-      audioRef.current = audio;
-      await new Promise<void>((resolve, reject) => {
-        const cleanup = () => {
-          audio.removeEventListener("ended", onEnded);
-          audio.removeEventListener("error", onError);
-          audio.removeEventListener("pause", onPause);
-        };
-        const onEnded = () => {
-          cleanup();
-          resolve();
-        };
-        const onError = () => {
-          cleanup();
-          reject(new Error("The generated audio could not be played."));
-        };
-        const onPause = () => {
-          if (operation !== speakOperationRef.current) {
-            cleanup();
-            reject(new DOMException("Read-back cancelled.", "AbortError"));
-          }
-        };
-        audio.addEventListener("ended", onEnded, { once: true });
-        audio.addEventListener("error", onError, { once: true });
-        audio.addEventListener("pause", onPause);
-        void audio.play().catch((cause: unknown) => {
-          cleanup();
-          reject(cause);
+      let played = false;
+      try {
+        const response = await fetch("/api/voice/synthesize", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            text: readbackText(terms, state.locale),
+            locale: state.locale,
+          }),
+          signal: abortController.signal,
         });
-      });
+        if (response.ok) {
+          const blob = await response.blob();
+          if (
+            operation !== speakOperationRef.current ||
+            currentRevisionKey(controller.snapshot()) !== revisionKey
+          )
+            return;
+          const url = URL.createObjectURL(blob);
+          speakUrlRef.current = url;
+          const audio = new Audio(url);
+          audioRef.current = audio;
+          await new Promise<void>((resolve, reject) => {
+            const cleanup = () => {
+              audio.removeEventListener("ended", onEnded);
+              audio.removeEventListener("error", onError);
+              audio.removeEventListener("pause", onPause);
+            };
+            const onEnded = () => {
+              cleanup();
+              resolve();
+            };
+            const onError = () => {
+              cleanup();
+              reject(new Error("The generated audio could not be played."));
+            };
+            const onPause = () => {
+              if (operation !== speakOperationRef.current) {
+                cleanup();
+                reject(new DOMException("Read-back cancelled.", "AbortError"));
+              }
+            };
+            audio.addEventListener("ended", onEnded, { once: true });
+            audio.addEventListener("error", onError, { once: true });
+            audio.addEventListener("pause", onPause);
+            void audio.play().catch((cause: unknown) => {
+              cleanup();
+              reject(cause);
+            });
+          });
+          played = true;
+        }
+      } catch (gatewayErr) {
+        if (
+          gatewayErr instanceof DOMException &&
+          gatewayErr.name === "AbortError"
+        )
+          throw gatewayErr;
+      }
+
+      // If server speech gateway is unconfigured or failed, fallback to browser Web Speech API
+      if (!played && "speechSynthesis" in window) {
+        setMessage("Playing spoken read-back with browser voice engine…");
+        await new Promise<void>((resolve, reject) => {
+          const utterance = new SpeechSynthesisUtterance(
+            readbackText(terms, state.locale),
+          );
+          utterance.lang = state.locale;
+          utterance.rate = 0.95;
+          const voices = window.speechSynthesis.getVoices();
+          const target = voices.find((v) =>
+            v.lang.startsWith(state.locale.slice(0, 2)),
+          );
+          if (target) utterance.voice = target;
+          utterance.onend = () => resolve();
+          utterance.onerror = (e) =>
+            reject(new Error(e.error || "Speech synthesis failed"));
+          window.speechSynthesis.speak(utterance);
+        });
+        played = true;
+      }
+
       if (
         operation !== speakOperationRef.current ||
         currentRevisionKey(controller.snapshot()) !== revisionKey
       )
         return;
-      URL.revokeObjectURL(url);
+      if (speakUrlRef.current) URL.revokeObjectURL(speakUrlRef.current);
       speakUrlRef.current = null;
       audioRef.current = null;
       speakAbortRef.current = null;
@@ -946,6 +980,70 @@ export function AgreementFlow({
                 >
                   Try fictional sample
                 </button>
+              </div>
+              {recording && (
+                <div
+                  className="voice-equalizer-container"
+                  role="status"
+                  aria-live="polite"
+                >
+                  <div className="voice-eq-waves">
+                    <span className="eq-bar bar-1"></span>
+                    <span className="eq-bar bar-2"></span>
+                    <span className="eq-bar bar-3"></span>
+                    <span className="eq-bar bar-4"></span>
+                    <span className="eq-bar bar-5"></span>
+                  </div>
+                  <span className="recording-status-pill">
+                    🔴 Recording voice (Speak your terms clearly)…
+                  </span>
+                </div>
+              )}
+              <div className="sample-scenarios-box">
+                <span className="scenarios-title">
+                  Quick Fictional Scenarios (बोलने या टेस्ट करने के उदाहरण):
+                </span>
+                <div className="scenario-chips-row">
+                  <button
+                    type="button"
+                    className="scenario-chip"
+                    disabled={listening || transcribing}
+                    onClick={() =>
+                      submitPhrase(
+                        "Teen din painting, saat sau rupaye roz, paanch sau advance.",
+                        "SAMPLE",
+                      )
+                    }
+                  >
+                    🎨 पुताई (₹700/दिन · 3 दिन)
+                  </button>
+                  <button
+                    type="button"
+                    className="scenario-chip"
+                    disabled={listening || transcribing}
+                    onClick={() =>
+                      submitPhrase(
+                        "Paanch din furniture carpentry, aath sau rupaye roz, ek hazaar advance.",
+                        "SAMPLE",
+                      )
+                    }
+                  >
+                    🪚 बढ़ई (₹800/दिन · 5 दिन)
+                  </button>
+                  <button
+                    type="button"
+                    className="scenario-chip"
+                    disabled={listening || transcribing}
+                    onClick={() =>
+                      submitPhrase(
+                        "Do din loading aur safai, paanch sau rupaye roz, do sau advance.",
+                        "SAMPLE",
+                      )
+                    }
+                  >
+                    🏪 किराना हेल्पर (₹500/दिन · 2 दिन)
+                  </button>
+                </div>
               </div>
               <label htmlFor="proposal-phrase">Or type what was proposed</label>
               <textarea
@@ -1345,19 +1443,27 @@ export function AgreementFlow({
                 Only the current revision is awaiting the other role. Earlier
                 decisions do not transfer when terms change.
               </p>
-              <button
-                onClick={() => {
-                  const result = controller.handover("HIRER");
-                  if (!result.ok)
-                    setError("The other role can review after a handover.");
-                  else {
-                    setMessage("");
-                    setMicConsent(false);
-                  }
-                }}
-              >
-                Hand over to hirer
-              </button>
+              <div className="button-row">
+                <button
+                  onClick={() => {
+                    const result = controller.handover("HIRER");
+                    if (!result.ok)
+                      setError("The other role can review after a handover.");
+                    else {
+                      setMessage("");
+                      setMicConsent(false);
+                    }
+                  }}
+                >
+                  Hand over to hirer on this phone
+                </button>
+                <button
+                  className="secondary"
+                  onClick={() => setHandoffOpen(true)}
+                >
+                  📱 Show QR to Hirer&apos;s Phone
+                </button>
+              </div>
             </div>
           )}
           {current.stage === "BOTH_ACCEPTED" && (
@@ -1370,16 +1476,31 @@ export function AgreementFlow({
                 These are role actions on a shared device. Save only if you
                 choose to keep the record in this browser.
               </p>
-              {current.role === "HIRER" ? (
-                <button onClick={() => controller.returnToWorkerForSave()}>
-                  Return to worker for final save choice
+              <div className="button-row">
+                {current.role === "HIRER" ? (
+                  <button onClick={() => controller.returnToWorkerForSave()}>
+                    Return to worker for final save choice
+                  </button>
+                ) : (
+                  <button onClick={save} disabled={busy}>
+                    {busy ? "Saving…" : "Worker: save shared record"}
+                  </button>
+                )}
+                <button
+                  className="secondary"
+                  onClick={() => setHandoffOpen(true)}
+                >
+                  📱 Share Verified QR with Hirer
                 </button>
-              ) : (
-                <button onClick={save} disabled={busy}>
-                  {busy ? "Saving…" : "Worker: save shared record"}
-                </button>
-              )}
+              </div>
             </div>
+          )}
+          {terms && terms.proposedAdvancePaise > 0 && (
+            <UpiIntentCard
+              workerAlias={terms.workerAlias}
+              proposedAdvancePaise={terms.proposedAdvancePaise}
+              workLabel={terms.workLabel}
+            />
           )}
           {current.stage === "DECLINED" && (
             <div className="product-card">
@@ -1471,8 +1592,22 @@ export function AgreementFlow({
             <span>
               <Icon name="book" size={18} /> Terms at a glance
             </span>
-            <span className="terms-source-chip">
-              {phraseSource.replace("_", " ")}
+            <span className="terms-sidebar-actions">
+              <button
+                type="button"
+                className="glossary-pill-btn"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setGlossaryOpen(true);
+                }}
+                title="Vernacular Terms Glossary"
+              >
+                📚 शब्दावली
+              </button>
+              <span className="terms-source-chip">
+                {phraseSource.replace("_", " ")}
+              </span>
             </span>
           </summary>
           {previewHasValues ? (
@@ -1557,6 +1692,20 @@ export function AgreementFlow({
           </p>
         </details>
       </div>
+      {terms && (
+        <HandoffModal
+          isOpen={handoffOpen}
+          onClose={() => setHandoffOpen(false)}
+          terms={terms}
+          revisionNo={current.revisions.at(-1)?.revisionNo ?? 1}
+          proposedBy={current.role}
+          revisionDigest={current.currentDigest ?? undefined}
+        />
+      )}
+      <VernacularExplainerModal
+        isOpen={glossaryOpen}
+        onClose={() => setGlossaryOpen(false)}
+      />
     </section>
   );
 }
@@ -1643,6 +1792,8 @@ export function RecordDetail({
   const [record, setRecord] = useState<RecordAggregate | null>(null);
   const [status, setStatus] = useState("");
   const [deleting, setDeleting] = useState(false);
+  const [handoffOpen, setHandoffOpen] = useState(false);
+  const [glossaryOpen, setGlossaryOpen] = useState(false);
   useEffect(() => {
     let live = true;
     void repo
@@ -1787,6 +1938,13 @@ export function RecordDetail({
           </dl>
         </div>
       )}
+      {terms && terms.proposedAdvancePaise > 0 && (
+        <UpiIntentCard
+          workerAlias={terms.workerAlias}
+          proposedAdvancePaise={terms.proposedAdvancePaise}
+          workLabel={terms.workLabel}
+        />
+      )}
       <div className="product-card">
         <h2>Revision history</h2>
         {record.revisions.map((revision) => (
@@ -1814,6 +1972,9 @@ export function RecordDetail({
         ))}
       </div>
       <div className="product-actions">
+        <button className="primary" onClick={() => setHandoffOpen(true)}>
+          📱 Show QR to Worker / Hirer
+        </button>
         <button onClick={() => void download()}>
           Export and verify record
         </button>
@@ -1824,11 +1985,40 @@ export function RecordDetail({
         >
           {deleting ? "Removing…" : "Delete this local record"}
         </button>
+        <button className="secondary" onClick={() => setGlossaryOpen(true)}>
+          📚 शब्दावली (Glossary)
+        </button>
         <a className="button-link secondary" href="/app/settings">
           Settings
         </a>
       </div>
       {status && <p role="status">{status}</p>}
+      {terms && (
+        <HandoffModal
+          isOpen={handoffOpen}
+          onClose={() => setHandoffOpen(false)}
+          terms={terms}
+          revisionNo={
+            record.revisions.find(
+              (r) => r.revisionId === record.currentRevisionId,
+            )?.revisionNo ?? 1
+          }
+          proposedBy={
+            record.revisions.find(
+              (r) => r.revisionId === record.currentRevisionId,
+            )?.proposedBy ?? "HIRER"
+          }
+          revisionDigest={
+            record.revisions.find(
+              (r) => r.revisionId === record.currentRevisionId,
+            )?.digest
+          }
+        />
+      )}
+      <VernacularExplainerModal
+        isOpen={glossaryOpen}
+        onClose={() => setGlossaryOpen(false)}
+      />
     </section>
   );
 }

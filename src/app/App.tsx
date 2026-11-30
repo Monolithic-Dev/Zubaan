@@ -4,6 +4,8 @@ import { Home } from "../ui/Home";
 import { Help } from "../ui/Help";
 import { VoicePreflight } from "../ui/VoicePreflight";
 import { SpeechStudio } from "../ui/SpeechStudio";
+import { VerificationView } from "../ui/VerificationView";
+import { PitchDeck } from "../ui/PitchDeck";
 import { BrowserAsrAdapter } from "../voice/browserAsr";
 import { BrowserTtsAdapter, selectVoice } from "../voice/browserTts";
 import { browserRecognitionEnvironment } from "../voice/webSpeechTypes";
@@ -81,6 +83,15 @@ export function App() {
   } else if (path.startsWith("/app/records/")) {
     const id = decodeURIComponent(path.slice("/app/records/".length));
     content = <RecordDetail repo={repo} id={id} />;
+  } else if (path === "/app/verify" || path.startsWith("/app/verify")) {
+    content = (
+      <VerificationView
+        repo={repo}
+        onHome={() => window.location.assign("/app")}
+      />
+    );
+  } else if (path === "/pitch" || path === "/deck" || path === "/app/pitch") {
+    content = <PitchDeck />;
   } else if (path === "/app/settings") {
     content = (
       <Settings

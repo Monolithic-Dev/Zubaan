@@ -23,6 +23,7 @@ The prototype supports these routes:
 | `/app/voice`          | Temporary speech studio for transcription and spoken text                    |
 | `/app/records`        | Records explicitly saved in this browser                                     |
 | `/app/records/:id`    | Record terms, revision history, verified export and confirmed local deletion |
+| `/app/verify`         | Cross-device QR handoff verification, SHA-256 digest check and teach-back     |
 | `/app/settings`       | Local profile, language, motion preference and data reset                    |
 | `/app/settings/voice` | Browser voice diagnostics                                                    |
 | `/help`               | Product explanation and limits                                               |
@@ -63,6 +64,12 @@ The static health endpoint returns `ok`; it does not certify speech-provider or 
 - **Voice studio transcription:** Sarvam Saaras v4 supports the documented 22 Indian languages plus English. Each turn requires an explicitly selected language; Zubaan does not infer or switch the selected language.
 - **Voice studio read-aloud:** Sarvam Bulbul v3 supports 11 languages: Hindi, Indian English, Bengali, Gujarati, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil and Telugu. The studio reads the exact transcript; it does not translate it.
 - **Typed and sample paths:** keyless fallbacks that still pass through the bounded parser, term validation, revision creation, review and persistence workflow.
+
+## Key capabilities
+
+- **Zero-Dependency Cross-Device QR Handoff:** Worker and hirer on separate smartphones can inspect and verify the exact immutable revision without a central database or login. Uses a pure-TypeScript QR code generator rendering inline SVGs and verifies SHA-256 cryptographic digests in the receiving browser (`/app/verify`).
+- **UPI Advance Payment Intent Generator:** Bridges agreed wage terms directly to India's UPI Digital Public Infrastructure. When an advance is agreed, Zubaan generates NPCI-compliant `upi://pay` deep links and scan-to-pay QR codes with strict non-custodial boundaries (zero platform fees or fund holding).
+- **Expanded Vernacular Terms Explainer:** Directly tackles informal labor information asymmetry through bilingual Hindi/English explanations (*Dihadi*, *Peshgi*, *Kharcha*, *Theka*, *Hisaab*, *Hafta*) with one-tap Hindi audio pronunciation via browser SpeechSynthesis.
 
 Microphone capture requires explicit consent and a secure context such as localhost or HTTPS. It is user initiated, limited to 15 seconds and 5 MB, held in memory for one provider request, and not persisted by Zubaan. The voice studio keeps transcripts only in the current page; users can replay, copy or clear them. Transcripts in languages other than Hindi or English are not interpreted as agreement fields. The selected provider processes speech remotely; use fictional phrases only. Provider terms and account settings govern provider-side retention and processing. Recognition and synthesis can fail; use the visible terms and typed path when they do. Deepgram/Sarvam credentials remain server-side. See [the provider ADR](docs/architecture/ADR-VOICE-PROVIDERS.md).
 

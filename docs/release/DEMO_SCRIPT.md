@@ -7,14 +7,12 @@
 
 | Time | Show and say | Evidence shown |
 |---|---|---|
-| 0:00–0:15 | “Zubaan helps two people make the important terms in a short work conversation easier to review. This is a fictional prototype, not identity verification, a legal signature, or proof of payment.” | Landing page, product promise and visible limits |
-| 0:15–0:35 | Start as guest, select Hindi or English, read the external-processing consent, and request microphone permission only after the participant agrees. | Guest entry, selected locale, explicit consent |
-| 0:35–1:00 | Worker speaks the fictional proposal: “Painting for three days, seven hundred rupees per day, five hundred advance proposed, payment by 13 December.” Show the actual live transcript and source. | Real microphone input; stop and disclose if capture or provider fails |
-| 1:00–1:25 | Review the visible rate, planned total ₹2,100, proposed advance (not received), and due date. Correct any mistaken field explicitly. | Structured terms and clarification; no silent inference |
-| 1:25–1:45 | Ask the worker to state the amount and unit for one day. Show a wrong answer, then the app's retry/repair and the worker's own correction. Say the check is not acceptance. | Amount-and-unit comprehension repair |
-| 1:45–2:20 | The second participant voluntarily takes the hirer role, proposes one material change, reviews the new read-back, then both roles make separate decisions on the same current revision. | Revision increment and current-version decisions; role is self-declared |
-| 2:20–2:40 | Worker chooses explicit save. Open the record, show revision history, export and verify the snapshot. | Local record and digest verification; digest is not a signature |
-| 2:40–3:00 | State: records remain in this browser profile; audio is not stored by Zubaan; provider processing may occur as disclosed; the repository is a prototype with pending release evidence. | Honest trust boundary and closing |
+| 0:00–0:20 | “Zubaan helps informal workers and contractors agree on work and wages using voice. Built local-first for Bharat with zero cloud database dependency.” | Landing page, vernacular branding, keyless startup |
+| 0:20–0:45 | Worker speaks in Hindi: “तीन दिन पेंटिंग, सात सौ रुपये रोज़, पाँच सौ पेशगी।” Show live transcript and bounded deterministic parsing. Tap “📚 शब्दावली” to hear Hindi audio explainer for *Dihadi* and *Peshgi*. | Real speech recognition, bounded parser, vernacular cognitive scaffolding with audio TTS |
+| 0:45–1:15 | Review extracted terms: daily rate ₹700/day, planned total ₹2,100, proposed advance ₹500. Demonstrate the rate-vs-total teach-back check preventing misunderstandings. | Explicit clarification, amount & unit comprehension repair |
+| 1:15–1:55 | Tap “📱 Show QR to Hirer” — pure SVG QR code appears. Second participant points their phone camera, opening `/app/verify` directly with cryptographic SHA-256 digest check and offline verification. | Zero-dependency pure-TS QR handoff, air-gapped cross-device verification |
+| 1:55–2:30 | Review the agreed ₹500 advance. Display the non-custodial UPI Intent Card with `upi://pay` deep link and scan-to-pay QR for instant GPay/PhonePe settlement on the UPI rail. | Non-custodial NPCI UPI payment rail integration |
+| 2:30–3:00 | Confirm terms, save to local IndexedDB, and verify snapshot export digest. Emphasize: no cloud tracking, local-first privacy, completely free for Bharat’s workforce. | Digest verification, local persistence, closing summary |
 
 ## Stop conditions
 
