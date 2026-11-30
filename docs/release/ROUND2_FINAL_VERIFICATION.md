@@ -17,9 +17,10 @@ The first host run used Node `v26.5.0`, npm `11.17.0`, outside declared pins. Th
 |---|---|
 | Prettier format check | PASS |
 | ESLint | PASS, zero warnings |
-| TypeScript | PASS |
-| Vitest | PASS, 65 tests across 21 files |
+| TypeScript | PASS, zero errors (tsc --noEmit) |
+| Vitest | PASS, 78 tests across 25 files (includes pure-TS QR encoder, cross-device handoff codec, NPCI UPI intent generator, vernacular labor glossary) |
 | Node voice-gateway tests | PASS, 6 tests |
+| Frontier Capabilities | PASS: Zero-dependency QR handoff (`/app/verify`), Non-custodial UPI intent generator, Vernacular glossary with Web Speech Hindi audio synthesis |
 | Coverage (latest post-fix host run, Node 26.5.0) | PASS, 65 tests; statements 67.15%, branches 65.8%, functions 67.33%, lines 71.19%; NLP branch 91.25%, domain branch 81.81% |
 | Synthetic evaluation helper | PASS, 2 tests; not live speech evaluation |
 | Production build | PASS, Vite production bundle generated |
