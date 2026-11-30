@@ -7,12 +7,12 @@
 
 | Time | Show and say | Evidence shown |
 |---|---|---|
-| 0:00–0:20 | “Zubaan helps informal workers and contractors agree on work and wages using voice. Built local-first for Bharat with zero cloud database dependency.” | Landing page, vernacular branding, keyless startup |
-| 0:20–0:45 | Worker speaks in Hindi: “तीन दिन पेंटिंग, सात सौ रुपये रोज़, पाँच सौ पेशगी।” Show live transcript and bounded deterministic parsing. Tap “📚 शब्दावली” to hear Hindi audio explainer for *Dihadi* and *Peshgi*. | Real speech recognition, bounded parser, vernacular cognitive scaffolding with audio TTS |
-| 0:45–1:15 | Review extracted terms: daily rate ₹700/day, planned total ₹2,100, proposed advance ₹500. Demonstrate the rate-vs-total teach-back check preventing misunderstandings. | Explicit clarification, amount & unit comprehension repair |
-| 1:15–1:55 | Tap “📱 Show QR to Hirer” — pure SVG QR code appears. Second participant points their phone camera, opening `/app/verify` directly with cryptographic SHA-256 digest check and offline verification. | Zero-dependency pure-TS QR handoff, air-gapped cross-device verification |
+| 0:00–0:20 | “Zubaan is an early browser prototype for reviewing fictional work terms. It does not verify identity, consent, legal effect, or payment.” | Landing page and prototype status |
+| 0:20–0:45 | If the configured voice path is available, speak a fictional Hindi phrase and show its detected source and transcript. If not, show the typed or labeled sample path. Play the *Dihadi* or *Peshgi* glossary pronunciation if supported. | Voice capability is device/provider dependent; fallback mode is labeled |
+| 0:45–1:15 | Review the fictional daily rate ₹700/day, planned total ₹2,100, and proposed advance ₹500. Ask the user to inspect the rate unit; do not claim that this verifies comprehension or prevents misunderstanding. | Visible term review; no acceptance or comprehension verification |
+| 1:15–1:55 | Show the proposal QR. Explain that its URL contains the visible work terms and that the digest detects payload changes but does not authenticate the sender or record the other participant’s consent. Scan it and save a local proposal copy only. | Local QR proposal transfer; digest integrity check only; no acceptance or identity verification |
 | 1:55–2:30 | Show the ₹500 advance as proposed, enter a recipient VPA only after independently confirming it, and demonstrate the optional `upi://pay` intent without claiming that a transfer occurred. | User-entered UPI intent only; recipient and payment are not verified |
-| 2:30–3:00 | Confirm terms, save to local IndexedDB, and verify snapshot export digest. Emphasize: no cloud tracking, local-first privacy, completely free for Bharat’s workforce. | Digest verification, local persistence, closing summary |
+| 2:30–3:00 | Save the fictional proposal locally if desired. Explain that browser storage is device-local, provider speech is processed remotely when used, and the prototype has not been validated with field users. | Local guest persistence and disclosed service boundaries |
 
 ## Stop conditions
 

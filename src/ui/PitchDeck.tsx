@@ -9,9 +9,8 @@ export function PitchDeck() {
     {
       number: "01",
       title: "Zubaan (ज़ुबान)",
-      tagline:
-        "Voice-First Informal Wage Agreements & UPI Advance Settlement for Bharat",
-      subtitle: "बोलकर तय करें, साफ़-साफ़ समझें, बिना सर्वर के फ़ोन से फ़ोन मिलाएँ।",
+      tagline: "Voice-first work-terms review prototype",
+      subtitle: "Speak, review, and keep a local copy of the proposal.",
       category: "Vision & Title",
       content: (
         <div className="slide-body">
@@ -19,9 +18,7 @@ export function PitchDeck() {
             <Icon name="sparkles" size={20} />
             <span>Scaler × Wispr Flow Hackathon · Round 2 Submission</span>
           </div>
-          <h2 className="slide-headline">
-            Agree on work and wages, in your own words.
-          </h2>
+          <h2 className="slide-headline">Review work terms together.</h2>
           <p className="slide-lead">
             Many informal workers discuss wages verbally. Misunderstandings
             between daily rates, planned totals, and proposed advances can be
@@ -37,8 +34,10 @@ export function PitchDeck() {
               </span>
             </div>
             <div className="slide-stat-card">
-              <span className="stat-value">0 Cloud Servers</span>
-              <span className="stat-label">Local device copy via QR link</span>
+              <span className="stat-value">Local-first</span>
+              <span className="stat-label">
+                Guest records stay in browser storage
+              </span>
             </div>
             <div className="slide-stat-card">
               <span className="stat-value">₹0 Custody</span>
@@ -56,45 +55,45 @@ export function PitchDeck() {
     },
     {
       number: "02",
-      title: "Problem & Solution",
-      tagline: "Bridging the Informal Labor Information Asymmetry",
-      subtitle: "Why verbal agreements fail and how bounded voice solves it",
-      category: "Core Problem",
+      title: "An Illustrative Scenario",
+      tagline: "A daily rate and a job total can be understood differently",
+      subtitle: "This example is not a claim about how often disputes occur",
+      category: "Problem Hypothesis",
       content: (
         <div className="slide-body">
           <div className="slide-comparison-grid">
             <div className="slide-problem-box">
-              <h3>⚠️ The Everyday Indian Reality</h3>
+              <h3>Example interpretation gap</h3>
               <ul>
                 <li>
-                  <strong>Rate vs. Total Ambiguity:</strong> When a painter says{" "}
-                  <em>“₹700 रोज़”</em>, the contractor often disputes it at
-                  settlement as <em>“₹700 पूरे काम का”</em>.
+                  <strong>Rate vs. total:</strong> In this fictional example, a
+                  painter says <em>“₹700 रोज़”</em>, while another person may
+                  understand it as a total for the whole job. This is an
+                  illustrative example; user research is pending.
                 </li>
                 <li>
-                  <strong>Unrecorded Advances:</strong> Spoken advances (
-                  <em>पेशगी / बयाना</em>) are forgotten, disputed, or
-                  double-deducted at the final calculation (<em>हिसाब</em>).
+                  <strong>Advance status:</strong> A proposed advance (
+                  <em>पेशगी / बयाना</em>) is not evidence that money was
+                  transferred or received.
                 </li>
                 <li>
-                  <strong>Text & Legal Exclusion:</strong> Complex written
-                  contracts exclude first-generation smartphone users who think
-                  in their mother tongue.
+                  <strong>Readable terms:</strong> This prototype explores
+                  whether a visible bilingual summary helps users review terms.
                 </li>
               </ul>
             </div>
             <div className="slide-solution-box">
-              <h3>✓ The Zubaan Breakthrough</h3>
+              <h3>Prototype response</h3>
               <ul>
                 <li>
-                  <strong>Voice-First Spoken Intake:</strong> Natural Hindi or
-                  Indian English voice input with instant bounded term
-                  extraction.
+                  <strong>Voice and typed intake:</strong> Available language
+                  paths depend on browser support and configured providers.
                 </li>
                 <li>
-                  <strong>Cognitive Teach-Back Repair:</strong> Explicitly asks:{" "}
-                  <em>“Does ₹700 mean per day or total?”</em> to prevent
-                  disputes before work begins.
+                  <strong>Understanding prompt:</strong> Asks:{" "}
+                  <em>“Does ₹700 mean per day or total?”</em> to help users
+                  inspect the rate unit. This is not a tested dispute-prevention
+                  intervention.
                 </li>
                 <li>
                   <strong>QR proposal transfer:</strong> a payload digest
@@ -123,10 +122,9 @@ export function PitchDeck() {
                 helpers.
               </p>
               <ul>
-                <li>Equipped with budget sub-₹10,000 Android smartphones.</li>
                 <li>
-                  Highly articulate in spoken vernacular, uncomfortable with
-                  dense forms.
+                  Device access, language preferences, and comfort with voice or
+                  forms need to be learned through research.
                 </li>
                 <li>
                   May benefit from a readable local copy of proposed work terms.
@@ -136,8 +134,8 @@ export function PitchDeck() {
             <div className="slide-persona-card">
               <h3>🏪 The Contractor / Shopkeeper (ठेकेदार / दुकानदार)</h3>
               <p>
-                Trades contractors, kirana store owners, and small project
-                hirers.
+                Trade contractors, local service providers, and small project
+                hirers are potential users to interview.
               </p>
               <ul>
                 <li>May hire workers for short trade or service tasks.</li>
@@ -150,8 +148,8 @@ export function PitchDeck() {
           </div>
           <div className="slide-callout-banner">
             <strong>Discovery hypothesis:</strong> interview workers and small
-            contractors in selected Tier-2/3 cities. Market size, UPI adoption,
-            and dispute prevalence have not been independently validated.
+            contractors in a selected locality. Market size, UPI adoption, and
+            dispute prevalence have not been independently validated.
           </div>
         </div>
       ),
@@ -160,7 +158,7 @@ export function PitchDeck() {
       number: "04",
       title: "How It Works: Product Flow",
       tagline: "From Spoken Words to a Digest-Checked Proposal",
-      subtitle: "Hands-free, voice-led workflow rooted in real Indian needs",
+      subtitle: "Voice-enabled workflow with typed alternatives",
       category: "Workflow",
       content: (
         <div className="slide-body">
@@ -182,8 +180,8 @@ export function PitchDeck() {
               <span className="step-num">3</span>
               <h4>Spoken Teach-Back</h4>
               <p>
-                Audio read-back verifies the rate-vs-total comprehension before
-                proceeding.
+                Optional audio read-back and a prompt invite the user to review
+                the rate unit; comprehension is not verified.
               </p>
             </div>
             <div className="step-card">
@@ -208,17 +206,17 @@ export function PitchDeck() {
     },
     {
       number: "05",
-      title: "Frontier Innovations & Voice Defensibility",
-      tagline: "What Makes Zubaan Different & Defensible",
+      title: "Prototype Capabilities",
+      tagline: "Current interactions and their limits",
       subtitle:
-        "Solving the hardest contradictions in informal labor tech for India",
-      category: "Core Innovation",
+        "Features are implemented prototypes; outcomes are not validated",
+      category: "Product",
       content: (
         <div className="slide-body">
           <div className="slide-grid-3">
             <div className="feature-highlight-card">
               <div className="feature-icon-bubble">📱</div>
-              <h4>Optical QR Handoff & WhatsApp Dispatch</h4>
+              <h4>QR Handoff & WhatsApp Share</h4>
               <p>
                 QR links carry proposal terms; the digest detects changes but
                 does not authenticate the sender or record consent. WhatsApp
@@ -260,7 +258,7 @@ export function PitchDeck() {
     {
       number: "06",
       title: "Architecture & Dependencies",
-      tagline: "Keyless guest startup with explicit service fallbacks",
+      tagline: "Guest startup with explicit service fallbacks",
       subtitle: "Configured speech services remain optional for the guest path",
       category: "Engineering Architecture",
       content: (
@@ -278,17 +276,16 @@ export function PitchDeck() {
           </div>
           <div className="slide-grid-2">
             <div className="arch-detail-card">
-              <h4>🛡️ Zero Secret Key Guarantee</h4>
+              <h4>🛡️ Guest Startup</h4>
               <p>
-                The app starts with one command (`docker compose up`) without
-                any secret keys. When provider credentials are not set, Zubaan
-                browser speech support may be used as a fallback where
-                available. Availability and actual provider response must be
-                tested on the target device.
+                The guest workflow can start without speech-provider keys.
+                Configured credentials enable the private voice gateway; browser
+                speech support may be available as a fallback. Actual service
+                availability must be checked on the target device.
               </p>
             </div>
             <div className="arch-detail-card">
-              <h4>🔒 Local-First Storage & Offline Safety</h4>
+              <h4>🔒 Local-First Storage</h4>
               <p>
                 Records are stored inside the browser&apos;s local IndexedDB
                 with a 100-record cap. Terms review, QR generation, QR scanning,
@@ -303,8 +300,8 @@ export function PitchDeck() {
     {
       number: "07",
       title: "Trust Boundaries & Ethical Privacy",
-      tagline: "Privacy by Design for Vulnerable Workers",
-      subtitle: "Strict boundaries that prevent surveillance and exploitation",
+      tagline: "Product behavior and data boundaries",
+      subtitle: "Privacy properties and service limits are stated explicitly",
       category: "Privacy & Ethics",
       content: (
         <div className="slide-body">
@@ -312,30 +309,31 @@ export function PitchDeck() {
             <div className="trust-item">
               <span className="trust-icon">✓</span>
               <div>
-                <strong>Zero Cloud Storage Liability:</strong> No centralized
-                database of worker profiles, wages, or contracts.
+                <strong>Local guest records:</strong> This prototype stores
+                guest records in the browser, not in a Zubaan account database.
               </div>
             </div>
             <div className="trust-item">
               <span className="trust-icon">✓</span>
               <div>
-                <strong>No Unbounded LLM Hallucinations:</strong> Term
-                extraction uses deterministic AST parsers for numbers, dates,
-                and currency.
+                <strong>Bounded extraction:</strong> Term parsing uses
+                deterministic rules for supported numbers, dates, and currency;
+                unsupported or ambiguous input still needs review.
               </div>
             </div>
             <div className="trust-item">
               <span className="trust-icon">✓</span>
               <div>
-                <strong>Non-Custodial Non-Liability:</strong> Zubaan never
-                touches worker wages, holds escrows, or charges cuts.
+                <strong>Payment boundary:</strong> Zubaan does not hold money or
+                verify transfers; payment intents open a separate payment app.
               </div>
             </div>
             <div className="trust-item">
               <span className="trust-icon">✓</span>
               <div>
-                <strong>Explicit Voluntary Consent:</strong> Microphone access
-                requires explicit opt-in; audio is never retained by Zubaan.
+                <strong>Voice privacy:</strong> Microphone access requires
+                browser permission. Audio sent to a configured speech provider
+                may be processed there; Zubaan does not store recordings.
               </div>
             </div>
           </div>
@@ -352,28 +350,29 @@ export function PitchDeck() {
         <div className="slide-body">
           <div className="slide-metrics-row">
             <div className="metric-pill">
-              <strong>Test commands</strong>
-              <span>See current repository results</span>
+              <strong>Automated tests</strong>
+              <span>86 unit · 6 gateway · 26 Playwright passed locally</span>
             </div>
             <div className="metric-pill">
               <strong>Human checks</strong>
               <span>Live voice and field validation are pending</span>
             </div>
             <div className="metric-pill">
-              <strong>0 TypeScript Errors</strong>
-              <span>Strict mode + exactOptional</span>
+              <strong>TypeScript</strong>
+              <span>Typecheck passed locally</span>
             </div>
             <div className="metric-pill">
-              <strong>0 Lint Warnings</strong>
-              <span>ESLint zero-warnings pass</span>
+              <strong>ESLint</strong>
+              <span>Lint passed locally with zero warnings</span>
             </div>
           </div>
           <div className="verification-callout">
             <p>
-              <strong>Verified Runtime Environment:</strong> Pinned Node
-              24.13.0, npm 11.6.2, unprivileged Nginx container, hardened
-              Content Security Policy, and clean keyless Docker Compose startup
-              exposing port 8080.
+              <strong>Verification boundary:</strong> Local typecheck, lint,
+              unit, gateway, build, and Playwright checks passed on 30 Nov 2026.
+              GitHub Actions failed before executing job steps, so CI and
+              deployment are not verified. Live voice and field validation
+              remain pending.
             </p>
           </div>
         </div>
@@ -381,38 +380,38 @@ export function PitchDeck() {
     },
     {
       number: "09",
-      title: "Launch & Go-To-Market Plan",
-      tagline: "Hyperlocal Grassroots Distribution Across Tier-2/3 India",
-      subtitle: "Reaching India&apos;s workforce without expensive ad spend",
-      category: "Go-To-Market",
+      title: "Research Before Distribution",
+      tagline: "Validate safety and usefulness with intended users",
+      subtitle: "No partnerships, market fit, or rollout are established",
+      category: "Next Validation Work",
       content: (
         <div className="slide-body">
           <div className="gtm-timeline">
             <div className="gtm-phase">
-              <span className="phase-tag">Months 1–3</span>
-              <h4>Hardware & Paint Depot Hubs</h4>
+              <span className="phase-tag">Research phase 1</span>
+              <h4>Interview Intended Users</h4>
               <p>
-                Place tabletop QR tent cards at Asian Paints / Berger paint
-                dealers and hardware stores in Indore and Bhopal where
-                contractors pick up daily wage painters and laborers every
-                morning (<em>नाका / चौक</em>).
+                With appropriate safeguards, speak with workers and hirers in
+                one selected locality. Learn how they discuss work terms and
+                what privacy risks a shared proposal could create.
               </p>
             </div>
             <div className="gtm-phase">
-              <span className="phase-tag">Months 4–6</span>
-              <h4>Trade Associations & WhatsApp PWA</h4>
+              <span className="phase-tag">Research phase 2</span>
+              <h4>Run Usability Sessions</h4>
               <p>
-                Zero-install Progressive Web App (PWA) shared via WhatsApp
-                groups. Partner with local electrician, carpenter, and plumbing
-                guilds for community peer onboarding.
+                Test fictional terms, supported languages, accessibility, and
+                error recovery. Do not use real wages, identities, or work
+                agreements in prototype sessions.
               </p>
             </div>
             <div className="gtm-phase">
-              <span className="phase-tag">Months 7–12</span>
-              <h4>DPI & ONDC Expansion</h4>
+              <span className="phase-tag">After research</span>
+              <h4>Review Next Steps</h4>
               <p>
-                Integrate with ONDC Financial Services and explore UPI 123PAY
-                voice banking for feature-phone parity.
+                Assess whether further product work is justified. Any partner,
+                payment, distribution, or feature-phone integration needs
+                separate feasibility, privacy, security, and legal review.
               </p>
             </div>
           </div>
@@ -421,17 +420,16 @@ export function PitchDeck() {
     },
     {
       number: "10",
-      title: "The Vision for Bharat",
-      tagline: "India Runs on Voice. Zubaan Gives That Voice Dignity.",
-      subtitle: "Turning spoken promises into verified mutual trust",
+      title: "The Prototype Today",
+      tagline: "A starting point for clearer work-term conversations",
+      subtitle: "Making fictional work terms easier to review",
       category: "Conclusion",
       content: (
         <div className="slide-body final-slide">
           <blockquote className="vision-quote">
-            “India runs on voice, but lives on trust. When daily wage earners
-            speak their terms, verify them without intermediaries, and settle
-            advances via UPI, they gain dignity, transparency, and financial
-            safety.”
+            “Zubaan helps people inspect fictional work terms together. It is an
+            early prototype, not identity verification, a legal record, or
+            payment infrastructure.”
           </blockquote>
           <div className="vision-highlights">
             <div className="vision-badge">
@@ -446,7 +444,7 @@ export function PitchDeck() {
           </div>
           <div className="slide-cta-row">
             <a className="button-link primary" href="/app">
-              Try Zubaan Live Prototype
+              Open the Prototype
             </a>
             <button className="secondary" onClick={() => window.print()}>
               🖨️ Print / Save as PDF Deck

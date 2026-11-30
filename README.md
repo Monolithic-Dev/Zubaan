@@ -1,6 +1,6 @@
 # Zubaan
 
-**Agree on work and wages, in your own words.** Zubaan is a browser prototype for reviewing fictional daily-rate work terms in Hindi or English. It makes the daily rate, planned total, proposed advance and payment date easier to say back and inspect together.
+**Review work terms together.** Zubaan is a browser prototype for reviewing fictional daily-rate work terms in Hindi or English. It makes the daily rate, planned total, proposed advance and payment date easier to say back and inspect. It does not record acceptance, verify identity, establish a legal agreement, or confirm payment.
 
 [![CI](https://github.com/Monolithic-Dev/Zubaan/actions/workflows/ci.yml/badge.svg)](https://github.com/Monolithic-Dev/Zubaan/actions/workflows/ci.yml)
 [![Apache 2.0 license](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
@@ -23,7 +23,7 @@ The prototype supports these routes:
 | `/app/voice`          | Temporary speech studio for transcription and spoken text                    |
 | `/app/records`        | Records explicitly saved in this browser                                     |
 | `/app/records/:id`    | Record terms, revision history, verified export and confirmed local deletion |
-| `/app/verify`         | Cross-device QR handoff verification, SHA-256 digest check and teach-back     |
+| `/app/verify`         | Cross-device QR handoff verification, SHA-256 digest check and teach-back    |
 | `/app/settings`       | Local profile, language, motion preference and data reset                    |
 | `/app/settings/voice` | Browser voice diagnostics                                                    |
 | `/help`               | Product explanation and limits                                               |
@@ -67,9 +67,9 @@ The static health endpoint returns `ok`; it does not certify speech-provider or 
 
 ## Key capabilities
 
-- **Zero-Dependency Cross-Device QR Handoff:** Worker and hirer on separate smartphones can inspect and verify the exact immutable revision without a central database or login. Uses a pure-TypeScript QR code generator rendering inline SVGs and verifies SHA-256 cryptographic digests in the receiving browser (`/app/verify`).
-- **UPI Advance Payment Intent Generator:** Bridges agreed wage terms directly to India's UPI Digital Public Infrastructure. When an advance is agreed, Zubaan generates NPCI-compliant `upi://pay` deep links and scan-to-pay QR codes with strict non-custodial boundaries (zero platform fees or fund holding).
-- **Expanded Vernacular Terms Explainer:** Directly tackles informal labor information asymmetry through bilingual Hindi/English explanations (*Dihadi*, *Peshgi*, *Kharcha*, *Theka*, *Hisaab*, *Hafta*) with one-tap Hindi audio pronunciation via browser SpeechSynthesis.
+- **QR proposal transfer:** A pure-TypeScript QR generator transfers the proposal fields and a SHA-256 digest covering the terms and handoff metadata (`/app/verify`). The receiver can detect payload changes and save a local copy; the digest does not authenticate the sender, record consent, or prove a legal agreement. The URL contains the displayed names and work terms, so share it only with the intended recipient. Opening the web route may require network access.
+- **Optional UPI payment intent:** After a user manually enters a recipient VPA, Zubaan can generate a `upi://pay` link and QR for their payment app. Zubaan does not verify the recipient, charge terms, fees, eligibility, or whether a transfer completed. The proposal’s advance is not treated as paid.
+- **Expanded Vernacular Terms Explainer:** Directly tackles informal labor information asymmetry through bilingual Hindi/English explanations (_Dihadi_, _Peshgi_, _Kharcha_, _Theka_, _Hisaab_, _Hafta_) with one-tap Hindi audio pronunciation via browser SpeechSynthesis.
 
 Microphone capture requires explicit consent and a secure context such as localhost or HTTPS. It is user initiated, limited to 15 seconds and 5 MB, held in memory for one provider request, and not persisted by Zubaan. The voice studio keeps transcripts only in the current page; users can replay, copy or clear them. Transcripts in languages other than Hindi or English are not interpreted as agreement fields. The selected provider processes speech remotely; use fictional phrases only. Provider terms and account settings govern provider-side retention and processing. Recognition and synthesis can fail; use the visible terms and typed path when they do. Deepgram/Sarvam credentials remain server-side. See [the provider ADR](docs/architecture/ADR-VOICE-PROVIDERS.md).
 

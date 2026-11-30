@@ -64,7 +64,7 @@ export function formatWhatsAppAgreementMessage(
 
   if (verificationUrl) {
     lines.push(
-      `📱 *मोबाइल पर तुरंत पुष्टि करें (Verify on Mobile):*\n${verificationUrl}`,
+      `Open the proposal details (digest checks payload changes only):\n${verificationUrl}`,
     );
   }
 

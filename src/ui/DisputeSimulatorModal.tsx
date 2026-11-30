@@ -46,11 +46,11 @@ export function DisputeSimulatorModal({
             <span className="badge badge-neutral">Illustrative scenario</span>
           </div>
           <h2 id="dispute-sim-title">
-            विवाद निवारण सिमुलेटर (Dispute Prevention Demo)
+            Fictional terms comparison and arithmetic demo
           </h2>
           <p className="modal-subheading">
-            Explore a fictional example of how making a daily rate and planned
-            total explicit can help people discuss different interpretations.
+            Explore a made-up example of differing interpretations and inspect
+            the arithmetic. This demo does not predict or prevent disputes.
           </p>
         </header>
 
@@ -60,14 +60,14 @@ export function DisputeSimulatorModal({
             className={`tab-btn ${activeTab === "comparison" ? "active" : ""}`}
             onClick={() => setActiveTab("comparison")}
           >
-            ⚖️ Before vs After Zubaan
+            ⚖️ Fictional comparison
           </button>
           <button
             type="button"
             className={`tab-btn ${activeTab === "calculator" ? "active" : ""}`}
             onClick={() => setActiveTab("calculator")}
           >
-            🧮 Wage Risk Calculator
+            🧮 Illustrative calculator
           </button>
         </div>
 
@@ -76,7 +76,7 @@ export function DisputeSimulatorModal({
             <div className="comparison-col traditional-col">
               <div className="col-header danger">
                 <Icon name="help" size={18} />
-                <h3>बिना ज़ुबान (Verbal Chaos)</h3>
+                <h3>पहली व्याख्या (Example interpretation)</h3>
               </div>
               <div className="quote-box">
                 <em>"भैया, 700 रुपये में 4 दिन पुताई का काम कर देना।"</em>
@@ -85,22 +85,22 @@ export function DisputeSimulatorModal({
                 <li>
                   <span className="step-num">1</span>
                   <span>
-                    <strong>मिसकम्युनिकेशन:</strong> ठेकेदार ने ₹700 कुल समझा, कारीगर ने
-                    ₹700/दिन समझा।
+                    <strong>उदाहरण:</strong> एक व्यक्ति ₹700 को कुल रकम समझता है,
+                    दूसरा ₹700 प्रति दिन समझता है।
                   </span>
                 </li>
                 <li>
                   <span className="step-num">2</span>
                   <span>
-                    <strong>काम खत्म:</strong> कारीगर ने ₹2,800 मांगे, ठेकेदार ने ₹700
-                    थमाए।
+                    <strong>अंतर:</strong> 4 दिनों में ये व्याख्याएँ अलग-अलग planned
+                    totals देती हैं।
                   </span>
                 </li>
                 <li>
                   <span className="step-num">3</span>
                   <span className="loss-tag">
-                    <strong>₹2,100 का विवाद:</strong> झगड़ा, गाली-गलौज, और काम
-                    अधूरा।
+                    <strong>₹2,100 का गणितीय अंतर:</strong> यह उदाहरण है; वास्तविक
+                    विवाद या नुकसान का दावा नहीं।
                   </span>
                 </li>
               </ul>
@@ -112,7 +112,7 @@ export function DisputeSimulatorModal({
             <div className="comparison-col zubaan-col">
               <div className="col-header success">
                 <Icon name="check" size={18} />
-                <h3>ज़ुबान के साथ (Cognitive Voice)</h3>
+                <h3>समीक्षा के लिए स्पष्ट शब्द (Review aid)</h3>
               </div>
               <div className="quote-box zubaan-quote">
                 <em>"रमेश जी के साथ 4 दिन पुताई, ₹700 दिहाड़ी, ₹500 पेशगी।"</em>
@@ -121,15 +121,15 @@ export function DisputeSimulatorModal({
                 <li>
                   <span className="step-num">1</span>
                   <span>
-                    <strong>ध्वनि विश्लेषण:</strong> ज़ुबान ने दिहाड़ी (₹700) और दिन
-                    (4) को अलग-अलग समझा।
+                    <strong>उदाहरण terms:</strong> दैनिक दर (₹700) और दिनों की
+                    संख्या (4) अलग-अलग दिखाई जाती है।
                   </span>
                 </li>
                 <li>
                   <span className="step-num">2</span>
                   <span>
-                    <strong>टीच-बैक पुष्टि:</strong> दोनों को आवाज़ में सुनाया: "4 दिन
-                    का कुल ₹2,800 हुआ।"
+                    <strong>Review prompt:</strong> उपयोगकर्ता planned total सुन
+                    या पढ़ सकता है; समझ या सहमति सत्यापित नहीं होती।
                   </span>
                 </li>
                 <li>

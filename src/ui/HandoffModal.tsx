@@ -48,7 +48,7 @@ export function HandoffModal({
       const svg = generateQrSvg(url, {
         size: 240,
         margin: 3,
-        title: "Scan to verify agreement terms",
+        title: "Scan to review proposal terms",
       });
       setQrSvg(svg);
     })();
@@ -77,7 +77,7 @@ export function HandoffModal({
       <div className="glossary-modal-content handoff-modal-content">
         <header className="glossary-modal-header">
           <div>
-            <span className="source-chip">Air-Gapped Optical Handoff</span>
+            <span className="source-chip">QR Proposal Handoff</span>
             <h2 id="handoff-title">Scan on Another Phone (दूसरे फ़ोन पर दिखाएं)</h2>
           </div>
           <button

@@ -1,6 +1,6 @@
 /**
  * Zero-Dependency Cross-Device QR Handoff Codec & Verification Domain Logic.
- * Serializes immutable agreement terms into compact URL fragments for optical transfer,
+ * Serializes proposal terms into URL fragments for QR transfer,
  * and verifies cryptographic integrity on the receiving device.
  */
 
