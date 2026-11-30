@@ -9,9 +9,9 @@ test("vernacular glossary modal opens and displays bilingual labor terms", async
   page,
 }) => {
   await page.goto("/app");
-  // Click glossary button in header
+  // Open the header glossary utility.
   await page
-    .getByRole("button", { name: /शब्दावली/ })
+    .getByRole("button", { name: "Open Hindi and English glossary" })
     .first()
     .click();
 
