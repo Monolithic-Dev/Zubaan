@@ -47,7 +47,7 @@ describe("handoff codec and verification", () => {
     expect(decoded.value.terms.dailyRatePaise).toBe(70000);
     expect(decoded.value.revisionNo).toBe(1);
     expect(decoded.value.proposedBy).toBe("HIRER");
-    expect(decoded.value.termsDigest).toBe(payloadRes.value.termsDigest);
+    expect(decoded.value.payloadDigest).toBe(payloadRes.value.payloadDigest);
     expect(decoded.value.revisionDigest).toBe(
       "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
     );
@@ -99,6 +99,25 @@ describe("handoff codec and verification", () => {
     const proposerResult = await decodeHandoffUrl(invalidProposer, refDate);
     expect(proposerResult.ok).toBe(false);
     if (!proposerResult.ok) expect(proposerResult.code).toBe("INVALID_INPUT");
+  });
+
+  it("detects changes to valid proposer or revision metadata", async () => {
+    const payloadRes = await createHandoffPayload(sampleTerms, 1, "HIRER");
+    expect(payloadRes.ok).toBe(true);
+    if (!payloadRes.ok) return;
+
+    const url = encodeHandoffUrl(
+      "http://localhost:8080/app/verify",
+      payloadRes.value,
+    );
+    for (const tampered of [
+      url.replace("v=1", "v=2"),
+      url.replace("b=HIRER", "b=WORKER"),
+    ]) {
+      const result = await decodeHandoffUrl(tampered, refDate);
+      expect(result.ok).toBe(false);
+      if (!result.ok) expect(result.code).toBe("INTEGRITY_FAILED");
+    }
   });
 
   it("rejects creating payloads with invalid metadata", async () => {

@@ -61,7 +61,7 @@ test("cross-device verification route verifies SHA-256 digest, displays UPI adva
   await expect(
     page.getByText("Integrity check passed · source not authenticated"),
   ).toBeVisible();
-  await expect(page.getByText("Terms digest matches")).toBeVisible();
+  await expect(page.getByText("Handoff payload digest matches")).toBeVisible();
   await expect(page.getByText("painting for Raju")).toBeVisible();
 
   // No recipient is implicit in a shared proposal; no payment QR is generated.

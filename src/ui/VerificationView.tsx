@@ -109,7 +109,7 @@ export function VerificationView({ repo, onHome }: VerificationViewProps) {
             proposedBy: payload.proposedBy,
             source: "MANUAL",
             createdAt: new Date().toISOString(),
-            digest: payload.termsDigest,
+            digest: payload.payloadDigest,
           },
         ],
         decisions: [],
@@ -208,8 +208,8 @@ export function VerificationView({ repo, onHome }: VerificationViewProps) {
           <div className="crypto-badge">
             <Icon name="shield" size={16} />
             <span>
-              Terms digest matches:{" "}
-              <code>{payload.termsDigest.slice(0, 16)}...</code>
+              Handoff payload digest matches:{" "}
+              <code>{payload.payloadDigest.slice(0, 16)}...</code>
             </span>
           </div>
         </div>

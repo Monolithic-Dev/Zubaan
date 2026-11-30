@@ -12,7 +12,7 @@ export interface HandoffPayload {
   terms: Terms;
   revisionNo: number;
   proposedBy: Role;
-  termsDigest: string;
+  payloadDigest: string;
   revisionDigest?: string | undefined;
 }
 
@@ -35,7 +35,12 @@ export async function createHandoffPayload(
       retryable: false,
     };
   }
-  const digestRes = await hashCanonical(terms);
+  const digestRes = await hashCanonical({
+    terms,
+    revisionNo,
+    proposedBy,
+    revisionDigest: revisionDigest ?? null,
+  });
   if (!digestRes.ok) return digestRes;
 
   return {
@@ -44,7 +49,7 @@ export async function createHandoffPayload(
       terms,
       revisionNo,
       proposedBy,
-      termsDigest: digestRes.value,
+      payloadDigest: digestRes.value,
       revisionDigest,
     },
   };
@@ -69,7 +74,7 @@ export function encodeHandoffUrl(
   params.set("c", t.currency);
   params.set("v", String(payload.revisionNo));
   params.set("b", payload.proposedBy);
-  params.set("g", payload.termsDigest);
+  params.set("g", payload.payloadDigest);
   if (payload.revisionDigest) {
     params.set("rg", payload.revisionDigest);
   }
@@ -149,19 +154,6 @@ export async function decodeHandoffUrl(
       return validated;
     }
 
-    // Verify SHA-256 cryptographic digest of canonical terms
-    const recomputedDigestRes = await hashCanonical(validated.value);
-    if (!recomputedDigestRes.ok) return recomputedDigestRes;
-
-    if (recomputedDigestRes.value !== expectedTermsDigest) {
-      return {
-        ok: false,
-        code: "INTEGRITY_FAILED",
-        messageKey: "handoff.integrity_mismatch",
-        retryable: false,
-      };
-    }
-
     const revisionNo = Number(revisionNoRaw);
     if (
       !Number.isSafeInteger(revisionNo) ||
@@ -178,13 +170,30 @@ export async function decodeHandoffUrl(
     }
     const proposedBy: Role = proposedByRaw;
 
+    // Cover terms and all handoff metadata so changing proposer or revision is detected.
+    const recomputedDigestRes = await hashCanonical({
+      terms: validated.value,
+      revisionNo,
+      proposedBy,
+      revisionDigest: revisionDigest ?? null,
+    });
+    if (!recomputedDigestRes.ok) return recomputedDigestRes;
+    if (recomputedDigestRes.value !== expectedTermsDigest) {
+      return {
+        ok: false,
+        code: "INTEGRITY_FAILED",
+        messageKey: "handoff.integrity_mismatch",
+        retryable: false,
+      };
+    }
+
     return {
       ok: true,
       value: {
         terms: validated.value,
         revisionNo,
         proposedBy,
-        termsDigest: recomputedDigestRes.value,
+        payloadDigest: recomputedDigestRes.value,
         revisionDigest,
       },
     };

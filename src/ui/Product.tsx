@@ -11,6 +11,10 @@ import { Icon } from "./Icon";
 import { HandoffModal } from "./HandoffModal";
 import { UpiIntentCard } from "./UpiIntentCard";
 import { VernacularExplainerModal } from "./VernacularExplainerModal";
+import { DisputeSimulatorModal } from "./DisputeSimulatorModal";
+import { playEarcon } from "../utils/audioCues";
+import { BrowserAsrAdapter } from "../voice/browserAsr";
+import { browserRecognitionEnvironment } from "../voice/webSpeechTypes";
 
 const newId = () => {
   if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();
@@ -275,12 +279,35 @@ export function AgreementFlow({
   const [message, setMessage] = useState("");
   const [handoffOpen, setHandoffOpen] = useState(false);
   const [glossaryOpen, setGlossaryOpen] = useState(false);
+  const [disputeModalOpen, setDisputeModalOpen] = useState(false);
+  const [serverSttAvailable, setServerSttAvailable] = useState<boolean | null>(
+    null,
+  );
+  const [interimPhrase, setInterimPhrase] = useState("");
+  const browserAsrRef = useRef<BrowserAsrAdapter | null>(null);
   const [error, setError] = useState("");
   const [form, setForm] = useState<Partial<Terms>>({});
   const [answer, setAnswer] = useState("");
   const [ttsPlayedKey, setTtsPlayedKey] = useState<string | null>(null);
   const revisionKey = currentRevisionKey(state);
   const ttsPlayed = ttsPlayedKey === revisionKey;
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/voice/capabilities")
+      .then((r) => r.json())
+      .then((caps) => {
+        if (active && caps && typeof caps.stt === "object") {
+          setServerSttAvailable(Boolean(caps.stt[locale]));
+        }
+      })
+      .catch(() => {
+        if (active) setServerSttAvailable(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [locale]);
 
   const cancelReadback = () => {
     speakOperationRef.current += 1;
@@ -300,6 +327,9 @@ export function AgreementFlow({
     }
     transcribeAbortRef.current?.abort();
     transcribeAbortRef.current = null;
+    browserAsrRef.current?.abort();
+    browserAsrRef.current = null;
+    setInterimPhrase("");
     const recorder = recorderRef.current;
     recorderRef.current = null;
     if (recorder && recorder.state !== "inactive") recorder.stop();
@@ -467,12 +497,152 @@ export function AgreementFlow({
     setListening(true);
     void listenWithProvider(context, expected, captureRequest);
   };
+
+  const listenWithBrowserSpeech = (
+    context: TurnContext,
+    expected: "PROPOSAL" | "CHECK",
+    captureRequest: number,
+  ) => {
+    const env = browserRecognitionEnvironment();
+    if (!env.create) {
+      setListening(false);
+      setRecording(false);
+      setError(
+        "Microphone speech recognition is unavailable in this browser. Please type or use quick scenario presets.",
+      );
+      return;
+    }
+    playEarcon("mic_start");
+    setListening(true);
+    setRecording(true);
+    setInterimPhrase("");
+    setMessage(
+      "Listening directly in your browser (Zero-Key Mode)… Speak your terms clearly.",
+    );
+
+    const adapter = new BrowserAsrAdapter(env);
+    browserAsrRef.current = adapter;
+
+    adapter.start(context, (event) => {
+      if (captureRequest !== captureRequestRef.current) return;
+      if (event.type === "STARTED") {
+        setRecording(true);
+      } else if (event.type === "INTERIM") {
+        setInterimPhrase(event.text);
+      } else if (event.type === "FINAL") {
+        playEarcon("success");
+        setRecording(false);
+        setListening(false);
+        setInterimPhrase("");
+        const transcript = event.input.text.trim();
+        if (!transcript) return;
+        if (expected === "CHECK") {
+          const checked = controller.check(
+            extractAnswer(transcript, "LIVE_ASR"),
+            context,
+          );
+          setMessage(
+            checked.ok
+              ? "Daily rate and unit match this version. That check is separate from accepting it."
+              : "I could not confirm the daily amount and unit. Review the terms or type your answer.",
+          );
+          return;
+        }
+        const input = {
+          context,
+          text: transcript,
+          confidence: event.input.confidence,
+          isFinal: true,
+        };
+        const accepted = controller.submitVoice(input, context);
+        if (!accepted.ok) {
+          setError(
+            "This voice turn could not be applied. Try phrasing again or type the details.",
+          );
+          return;
+        }
+        setPhrase(input.text);
+        setPhraseSource("LIVE_ASR");
+        setForm((current) => ({
+          ...current,
+          ...(controller.snapshot()?.draft ?? {}),
+          rateUnit: "DAY",
+          currency: "INR",
+        }));
+        setMessage(
+          "Voice terms recognized live via browser speech recognition.",
+        );
+      } else if (event.type === "ERROR") {
+        if (event.code !== "ABORTED") {
+          playEarcon("warning");
+          setError(
+            `Browser speech recognition ended (${event.code}). You can type or use trade presets.`,
+          );
+        }
+        setRecording(false);
+        setListening(false);
+        setInterimPhrase("");
+      }
+    });
+  };
+
+  const handleAudioUpload = async (file: File) => {
+    if (file.size > 10 * 1024 * 1024) {
+      setError("Audio file exceeds the 10 MB limit.");
+      return;
+    }
+    setTranscribing(true);
+    setMessage("Transcribing uploaded voice note…");
+    try {
+      const response = await fetch("/api/voice/transcribe", {
+        method: "POST",
+        headers: {
+          "Content-Type": file.type || "audio/webm",
+          "X-Voice-Locale": locale,
+        },
+        body: file,
+      });
+      const data = (await response.json()) as {
+        transcript?: string;
+        message?: string;
+      };
+      if (!response.ok || !data.transcript?.trim()) {
+        throw new Error(data.message || "Could not transcribe audio file.");
+      }
+      playEarcon("success");
+      submitPhrase(data.transcript.trim(), "SAMPLE");
+      setMessage("Voice note transcribed successfully!");
+    } catch (err) {
+      playEarcon("warning");
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Failed to transcribe voice note. Please type or click a preset.",
+      );
+    } finally {
+      setTranscribing(false);
+    }
+  };
+
   const listenWithProvider = async (
     context: TurnContext,
     expected: "PROPOSAL" | "CHECK",
     captureRequest: number,
   ) => {
+    // Zero-Key Docker mode: if server STT is unconfigured, run native browser speech directly
+    if (
+      serverSttAvailable === false &&
+      browserRecognitionEnvironment().create
+    ) {
+      listenWithBrowserSpeech(context, expected, captureRequest);
+      return;
+    }
+
     if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
+      if (browserRecognitionEnvironment().create) {
+        listenWithBrowserSpeech(context, expected, captureRequest);
+        return;
+      }
       setListening(false);
       setError(
         "Microphone capture is unavailable here. Type your response or use the fictional sample.",
@@ -497,16 +667,20 @@ export function AgreementFlow({
         mimeType ? { mimeType } : undefined,
       );
       const chunks: BlobPart[] = [];
+      playEarcon("mic_start");
       setRecording(true);
       setMessage("Recording this turn (maximum 15 seconds)…");
       recorder.ondataavailable = (event) => {
         if (event.data.size) chunks.push(event.data);
       };
-      recorder.onerror = () =>
+      recorder.onerror = () => {
+        playEarcon("warning");
         setError(
           "Microphone capture failed. You can type your response instead.",
         );
+      };
       recorder.onstop = async () => {
+        playEarcon("mic_stop");
         if (autoStopRef.current !== null) {
           window.clearTimeout(autoStopRef.current);
           autoStopRef.current = null;
@@ -540,6 +714,19 @@ export function AgreementFlow({
             body: audio,
             signal: abortController.signal,
           });
+
+          // Zero-Key Fallback: if server STT has no API keys, fall back to browser speech recognition
+          if (
+            response.status === 503 &&
+            browserRecognitionEnvironment().create
+          ) {
+            setMessage(
+              "No cloud STT key found — switching to browser speech recognition…",
+            );
+            listenWithBrowserSpeech(context, expected, captureRequest);
+            return;
+          }
+
           const payload = (await response.json()) as {
             transcript?: string;
             message?: string;
@@ -571,6 +758,7 @@ export function AgreementFlow({
             throw new Error(
               "This voice turn could not be applied. Type the phrase instead.",
             );
+          playEarcon("success");
           setPhrase(input.text);
           setPhraseSource("LIVE_ASR");
           setForm((current) => ({
@@ -589,6 +777,7 @@ export function AgreementFlow({
           )
             return;
           setMessage("");
+          playEarcon("warning");
           setError(
             cause instanceof Error
               ? cause.message
@@ -614,6 +803,10 @@ export function AgreementFlow({
     } catch {
       stream?.getTracks().forEach((track) => track.stop());
       if (captureRequest === captureRequestRef.current) {
+        if (browserRecognitionEnvironment().create) {
+          listenWithBrowserSpeech(context, expected, captureRequest);
+          return;
+        }
         setListening(false);
         setError(
           "Microphone access was not granted. Type your response or use the fictional sample.",
@@ -802,7 +995,10 @@ export function AgreementFlow({
           ? "This browser has reached its 100-record limit. Export records you want to keep, then delete selected records from My agreements or clear all local records in Settings before saving another. You can also discard this unsaved conversation."
           : "The record was not saved. Your browser may be out of storage or the record is not ready.",
       );
-    else onSaved(controller.snapshot()?.recordId ?? "");
+    else {
+      playEarcon("success");
+      onSaved(controller.snapshot()?.recordId ?? "");
+    }
   };
   const current = state;
   const currentHasMicConsent =
@@ -1001,6 +1197,12 @@ export function AgreementFlow({
                   <span className="recording-status-pill">
                     🔴 Recording voice (Speak your terms clearly)…
                   </span>
+                  {interimPhrase && (
+                    <div className="interim-speech-preview">
+                      <span className="pulse-dot"></span>
+                      <em>&ldquo;{interimPhrase}&rdquo;</em>
+                    </div>
+                  )}
                 </div>
               )}
               <div className="sample-scenarios-box">
@@ -1047,6 +1249,30 @@ export function AgreementFlow({
                   >
                     🏪 किराना हेल्पर (₹500/दिन · 2 दिन)
                   </button>
+                  <button
+                    type="button"
+                    className="scenario-chip dispute-sim-trigger"
+                    onClick={() => setDisputeModalOpen(true)}
+                  >
+                    <Icon name="shield" size={14} /> ⚖️ विवाद निवारण डेमो
+                  </button>
+                  <label
+                    className="scenario-chip audio-upload-label"
+                    style={{ cursor: "pointer" }}
+                  >
+                    <Icon name="audio" size={14} /> 📁 वॉइस नोट अपलोड
+                    <input
+                      type="file"
+                      accept="audio/*"
+                      style={{ display: "none" }}
+                      disabled={listening || transcribing}
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) void handleAudioUpload(file);
+                        e.target.value = "";
+                      }}
+                    />
+                  </label>
                 </div>
               </div>
               <label htmlFor="proposal-phrase">Or type what was proposed</label>
@@ -1494,7 +1720,7 @@ export function AgreementFlow({
                   className="secondary"
                   onClick={() => setHandoffOpen(true)}
                 >
-                  📱 Share Verified QR with Hirer
+                  📱 Share Verified QR & WhatsApp with Hirer
                 </button>
               </div>
             </div>
@@ -1710,6 +1936,14 @@ export function AgreementFlow({
         isOpen={glossaryOpen}
         onClose={() => setGlossaryOpen(false)}
       />
+      {disputeModalOpen && (
+        <DisputeSimulatorModal
+          onClose={() => setDisputeModalOpen(false)}
+          onApplyPreset={(presetPhrase) => {
+            submitPhrase(presetPhrase, "SAMPLE");
+          }}
+        />
+      )}
     </section>
   );
 }
@@ -1977,7 +2211,7 @@ export function RecordDetail({
       </div>
       <div className="product-actions">
         <button className="primary" onClick={() => setHandoffOpen(true)}>
-          📱 Show QR to Worker / Hirer
+          📱 Show QR & WhatsApp to Worker / Hirer
         </button>
         <button onClick={() => void download()}>
           Export and verify record

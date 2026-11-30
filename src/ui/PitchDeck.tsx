@@ -97,8 +97,9 @@ export function PitchDeck() {
                   disputes before work begins.
                 </li>
                 <li>
-                  <strong>QR proposal transfer:</strong> a terms digest detects
-                  changes, but does not verify sender identity or consent.
+                  <strong>QR proposal transfer:</strong> a payload digest
+                  detects changes, but does not verify sender identity or
+                  consent.
                 </li>
               </ul>
             </div>
@@ -108,10 +109,10 @@ export function PitchDeck() {
     },
     {
       number: "03",
-      title: "Target Users & Market Size",
-      tagline: "Who It Is For & The Scale of Impact",
-      subtitle: "Serving the informal spine of India&apos;s trade economy",
-      category: "Market Opportunity",
+      title: "Intended Users & Discovery",
+      tagline: "A starting point for product research",
+      subtitle: "Personas are hypotheses, not validated research",
+      category: "Research Pending",
       content: (
         <div className="slide-body">
           <div className="slide-grid-2">
@@ -128,8 +129,7 @@ export function PitchDeck() {
                   dense forms.
                 </li>
                 <li>
-                  Needs proof of promised daily rate and recorded advance
-                  payments.
+                  May benefit from a readable local copy of proposed work terms.
                 </li>
               </ul>
             </div>
@@ -140,20 +140,18 @@ export function PitchDeck() {
                 hirers.
               </p>
               <ul>
-                <li>Hires 2 to 10 workers for recurring 2–14 day tasks.</li>
+                <li>May hire workers for short trade or service tasks.</li>
                 <li>
-                  Needs a dispute-free record without maintaining complex
-                  bookkeeping software.
+                  May benefit from a readable local copy of proposed work terms.
                 </li>
-                <li>Wants instant advance settlement via standard UPI apps.</li>
+                <li>May choose to use a payment app separately.</li>
               </ul>
             </div>
           </div>
           <div className="slide-callout-banner">
-            <strong>Initial Beachhead:</strong> 1.5M informal construction and
-            trade workers across Tier-2/3 economic hubs (Indore, Bhopal, Kanpur,
-            Coimbatore) where mobile UPI adoption is near 100% but verbal wage
-            disputes remain endemic.
+            <strong>Discovery hypothesis:</strong> interview workers and small
+            contractors in selected Tier-2/3 cities. Market size, UPI adoption,
+            and dispute prevalence have not been independently validated.
           </div>
         </div>
       ),
@@ -210,47 +208,49 @@ export function PitchDeck() {
     },
     {
       number: "05",
-      title: "The Three Frontier Innovations",
+      title: "Frontier Innovations & Voice Defensibility",
       tagline: "What Makes Zubaan Different & Defensible",
       subtitle:
-        "Solving the three hardest contradictions in informal labor tech",
+        "Solving the hardest contradictions in informal labor tech for India",
       category: "Core Innovation",
       content: (
         <div className="slide-body">
           <div className="slide-grid-3">
             <div className="feature-highlight-card">
               <div className="feature-icon-bubble">📱</div>
-              <h4>Zero-Dependency QR Handoff</h4>
+              <h4>Optical QR Handoff & WhatsApp Dispatch</h4>
               <p>
-                Transfers proposal terms in a QR link and checks that they match
-                a digest. It does not authenticate the sender or record consent.
+                QR links carry proposal terms; the digest detects changes but
+                does not authenticate the sender or record consent. WhatsApp
+                sharing opens the user's messaging app with a link; Zubaan does
+                not send or track messages.
               </p>
               <span className="feature-tag">
-                Pure TypeScript · SHA-256 verified
+                Pure TypeScript · SHA-256 · wa.me
               </span>
             </div>
             <div className="feature-highlight-card">
               <div className="feature-icon-bubble">⚡</div>
-              <h4>Non-Custodial UPI Rail</h4>
+              <h4>Optional UPI Intent & Local Audio Cues</h4>
               <p>
-                An optional `upi://pay` intent can be prepared after a user
-                enters a recipient VPA. The app cannot verify recipients or
-                payments.
+                A user-entered VPA creates an optional `upi://pay` intent; the
+                app cannot verify recipient or payment. Local Web Audio cues are
+                interface sounds, not payment confirmation.
               </p>
               <span className="feature-tag">
-                Direct Bank-to-Bank · NPCI Compliant
+                User initiated · payment unverified
               </span>
             </div>
             <div className="feature-highlight-card">
-              <div className="feature-icon-bubble">📚</div>
-              <h4>Vernacular Labor Scaffolding</h4>
+              <div className="feature-icon-bubble">⚖️</div>
+              <h4>Teach-Back & Term Clarity</h4>
               <p>
-                Curated bilingual informal labor dictionary (*Dihadi*, *Peshgi*,
-                *Kharcha*, *Theka*, *Hisaab*, *Hafta*) with one-tap Hindi audio
-                TTS.
+                Shows the difference between a daily rate and a planned total,
+                then asks the user to check their understanding. It cannot
+                prevent or measure disputes. Includes a bilingual glossary.
               </p>
               <span className="feature-tag">
-                Cognitive Inclusion · Web Speech Fallback
+                Prototype interaction · outcomes not measured
               </span>
             </div>
           </div>
@@ -260,9 +260,8 @@ export function PitchDeck() {
     {
       number: "06",
       title: "Architecture & Dependencies",
-      tagline: "Robust, Keyless Startup with Graceful Fallbacks",
-      subtitle:
-        "Engineered to never crash when APIs are costly, offline, or unavailable",
+      tagline: "Keyless guest startup with explicit service fallbacks",
+      subtitle: "Configured speech services remain optional for the guest path",
       category: "Engineering Architecture",
       content: (
         <div className="slide-body">
@@ -283,8 +282,9 @@ export function PitchDeck() {
               <p>
                 The app starts with one command (`docker compose up`) without
                 any secret keys. When provider credentials are not set, Zubaan
-                automatically falls back to browser Web Speech recognition and
-                local speech synthesis at ₹0 API cost.
+                browser speech support may be used as a fallback where
+                available. Availability and actual provider response must be
+                tested on the target device.
               </p>
             </div>
             <div className="arch-detail-card">
@@ -292,7 +292,8 @@ export function PitchDeck() {
               <p>
                 Records are stored inside the browser&apos;s local IndexedDB
                 with a 100-record cap. Terms review, QR generation, QR scanning,
-                and digest verification operate 100% offline.
+                and digest checks can run locally; opening a shared web link may
+                still require network access.
               </p>
             </div>
           </div>
@@ -344,19 +345,19 @@ export function PitchDeck() {
     {
       number: "08",
       title: "Technical Quality & Verification",
-      tagline: "Production-Grade Engineering Bar",
-      subtitle: "Automated test coverage and strict CI standards",
+      tagline: "Automated checks run locally on this prototype",
+      subtitle: "These checks do not substitute for CI or human validation",
       category: "Quality Evidence",
       content: (
         <div className="slide-body">
           <div className="slide-metrics-row">
             <div className="metric-pill">
-              <strong>78 Unit Tests</strong>
-              <span>100% Passing in Vitest</span>
+              <strong>Test commands</strong>
+              <span>See current repository results</span>
             </div>
             <div className="metric-pill">
-              <strong>6 Gateway Tests</strong>
-              <span>Node Test Runner</span>
+              <strong>Human checks</strong>
+              <span>Live voice and field validation are pending</span>
             </div>
             <div className="metric-pill">
               <strong>0 TypeScript Errors</strong>

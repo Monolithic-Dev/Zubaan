@@ -1,6 +1,13 @@
 import { expect, test } from "@playwright/test";
 
 async function installFakeMicrophone(page: import("@playwright/test").Page) {
+  await page.route("**/api/voice/capabilities", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ stt: { "en-IN": true, "hi-IN": true } }),
+    }),
+  );
   await page.addInitScript(() => {
     class FakeMediaRecorder {
       static isTypeSupported() {
