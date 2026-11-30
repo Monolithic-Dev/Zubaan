@@ -98,7 +98,7 @@ Some workers and contractors discuss work terms verbally or informally. This pro
 * **Automated Test Suite:**
   * **27 Vitest files / 86 unit tests** passed locally on 30 Nov 2026.
   * **6/6 Node voice gateway tests** passing.
-  * **26 Playwright tests** passed locally, including QR proposal review and speech studio.
+  * **27 Playwright tests** passed locally, including QR proposal review, speech studio, and the unavailable-gateway fallback.
   * GitHub Actions checks currently fail before running any steps; CI is not verified green. Live human voice and field validation remain pending.
 * **Code Quality & CI Readiness:**
   * TypeScript typecheck: 0 errors (`tsc --noEmit`).

@@ -85,10 +85,10 @@ export function Home({
       <section aria-labelledby="hero-title" className="hero">
         <div className="hero-copy">
           <p className="eyebrow">
-            <Icon name="sparkles" size={16} /> Make the promise clear
+            <Icon name="sparkles" size={16} /> Make the terms clear
           </p>
           <h1 id="hero-title">
-            A clear agreement starts with <em>a conversation.</em>
+            Clear work terms start with <em>a conversation.</em>
           </h1>
           <p className="hero-subtitle">
             Speak the work terms in your own words. Review the rate, days and
@@ -119,7 +119,7 @@ export function Home({
 
       <div aria-label="Product principles" className="principle-bar">
         <span>
-          <b>01</b> Say what was agreed
+          <b>01</b> State what was proposed
         </span>
         <span>
           <b>02</b> Check what each number means

@@ -160,6 +160,19 @@ test("studio remains within the viewport and readable in both themes", async ({
   }
 });
 
+test("studio explains an unreachable voice gateway instead of checking forever", async ({
+  page,
+}) => {
+  await page.route("**/api/voice/capabilities", (route) => route.abort());
+  await page.goto("/app/voice");
+  await expect(
+    page.getByText(/Could not reach the private voice service/),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: /Start recording/ }),
+  ).toBeDisabled();
+});
+
 test("landing page opens the separate multilingual voice studio", async ({
   page,
 }) => {

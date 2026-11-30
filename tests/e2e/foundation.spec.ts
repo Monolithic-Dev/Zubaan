@@ -8,7 +8,7 @@ test("mobile landing, persistent theme, and guest workspace", async ({
   await page.goto("/");
   await expect(
     page.getByRole("heading", {
-      name: /A clear agreement starts with a conversation/,
+      name: /Clear work terms start with a conversation/,
     }),
   ).toBeVisible();
   await expect(page.getByText("A fictional example")).toBeVisible();

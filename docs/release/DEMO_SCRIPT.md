@@ -1,19 +1,31 @@
-# Three-minute demo script (rehearsal plan only)
+# Three-minute product demo
 
-**Status:** Draft; no recording or successful live-voice rehearsal is claimed.
-**Target:** <=180 seconds.
-**Data:** Fictional names and terms only.
-**Setup:** Exact candidate build in branded desktop Chrome, two consenting participants, mic and speaker checked before recording.
+**Status:** Recording deferred until the app is deployed. This file is the approved capture plan; no final video is claimed.
+**Target duration:** 180 seconds (16:9, 1600 × 900).
+**Build:** Capture and record the deployed release identifier after deployment.
+**Planned data:** Fictional built-in sample only; no microphone capture, external speech request, real VPA, or payment.
 
-| Time | Show and say | Evidence shown |
-|---|---|---|
-| 0:00–0:20 | “Zubaan is an early browser prototype for reviewing fictional work terms. It does not verify identity, consent, legal effect, or payment.” | Landing page and prototype status |
-| 0:20–0:45 | If the configured voice path is available, speak a fictional Hindi phrase and show its detected source and transcript. If not, show the typed or labeled sample path. Play the *Dihadi* or *Peshgi* glossary pronunciation if supported. | Voice capability is device/provider dependent; fallback mode is labeled |
-| 0:45–1:15 | Review the fictional daily rate ₹700/day, planned total ₹2,100, and proposed advance ₹500. Ask the user to inspect the rate unit; do not claim that this verifies comprehension or prevents misunderstanding. | Visible term review; no acceptance or comprehension verification |
-| 1:15–1:55 | Show the proposal QR. Explain that its URL contains the visible work terms and that the digest detects payload changes but does not authenticate the sender or record the other participant’s consent. Scan it and save a local proposal copy only. | Local QR proposal transfer; digest integrity check only; no acceptance or identity verification |
-| 1:55–2:30 | Show the ₹500 advance as proposed, enter a recipient VPA only after independently confirming it, and demonstrate the optional `upi://pay` intent without claiming that a transfer occurred. | User-entered UPI intent only; recipient and payment are not verified |
-| 2:30–3:00 | Save the fictional proposal locally if desired. Explain that browser storage is device-local, provider speech is processed remotely when used, and the prototype has not been validated with field users. | Local guest persistence and disclosed service boundaries |
+Video: Pending deployment and final recording.
 
-## Stop conditions
+The timed narration is in [THREE_MINUTE_DEMO_VOICEOVER.md](THREE_MINUTE_DEMO_VOICEOVER.md). Its timecodes align with these screen segments:
 
-Stop if the product does not show a genuine live transcript/source, a term is silently wrong, either person declines, or the actual flow cannot finish in time. Do not substitute a sample in the live segment, splice a transcript, or script participant decisions. If live speech fails, the recording must either show that failure transparently or be rescheduled; a separate typed/sample demo must label that input mode clearly. Rehearse until the measured duration is <=180 seconds and compare the recording against the exact final candidate SHA.
+| Time | Screen capture |
+|---|---|
+| 0:00–0:20 | Landing page and product overview |
+| 0:20–0:40 | Labeled fictional sample in the new proposal flow |
+| 0:40–1:00 | Hindi read-back with daily rate, planned total, proposed advance, and due date |
+| 1:00–1:16 | Save choice and local record |
+| 1:16–1:33 | Record detail and blank recipient VPA field |
+| 1:33–1:49 | QR proposal handoff and digest disclosure |
+| 1:49–2:02 | Hindi/English glossary |
+| 2:02–2:26 | Local preferences and dark/light theme toggle |
+| 2:26–2:42 | Multilingual voice studio; verify the deployed configuration state before recording; no recording or transcription is performed |
+| 2:42–3:00 | Pitch deck overview |
+
+## Recording boundaries
+
+- The sample is clearly marked fictional and does not show live speech recognition.
+- The QR contains the sample terms. Its digest detects payload changes but does not authenticate a sender or establish consent.
+- The UPI card is shown with its recipient field blank. No real VPA is entered and no payment intent is opened.
+- The voice studio reports server configuration only; keys, account access, and speech quality are not verified. No provider speech request is made during the planned walkthrough.
+- Do not describe the sample, review button, QR digest, or local save as identity verification, consent, legal agreement, proof of payment, or a measured reduction in disputes.

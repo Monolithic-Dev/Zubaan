@@ -126,7 +126,7 @@ npm run dev
 
 Open <http://127.0.0.1:5173> for development. The production preview runs on port 4173 after `npm run build`.
 
-To use configured speech providers during Vite development, run `npm run dev:voice` in a second terminal. Copy `.env.example` to `.env` and set the provider keys; the Vite proxy sends `/api/voice` to the local gateway.
+To use configured speech providers during Vite development, run `npm run dev:voice` in a second terminal. Copy `.env.example` to `.env` and set the provider keys; the Vite proxy sends `/api/voice` to the local gateway at `127.0.0.1:8081` by default. If that port is occupied, set `ZUBAAN_VOICE_PORT` for the gateway process and `ZUBAAN_VOICE_GATEWAY_URL` for Vite to the same alternate local port. The gateway URL is only used by the development server and is not exposed to the browser.
 
 | Command                  | Check                                                       |
 | ------------------------ | ----------------------------------------------------------- |

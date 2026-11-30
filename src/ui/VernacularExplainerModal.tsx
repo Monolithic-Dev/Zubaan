@@ -95,7 +95,7 @@ export function VernacularExplainerModal({
         <header className="glossary-modal-header">
           <div>
             <span className="source-chip">
-              शब्दावली · Vernacular Cognitive Scaffolding
+              शब्दावली · Hindi and English work-term glossary
             </span>
             <h2 id="glossary-title">Vernacular Labor Terms (कामकाजी शब्दकोश)</h2>
           </div>
@@ -109,9 +109,9 @@ export function VernacularExplainerModal({
         </header>
 
         <p className="glossary-intro">
-          Informal wage agreements often fail because of colloquial
-          misunderstandings between daily rates, total project contracts, and
-          advances. Understand each term clearly in Hindi and English:
+          Review common work terms in Hindi and English. Examples are
+          illustrative; this glossary does not establish agreement, payment, or
+          understanding.
         </p>
 
         <div className="glossary-search-bar">
@@ -166,13 +166,13 @@ export function VernacularExplainerModal({
             </section>
 
             <section className="term-section example-box">
-              <h4>उदाहरण (Real-world Example):</h4>
+              <h4>उदाहरण (Illustrative Example):</h4>
               <p className="ex-hi">📌 {activeTerm.example.hi}</p>
               <p className="ex-en">📌 {activeTerm.example.en}</p>
             </section>
 
             <section className="term-section caution-box">
-              <h4>⚠️ आम गलतफहमी (Common Pitfall to Avoid):</h4>
+              <h4>समीक्षा के लिए प्रश्न (Questions to Review):</h4>
               <p className="caution-hi">{activeTerm.commonConfusion.hi}</p>
               <p className="caution-en">{activeTerm.commonConfusion.en}</p>
             </section>
