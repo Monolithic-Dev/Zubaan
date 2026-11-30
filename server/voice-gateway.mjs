@@ -5,7 +5,7 @@ import {
   speechLanguages,
 } from "./speech-languages.mjs";
 
-const port = Number(process.env.PORT || 8081);
+const port = Number(process.env.ZUBAAN_VOICE_PORT || process.env.PORT || 8081);
 const DEEPGRAM_API_KEY = process.env.DEEPGRAM_API_KEY || "";
 const SARVAM_API_KEY = process.env.SARVAM_API_KEY || "";
 const MAX_AUDIO_BYTES = 5 * 1024 * 1024;

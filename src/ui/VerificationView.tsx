@@ -18,7 +18,6 @@ export function VerificationView({ repo, onHome }: VerificationViewProps) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [payload, setPayload] = useState<HandoffPayload | null>(null);
-  const [userRole, setUserRole] = useState<"WORKER" | "HIRER">("WORKER");
   const [teachBackAnswer, setTeachBackAnswer] = useState<string>("");
   const [teachBackVerified, setTeachBackVerified] = useState(false);
   const [savedSuccess, setSavedSuccess] = useState(false);
@@ -47,7 +46,6 @@ export function VerificationView({ repo, onHome }: VerificationViewProps) {
       } else {
         setPayload(res.value);
         // Default role to opposite of who proposed it
-        setUserRole(res.value.proposedBy === "HIRER" ? "WORKER" : "HIRER");
       }
     })();
   }, []);
@@ -75,11 +73,6 @@ export function VerificationView({ repo, onHome }: VerificationViewProps) {
 
       const recId = globalThis.crypto?.randomUUID?.() ?? `rec-${Date.now()}`;
       const revId = globalThis.crypto?.randomUUID?.() ?? `rev-${Date.now()}`;
-      const decId = globalThis.crypto?.randomUUID?.() ?? `dec-${Date.now()}`;
-      const turnId = globalThis.crypto?.randomUUID?.() ?? `turn-${Date.now()}`;
-      const sessId = globalThis.crypto?.randomUUID?.() ?? `sess-${Date.now()}`;
-      const consentId =
-        globalThis.crypto?.randomUUID?.() ?? `consent-${Date.now()}`;
       const cmdId = globalThis.crypto?.randomUUID?.() ?? `cmd-${Date.now()}`;
 
       const recordCandidate: RecordCandidate = {
@@ -116,33 +109,14 @@ export function VerificationView({ repo, onHome }: VerificationViewProps) {
             proposedBy: payload.proposedBy,
             source: "MANUAL",
             createdAt: new Date().toISOString(),
-            digest: payload.termsDigest,
+            digest: payload.payloadDigest,
           },
         ],
-        decisions: [
-          {
-            decisionId: decId,
-            revisionId: revId,
-            revisionDigest: payload.termsDigest,
-            role: userRole,
-            turnId,
-            sessionId: sessId,
-            outcome: "ACCEPT",
-            check: "MATCH",
-            checkKey: "RATE_UNIT",
-            source: "MANUAL",
-            locale: "hi-IN",
-            readbackId: null,
-            readbackMode: "TEXT",
-            checkSource: "MANUAL",
-            sharedConsentId: consentId,
-            createdAt: new Date().toISOString(),
-          },
-        ],
+        decisions: [],
         consents: [],
         personalConfirmedRevisionId: null,
         personalReviews: [],
-        sharedReviewedRevisionId: revId,
+        sharedReviewedRevisionId: null,
         ledgerEvents: [],
         eventReviews: [],
       };
@@ -207,11 +181,11 @@ export function VerificationView({ repo, onHome }: VerificationViewProps) {
           </button>
           <p className="eyebrow">
             <span className="guest-pill success">
-              <Icon name="check" size={14} /> Cryptographically Verified
-              Revision
+              <Icon name="check" size={14} /> Integrity check passed · source
+              not authenticated
             </span>
           </p>
-          <h1>Inspect & Confirm Terms</h1>
+          <h1>Inspect the shared proposal</h1>
         </div>
         <button
           className="secondary glossary-shortcut-btn"
@@ -234,8 +208,8 @@ export function VerificationView({ repo, onHome }: VerificationViewProps) {
           <div className="crypto-badge">
             <Icon name="shield" size={16} />
             <span>
-              SHA-256 Verified:{" "}
-              <code>{payload.termsDigest.slice(0, 16)}...</code>
+              Handoff payload digest matches:{" "}
+              <code>{payload.payloadDigest.slice(0, 16)}...</code>
             </span>
           </div>
         </div>
@@ -300,8 +274,10 @@ export function VerificationView({ repo, onHome }: VerificationViewProps) {
 
       {/* Comprehension Teach-back Scaffolding */}
       <div className="product-card teachback-card">
-        <span className="source-chip">Cognitive Safety Check · आपसी समझ</span>
-        <h3>Confirm Your Understanding Before Accepting:</h3>
+        <span className="source-chip">
+          Understanding check — not an acceptance
+        </span>
+        <h3>Check what the daily rate means</h3>
         <p className="lead">
           Does <strong>{money(terms.dailyRatePaise)}</strong> represent the rate
           for <em>one single day</em> or the{" "}
@@ -340,43 +316,34 @@ export function VerificationView({ repo, onHome }: VerificationViewProps) {
 
         {teachBackAnswer === "TOTAL" && (
           <p className="input-hint error">
-            ⚠️ Incorrect: {money(terms.dailyRatePaise)} is the rate per day. The
+            Incorrect: {money(terms.dailyRatePaise)} is the rate per day. The
             planned total for {terms.plannedDays} days is{" "}
             {money(plannedTotalPaise)}.
           </p>
         )}
         {teachBackVerified && (
           <p className="input-hint success">
-            ✓ Correct! {money(terms.dailyRatePaise)} is for 1 day. Total
-            planned: {money(plannedTotalPaise)}.
+            Correct: {money(terms.dailyRatePaise)} is for 1 day. Total planned:{" "}
+            {money(plannedTotalPaise)}.
           </p>
         )}
       </div>
 
-      {/* Role and Save confirmation */}
+      {/* A received copy records no decision or consent. */}
       <div className="product-card role-save-card">
-        <h3>Save Verified Copy on Your Phone:</h3>
-        <div className="role-selection">
-          <span>I am confirming as:</span>
-          <button
-            className={`role-btn ${userRole === "WORKER" ? "active" : ""}`}
-            onClick={() => setUserRole("WORKER")}
-          >
-            Worker ({terms.workerAlias})
-          </button>
-          <button
-            className={`role-btn ${userRole === "HIRER" ? "active" : ""}`}
-            onClick={() => setUserRole("HIRER")}
-          >
-            Hirer ({terms.hirerAlias})
-          </button>
-        </div>
+        <h3>Save a local copy for your review</h3>
+        <p>
+          This device can save the verified proposal. Saving does not accept
+          terms, confirm identity, or record that an advance was paid.
+        </p>
 
         <div className="save-actions">
           {savedSuccess ? (
             <div className="success-banner">
               <Icon name="check" size={18} />
-              <span>Agreement saved to your phone&apos;s local storage!</span>
+              <span>
+                Proposal copy saved to this device. No acceptance was recorded.
+              </span>
               <a className="button-link primary" href="/app/records">
                 View My Agreements
               </a>
@@ -387,7 +354,7 @@ export function VerificationView({ repo, onHome }: VerificationViewProps) {
               disabled={!teachBackVerified || saving}
               onClick={() => void handleSaveToDevice()}
             >
-              {saving ? "Saving..." : "Accept & Save to My Phone"}
+              {saving ? "Saving..." : "Save proposal to this device"}
             </button>
           )}
         </div>

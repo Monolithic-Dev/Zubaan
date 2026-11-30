@@ -5,7 +5,7 @@ test("home feature cards stay readable and contained across responsive breakpoin
 }) => {
   await page.goto("/");
   const heroHeading = page.getByRole("heading", {
-    name: /A clear agreement starts with a conversation\./,
+    name: /Clear work terms start with a conversation\./,
   });
   const heroAction = page.locator(".hero-copy").getByRole("button", {
     name: "Start a work agreement",

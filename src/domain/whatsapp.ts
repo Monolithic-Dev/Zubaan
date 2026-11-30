@@ -1,7 +1,6 @@
 /**
- * WhatsApp Dispatch Generator for Informal Labor Agreements.
- * Generates bilingual formatted WhatsApp messages and intent URIs
- * for instant one-click sharing between contractors and workers.
+ * Builds a user-mediated WhatsApp share link for a work-terms proposal.
+ * Zubaan does not send the message or record acceptance or payment.
  */
 
 import type { Terms } from "./types";
@@ -25,13 +24,12 @@ export function formatWhatsAppAgreementMessage(
     (terms.dailyRatePaise * terms.plannedDays) / 100,
   );
   const advanceRupees = Math.round((terms.proposedAdvancePaise ?? 0) / 100);
-  const balanceRupees = Math.max(0, totalRupees - advanceRupees);
 
   const displayWorker = workerName || terms.workerAlias;
   const displayContractor = contractorName || terms.hirerAlias;
 
   const lines: string[] = [
-    `🤝 *ज़ुबान काम समझौता (Zubaan Work Agreement)*`,
+    `*Zubaan work-terms proposal*`,
     `━━━━━━━━━━━━━━━━━━━━`,
   ];
 
@@ -52,8 +50,7 @@ export function formatWhatsAppAgreementMessage(
   lines.push(`💵 *कुल रकम / Total:* ₹${totalRupees}`);
 
   if (advanceRupees > 0) {
-    lines.push(`💳 *पेशगी / Advance Paid:* ₹${advanceRupees}`);
-    lines.push(`⏳ *बाकी / Balance Due:* ₹${balanceRupees}`);
+    lines.push(`*Proposed advance (not confirmed as paid):* ₹${advanceRupees}`);
   }
 
   if (revisionDigest) {
@@ -62,14 +59,18 @@ export function formatWhatsAppAgreementMessage(
 
   lines.push(`━━━━━━━━━━━━━━━━━━━━`);
   lines.push(
-    `✨ *यह समझौता ज़ुबान ऐप पर आवाज़ से तय किया गया है।* (Recorded by voice)`,
+    `Proposal only. This message records no acceptance, identity, or payment.`,
   );
 
   if (verificationUrl) {
     lines.push(
-      `📱 *मोबाइल पर तुरंत पुष्टि करें (Verify on Mobile):*\n${verificationUrl}`,
+      `Open the proposal details (digest checks payload changes only):\n${verificationUrl}`,
     );
   }
+
+  lines.push(
+    "A matching SHA-256 digest detects changes only; it does not authenticate the sender.",
+  );
 
   return lines.join("\n");
 }

@@ -1,6 +1,6 @@
 /**
  * Zero-Dependency Cross-Device QR Handoff Codec & Verification Domain Logic.
- * Serializes immutable agreement terms into compact URL fragments for optical transfer,
+ * Serializes proposal terms into URL fragments for QR transfer,
  * and verifies cryptographic integrity on the receiving device.
  */
 
@@ -12,7 +12,7 @@ export interface HandoffPayload {
   terms: Terms;
   revisionNo: number;
   proposedBy: Role;
-  termsDigest: string;
+  payloadDigest: string;
   revisionDigest?: string | undefined;
 }
 
@@ -22,7 +22,25 @@ export async function createHandoffPayload(
   proposedBy: Role,
   revisionDigest?: string,
 ): Promise<Result<HandoffPayload>> {
-  const digestRes = await hashCanonical(terms);
+  if (
+    !Number.isSafeInteger(revisionNo) ||
+    revisionNo < 1 ||
+    (proposedBy !== "WORKER" && proposedBy !== "HIRER") ||
+    (revisionDigest !== undefined && !/^[a-f0-9]{64}$/i.test(revisionDigest))
+  ) {
+    return {
+      ok: false,
+      code: "INVALID_INPUT",
+      messageKey: "handoff.invalid_metadata",
+      retryable: false,
+    };
+  }
+  const digestRes = await hashCanonical({
+    terms,
+    revisionNo,
+    proposedBy,
+    revisionDigest: revisionDigest ?? null,
+  });
   if (!digestRes.ok) return digestRes;
 
   return {
@@ -31,7 +49,7 @@ export async function createHandoffPayload(
       terms,
       revisionNo,
       proposedBy,
-      termsDigest: digestRes.value,
+      payloadDigest: digestRes.value,
       revisionDigest,
     },
   };
@@ -56,7 +74,7 @@ export function encodeHandoffUrl(
   params.set("c", t.currency);
   params.set("v", String(payload.revisionNo));
   params.set("b", payload.proposedBy);
-  params.set("g", payload.termsDigest);
+  params.set("g", payload.payloadDigest);
   if (payload.revisionDigest) {
     params.set("rg", payload.revisionDigest);
   }
@@ -103,7 +121,12 @@ export async function decodeHandoffUrl(
       !plannedDaysRaw ||
       !dailyRatePaiseRaw ||
       !paymentDueDate ||
-      !expectedTermsDigest
+      !expectedTermsDigest ||
+      !revisionNoRaw ||
+      !proposedByRaw ||
+      !rateUnit ||
+      !currency ||
+      proposedAdvancePaiseRaw === null
     ) {
       return {
         ok: false,
@@ -120,10 +143,10 @@ export async function decodeHandoffUrl(
       startDate,
       plannedDays: Number(plannedDaysRaw),
       dailyRatePaise: Number(dailyRatePaiseRaw),
-      rateUnit: rateUnit || "DAY",
-      proposedAdvancePaise: Number(proposedAdvancePaiseRaw || 0),
+      rateUnit,
+      proposedAdvancePaise: Number(proposedAdvancePaiseRaw),
       paymentDueDate,
-      currency: currency || "INR",
+      currency,
     };
 
     const validated = validateTerms(unvalidatedTerms, referenceDate);
@@ -131,10 +154,30 @@ export async function decodeHandoffUrl(
       return validated;
     }
 
-    // Verify SHA-256 cryptographic digest of canonical terms
-    const recomputedDigestRes = await hashCanonical(validated.value);
-    if (!recomputedDigestRes.ok) return recomputedDigestRes;
+    const revisionNo = Number(revisionNoRaw);
+    if (
+      !Number.isSafeInteger(revisionNo) ||
+      revisionNo < 1 ||
+      (proposedByRaw !== "WORKER" && proposedByRaw !== "HIRER") ||
+      (revisionDigest !== undefined && !/^[a-f0-9]{64}$/i.test(revisionDigest))
+    ) {
+      return {
+        ok: false,
+        code: "INVALID_INPUT",
+        messageKey: "handoff.invalid_metadata",
+        retryable: false,
+      };
+    }
+    const proposedBy: Role = proposedByRaw;
 
+    // Cover terms and all handoff metadata so changing proposer or revision is detected.
+    const recomputedDigestRes = await hashCanonical({
+      terms: validated.value,
+      revisionNo,
+      proposedBy,
+      revisionDigest: revisionDigest ?? null,
+    });
+    if (!recomputedDigestRes.ok) return recomputedDigestRes;
     if (recomputedDigestRes.value !== expectedTermsDigest) {
       return {
         ok: false,
@@ -144,19 +187,13 @@ export async function decodeHandoffUrl(
       };
     }
 
-    const revisionNo = Number(revisionNoRaw) || 1;
-    const proposedBy: Role =
-      proposedByRaw === "WORKER" || proposedByRaw === "HIRER"
-        ? proposedByRaw
-        : "HIRER";
-
     return {
       ok: true,
       value: {
         terms: validated.value,
         revisionNo,
         proposedBy,
-        termsDigest: recomputedDigestRes.value,
+        payloadDigest: recomputedDigestRes.value,
         revisionDigest,
       },
     };

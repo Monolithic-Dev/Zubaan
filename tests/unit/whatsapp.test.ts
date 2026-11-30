@@ -29,14 +29,18 @@ describe("WhatsApp Agreement Dispatcher", () => {
       verificationUrl: "https://zubaan.app/app/verify#w=payload",
     });
 
-    expect(text).toContain("ज़ुबान काम समझौता");
+    expect(text).toContain("Zubaan work-terms proposal");
     expect(text).toContain("Ramesh Kumar");
     expect(text).toContain("Suresh Sharma");
     expect(text).toContain("4 दिन");
     expect(text).toContain("₹700/दिन");
     expect(text).toContain("₹2800"); // 700 * 4
     expect(text).toContain("₹500"); // Advance
-    expect(text).toContain("₹2300"); // Balance
+    expect(text).toContain("Proposed advance (not confirmed as paid)");
+    expect(text).toContain("Proposal only. This message records no acceptance");
+    expect(text).not.toContain("Advance Paid");
+    expect(text).not.toContain("Balance Due");
+    expect(text).toContain("does not authenticate the sender");
     expect(text).toContain("e3b0c44298fc");
     expect(text).toContain("https://zubaan.app/app/verify#w=payload");
   });
@@ -53,7 +57,7 @@ describe("WhatsApp Agreement Dispatcher", () => {
     expect(url).toContain("https://api.whatsapp.com/send?");
     expect(url).toContain("phone=%2B919876543210");
     expect(url).toContain("text=");
-    expect(decodeURIComponent(url)).toContain("ज़ुबान काम समझौता");
+    expect(decodeURIComponent(url)).toContain("Zubaan work-terms proposal");
   });
 
   it("handles missing advance gracefully", () => {
@@ -66,7 +70,7 @@ describe("WhatsApp Agreement Dispatcher", () => {
       terms: termsWithoutAdvance,
     });
 
-    expect(text).not.toContain("पेशगी");
+    expect(text).not.toContain("Proposed advance");
     expect(text).toContain("₹2800");
   });
 });

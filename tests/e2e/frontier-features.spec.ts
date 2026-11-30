@@ -18,7 +18,9 @@ test("vernacular glossary modal opens and displays bilingual labor terms", async
   await expect(
     page.getByRole("heading", { name: /Vernacular Labor Terms/ }),
   ).toBeVisible();
-  await expect(page.getByText("दिहाड़ी / रोज़")).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "दिहाड़ी / रोज़" }),
+  ).toBeVisible();
   await expect(page.getByText("Peshgi / Bayana")).toBeVisible();
 
   // Close glossary
@@ -31,6 +33,7 @@ test("vernacular glossary modal opens and displays bilingual labor terms", async
 test("cross-device verification route verifies SHA-256 digest, displays UPI advance card, and saves record", async ({
   page,
 }) => {
+  await page.goto("/app");
   const sampleTerms: Terms = {
     workerAlias: "Raju",
     hirerAlias: "Suresh",
@@ -49,26 +52,30 @@ test("cross-device verification route verifies SHA-256 digest, displays UPI adva
   if (!payload.ok) return;
 
   const url = encodeHandoffUrl(
-    "http://localhost:5173/app/verify",
+    new URL("/app/verify", page.url()).toString(),
     payload.value,
   );
   await page.goto(url);
 
   // Check verified badge
   await expect(
-    page.getByText("Cryptographically Verified Revision"),
+    page.getByText("Integrity check passed · source not authenticated"),
   ).toBeVisible();
-  await expect(page.getByText("SHA-256 Verified")).toBeVisible();
+  await expect(page.getByText("Handoff payload digest matches")).toBeVisible();
   await expect(page.getByText("painting for Raju")).toBeVisible();
 
-  // Check UPI Advance card rendered
-  await expect(page.getByText("UPI Advance Intent")).toBeVisible();
-  await expect(page.getByText("Pay ₹500 Advance")).toBeVisible();
+  // No recipient is implicit in a shared proposal; no payment QR is generated.
+  await expect(page.getByText("Optional UPI payment intent")).toBeVisible();
+  await expect(page.locator(".qr-svg-wrapper svg")).toHaveCount(0);
+  await expect(page.getByLabel("Worker UPI ID (VPA):")).toHaveValue("");
+  await page.getByLabel("Worker UPI ID (VPA):").fill("raju@okaxis");
   await expect(page.locator(".qr-svg-wrapper svg")).toBeVisible();
-
+  await expect(
+    page.getByRole("link", { name: /Open in UPI App/ }),
+  ).toHaveAttribute("href", /^upi:\/\/pay\?/);
   // Check teach-back check
   const saveBtn = page.getByRole("button", {
-    name: "Accept & Save to My Phone",
+    name: "Save proposal to this device",
   });
   await expect(saveBtn).toBeDisabled();
 
@@ -78,16 +85,40 @@ test("cross-device verification route verifies SHA-256 digest, displays UPI adva
   await expect(saveBtn).toBeDisabled();
 
   // Select correct answer
-  await page.getByText("Rate for one single day").click();
-  await expect(page.getByText(/Correct!/)).toBeVisible();
+  await page.getByRole("radio", { name: /Rate for one single day/ }).check();
+  await expect(page.getByText(/Correct:/)).toBeVisible();
   await expect(saveBtn).toBeEnabled();
 
   // Save to device
   await saveBtn.click();
   await expect(
-    page.getByText("Agreement saved to your phone's local storage!"),
+    page.getByText(
+      "Proposal copy saved to this device. No acceptance was recorded.",
+    ),
   ).toBeVisible();
   await expect(
     page.getByRole("link", { name: "View My Agreements" }),
   ).toBeVisible();
+  const savedRecord = await page.evaluate(async () => {
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      const request = indexedDB.open("zubaan-demo", 1);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    const records = await new Promise<unknown[]>((resolve, reject) => {
+      const request = db
+        .transaction("records", "readonly")
+        .objectStore("records")
+        .getAll();
+      request.onsuccess = () => resolve(request.result as unknown[]);
+      request.onerror = () => reject(request.error);
+    });
+    db.close();
+    return records[0] as {
+      decisions: unknown[];
+      sharedReviewedRevisionId: string | null;
+    };
+  });
+  expect(savedRecord.decisions).toEqual([]);
+  expect(savedRecord.sharedReviewedRevisionId).toBeNull();
 });

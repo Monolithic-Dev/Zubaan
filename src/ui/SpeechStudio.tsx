@@ -19,6 +19,9 @@ export function SpeechStudio() {
   const [capabilities, setCapabilities] = useState<
     Map<string, LanguageCapability>
   >(() => new Map());
+  const [capabilityStatus, setCapabilityStatus] = useState<
+    "loading" | "ready" | "unavailable"
+  >("loading");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const requestRef = useRef(0);
@@ -36,19 +39,28 @@ export function SpeechStudio() {
   useEffect(() => {
     const controller = new AbortController();
     void fetch("/api/voice/capabilities", { signal: controller.signal })
-      .then((response) => (response.ok ? response.json() : null))
-      .then((payload) => {
-        if (payload?.languages)
-          setCapabilities(
-            new Map(
-              payload.languages.map((language: LanguageCapability) => [
-                language.code,
-                language,
-              ]),
-            ),
-          );
+      .then((response) => {
+        if (!response.ok) throw new Error("Capability request failed");
+        return response.json();
       })
-      .catch(() => {});
+      .then((payload) => {
+        if (!Array.isArray(payload?.languages))
+          throw new Error("Capability response was invalid");
+        setCapabilities(
+          new Map(
+            payload.languages.map((language: LanguageCapability) => [
+              language.code,
+              language,
+            ]),
+          ),
+        );
+        setCapabilityStatus("ready");
+      })
+      .catch(() => {
+        if (controller.signal.aborted) return;
+        setCapabilities(new Map());
+        setCapabilityStatus("unavailable");
+      });
     return () => controller.abort();
   }, []);
 
@@ -311,9 +323,13 @@ export function SpeechStudio() {
               ? locale === "en-IN"
                 ? "Indian English recognition uses Deepgram Nova-3."
                 : "Recognition uses Sarvam Saaras v4. Choose the language you will speak; this app does not guess it."
-              : capabilities.size
-                ? "This language is currently unavailable on this server."
-                : "Checking which speech services are configured."}
+              : capabilityStatus === "loading"
+                ? "Checking which speech services are configured."
+                : capabilityStatus === "unavailable"
+                  ? "Could not reach the private voice service. Check the voice gateway, or use typed or sample input in the agreement flow."
+                  : capabilities.size
+                    ? "This language is currently unavailable on this server."
+                    : "No speech languages are currently enabled on this server."}
           </p>
           <label className="check-label studio-consent">
             <input

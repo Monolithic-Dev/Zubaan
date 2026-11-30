@@ -941,8 +941,12 @@ export function AgreementFlow({
           );
           if (target) utterance.voice = target;
           utterance.onend = () => resolve();
-          utterance.onerror = (e) =>
-            reject(new Error(e.error || "Speech synthesis failed"));
+          utterance.onerror = () =>
+            reject(
+              new Error(
+                "Read-back service unavailable. Review the visible terms instead.",
+              ),
+            );
           window.speechSynthesis.speak(utterance);
         });
         played = true;
@@ -992,7 +996,7 @@ export function AgreementFlow({
           : "The record was not saved. Your browser may be out of storage or the record is not ready.",
       );
     else {
-      playEarcon("confirmed");
+      playEarcon("success");
       onSaved(controller.snapshot()?.recordId ?? "");
     }
   };

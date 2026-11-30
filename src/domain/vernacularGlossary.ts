@@ -1,7 +1,7 @@
 /**
- * Vernacular Informal Labor Terms Glossary & Cognitive Scaffolding.
- * Bridges informal wage colloquialisms with deterministic financial terms
- * to eliminate information asymmetry between workers and hirers.
+ * Bilingual explanations for common work-term vocabulary.
+ * Examples are illustrative and do not establish agreement, payment, or
+ * outcomes between the people named in a conversation.
  */
 
 export interface VernacularTerm {
@@ -31,7 +31,7 @@ export const VERNACULAR_GLOSSARY: VernacularTerm[] = [
     meaningHi:
       "एक दिन के पूरे काम के बदले तय की गई मजदूरी। यह पूरे काम का कुल पैसा नहीं है, बल्कि हर दिन का तय भाव है।",
     meaningEn:
-      "Fixed rate agreed for a single day of work. It is distinct from the total project amount.",
+      "A rate for one day of work. It is distinct from the total project amount.",
     spokenAudioText:
       "दिहाड़ी का मतलब एक दिन के काम की तय मजदूरी है। अगर तीन दिन काम होगा, तो कुल हिसाब तीन दिन की दिहाड़ी को जोड़कर बनेगा।",
     example: {
@@ -39,24 +39,24 @@ export const VERNACULAR_GLOSSARY: VernacularTerm[] = [
       en: "₹700 per day means: 1 day = ₹700, 3 days = ₹2,100 total.",
     },
     commonConfusion: {
-      hi: "कभी-कभी लोग दिहाड़ी को कुल काम का पूरा पैसा समझ लेते हैं। जुबान इसे साफ़ अलग दिखाता है।",
-      en: "Daily rate is often confused with total project pay. Zubaan keeps them strictly separated.",
+      hi: "समीक्षा का प्रश्न: यह रकम एक दिन की है या पूरे काम की?",
+      en: "Question to review: is this amount for one day or for the whole job?",
     },
   },
   {
     id: "peshgi",
     termEn: "Peshgi / Bayana",
     termHi: "पेशगी / बयाना",
-    shortLabel: "Advance Payment (अग्रिम राशि)",
+    shortLabel: "Advance (प्रस्तावित या दिया गया)",
     meaningHi:
-      "काम शुरू होने से पहले या काम के दौरान दिया जाने वाला अग्रिम पैसा। यह अंतिम हिसाब में से कट जाता है।",
+      "काम शुरू होने से पहले या काम के दौरान प्रस्तावित या दिया गया अग्रिम पैसा। बाद के हिसाब में केवल वास्तव में दी गई रकम घटती है।",
     meaningEn:
-      "Advance money given before or during work. It is deducted from the final settlement at the end.",
+      "Money proposed or given before or during work. Only an amount actually paid should be counted in a later calculation.",
     spokenAudioText:
-      "पेशगी यानी काम शुरू करने के लिए दिया जाने वाला एडवांस। यह मिला हुआ पैसा है और आखिरी हिसाब में से कटेगा।",
+      "पेशगी काम शुरू होने से पहले या काम के दौरान प्रस्तावित या दिया गया अग्रिम पैसा है। बाद के हिसाब में केवल वास्तव में दी गई रकम गिनी जाती है।",
     example: {
-      hi: "कुल ₹2,100 में से ₹500 पेशगी दे दी, तो काम ख़त्म होने पर ₹1,600 बाक़ी रहेगा।",
-      en: "Out of ₹2,100 total, if ₹500 is paid as advance, ₹1,600 remains to be paid at completion.",
+      hi: "यदि कुल ₹2,100 में से ₹500 वास्तव में दिए गए हों, तो बाकी रकम ₹1,600 होगी।",
+      en: "If ₹500 of a ₹2,100 total is actually paid, the arithmetic remainder is ₹1,600.",
     },
     commonConfusion: {
       hi: "प्रस्तावित पेशगी और वास्तव में मिली पेशगी में अंतर होता है। बातचीत होना यानी पैसा मिलना नहीं है।",
@@ -79,8 +79,8 @@ export const VERNACULAR_GLOSSARY: VernacularTerm[] = [
       en: "₹700 daily wage + ₹50 daily food allowance = ₹750 total per day.",
     },
     commonConfusion: {
-      hi: "बिना लिखे काम करने पर मालिक इसे दिहाड़ी में काट लेते हैं। जुबान में साफ़ लिखना चाहिए।",
-      en: "Without explicit terms, hirers often dispute whether food was included in the wage.",
+      hi: "समीक्षा का प्रश्न: क्या भोजन या यात्रा का खर्च दिहाड़ी में शामिल है या अलग?",
+      en: "Question to review: is the food or travel allowance included in the daily rate or separate?",
     },
   },
   {
@@ -109,18 +109,18 @@ export const VERNACULAR_GLOSSARY: VernacularTerm[] = [
     termHi: "हिसाब / चुकता",
     shortLabel: "Final Settlement (अंतिम बकाया हिसाब)",
     meaningHi:
-      "काम पूरा होने पर कुल दिनों की कमाई में से दी गई पेशगी घटाकर बचने वाला अंतिम भुगतान।",
+      "काम और भुगतान के बाद, पूरी हुई अवधि की कमाई में से वास्तव में दी गई पेशगी घटाकर निकाली गई बाकी रकम।",
     meaningEn:
       "Final balance calculated after deducting all advances from total days worked.",
     spokenAudioText:
-      "हिसाब यानी काम पूरा होने पर बाक़ी बची रकम का निपटारा। कुल कमाई में से पेशगी घटाकर दिया जाता है।",
+      "हिसाब यानी काम के बाद बाकी रकम की गणना। केवल वास्तव में दी गई पेशगी घटाई जाती है।",
     example: {
-      hi: "कुल ₹2,100 - ₹500 पेशगी = ₹1,600 अंतिम हिसाब।",
-      en: "Total ₹2,100 - ₹500 advance = ₹1,600 final balance.",
+      hi: "यदि ₹500 वास्तव में दिए गए हों: ₹2,100 - ₹500 = ₹1,600 बाकी।",
+      en: "If ₹500 was actually paid: ₹2,100 - ₹500 = ₹1,600 remaining.",
     },
     commonConfusion: {
-      hi: "हिसाब की तारीख़ साफ़ तय न होने से मज़दूरों को चक्कर लगाने पड़ते हैं। जुबान में तारीख़ तय की जाती है।",
-      en: "Without a fixed settlement date, workers often face endless delays in getting paid.",
+      hi: "समीक्षा का प्रश्न: भुगतान की तारीख़ क्या है और पहले वास्तव में कितनी रकम दी गई?",
+      en: "Questions to review: what is the payment date, and how much has actually been paid already?",
     },
   },
   {
@@ -129,17 +129,18 @@ export const VERNACULAR_GLOSSARY: VernacularTerm[] = [
     termHi: "हफ़्ता",
     shortLabel: "Weekly Settlement (साप्ताहिक भुगतान)",
     meaningHi:
-      "लंबे समय के काम में हर शनिवार या रविवार को हफ़्ते भर के काम का हिसाब करके भुगतान करना।",
+      "हफ़्ता काम के भुगतान की साप्ताहिक अवधि है। तारीख़ और आराम के दिनों की शर्तें स्पष्ट करें।",
     meaningEn:
-      "Weekly periodic wage settlement typically paid every Saturday or Sunday on ongoing sites.",
-    spokenAudioText: "हफ़्ता यानी हर सात दिन में काम का हिसाब करके मिलने वाला भुगतान।",
+      "A weekly period for reviewing or settling work payments. The dates and rest-day terms should be stated explicitly.",
+    spokenAudioText:
+      "हफ़्ता काम के भुगतान की साप्ताहिक अवधि है। रकम, तारीख़ और आराम के दिनों की शर्तें स्पष्ट करें।",
     example: {
-      hi: "6 दिन काम @ ₹700 = शनिवार को ₹4,200 का हफ़्ता।",
-      en: "6 days worked @ ₹700 = ₹4,200 weekly settlement on Saturday.",
+      hi: "यदि 6 दिन वास्तव में काम किए गए हों @ ₹700, तो उनका कुल ₹4,200 है।",
+      en: "If 6 days are actually worked at ₹700, the arithmetic total is ₹4,200.",
     },
     commonConfusion: {
-      hi: "हफ़्ते के भुगतान में छुट्टी के दिनों का हिसाब पहले ही स्पष्ट होना चाहिए।",
-      en: "Weekly payouts must clarify unpaid vs paid rest days.",
+      hi: "समीक्षा के प्रश्न: यह अवधि किन तारीख़ों की है और आराम के दिनों का हिसाब कैसे होगा?",
+      en: "Questions to review: what dates does this period cover, and how are rest days counted?",
     },
   },
 ];
