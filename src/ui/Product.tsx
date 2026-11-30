@@ -671,67 +671,96 @@ export function AgreementFlow({
     const abortController = new AbortController();
     speakAbortRef.current = abortController;
     setError("");
-    setMessage(
-      "Preparing spoken read-back with the configured speech provider…",
-    );
+    setMessage("Preparing spoken read-back…");
     try {
-      const response = await fetch("/api/voice/synthesize", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          text: readbackText(terms, state.locale),
-          locale: state.locale,
-        }),
-        signal: abortController.signal,
-      });
-      if (!response.ok) {
-        const payload = (await response.json()) as { message?: string };
-        throw new Error(payload.message || "Speech synthesis is unavailable.");
-      }
-      const blob = await response.blob();
-      if (
-        operation !== speakOperationRef.current ||
-        currentRevisionKey(controller.snapshot()) !== revisionKey
-      )
-        return;
-      const url = URL.createObjectURL(blob);
-      speakUrlRef.current = url;
-      const audio = new Audio(url);
-      audioRef.current = audio;
-      await new Promise<void>((resolve, reject) => {
-        const cleanup = () => {
-          audio.removeEventListener("ended", onEnded);
-          audio.removeEventListener("error", onError);
-          audio.removeEventListener("pause", onPause);
-        };
-        const onEnded = () => {
-          cleanup();
-          resolve();
-        };
-        const onError = () => {
-          cleanup();
-          reject(new Error("The generated audio could not be played."));
-        };
-        const onPause = () => {
-          if (operation !== speakOperationRef.current) {
-            cleanup();
-            reject(new DOMException("Read-back cancelled.", "AbortError"));
-          }
-        };
-        audio.addEventListener("ended", onEnded, { once: true });
-        audio.addEventListener("error", onError, { once: true });
-        audio.addEventListener("pause", onPause);
-        void audio.play().catch((cause: unknown) => {
-          cleanup();
-          reject(cause);
+      let played = false;
+      try {
+        const response = await fetch("/api/voice/synthesize", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            text: readbackText(terms, state.locale),
+            locale: state.locale,
+          }),
+          signal: abortController.signal,
         });
-      });
+        if (response.ok) {
+          const blob = await response.blob();
+          if (
+            operation !== speakOperationRef.current ||
+            currentRevisionKey(controller.snapshot()) !== revisionKey
+          )
+            return;
+          const url = URL.createObjectURL(blob);
+          speakUrlRef.current = url;
+          const audio = new Audio(url);
+          audioRef.current = audio;
+          await new Promise<void>((resolve, reject) => {
+            const cleanup = () => {
+              audio.removeEventListener("ended", onEnded);
+              audio.removeEventListener("error", onError);
+              audio.removeEventListener("pause", onPause);
+            };
+            const onEnded = () => {
+              cleanup();
+              resolve();
+            };
+            const onError = () => {
+              cleanup();
+              reject(new Error("The generated audio could not be played."));
+            };
+            const onPause = () => {
+              if (operation !== speakOperationRef.current) {
+                cleanup();
+                reject(new DOMException("Read-back cancelled.", "AbortError"));
+              }
+            };
+            audio.addEventListener("ended", onEnded, { once: true });
+            audio.addEventListener("error", onError, { once: true });
+            audio.addEventListener("pause", onPause);
+            void audio.play().catch((cause: unknown) => {
+              cleanup();
+              reject(cause);
+            });
+          });
+          played = true;
+        }
+      } catch (gatewayErr) {
+        if (
+          gatewayErr instanceof DOMException &&
+          gatewayErr.name === "AbortError"
+        )
+          throw gatewayErr;
+      }
+
+      // If server speech gateway is unconfigured or failed, fallback to browser Web Speech API
+      if (!played && "speechSynthesis" in window) {
+        setMessage("Playing spoken read-back with browser voice engine…");
+        await new Promise<void>((resolve, reject) => {
+          const utterance = new SpeechSynthesisUtterance(
+            readbackText(terms, state.locale),
+          );
+          utterance.lang = state.locale;
+          utterance.rate = 0.95;
+          const voices = window.speechSynthesis.getVoices();
+          const target = voices.find((v) =>
+            v.lang.startsWith(state.locale.slice(0, 2)),
+          );
+          if (target) utterance.voice = target;
+          utterance.onend = () => resolve();
+          utterance.onerror = (e) =>
+            reject(new Error(e.error || "Speech synthesis failed"));
+          window.speechSynthesis.speak(utterance);
+        });
+        played = true;
+      }
+
       if (
         operation !== speakOperationRef.current ||
         currentRevisionKey(controller.snapshot()) !== revisionKey
       )
         return;
-      URL.revokeObjectURL(url);
+      if (speakUrlRef.current) URL.revokeObjectURL(speakUrlRef.current);
       speakUrlRef.current = null;
       audioRef.current = null;
       speakAbortRef.current = null;
@@ -951,6 +980,70 @@ export function AgreementFlow({
                 >
                   Try fictional sample
                 </button>
+              </div>
+              {recording && (
+                <div
+                  className="voice-equalizer-container"
+                  role="status"
+                  aria-live="polite"
+                >
+                  <div className="voice-eq-waves">
+                    <span className="eq-bar bar-1"></span>
+                    <span className="eq-bar bar-2"></span>
+                    <span className="eq-bar bar-3"></span>
+                    <span className="eq-bar bar-4"></span>
+                    <span className="eq-bar bar-5"></span>
+                  </div>
+                  <span className="recording-status-pill">
+                    🔴 Recording voice (Speak your terms clearly)…
+                  </span>
+                </div>
+              )}
+              <div className="sample-scenarios-box">
+                <span className="scenarios-title">
+                  Quick Fictional Scenarios (बोलने या टेस्ट करने के उदाहरण):
+                </span>
+                <div className="scenario-chips-row">
+                  <button
+                    type="button"
+                    className="scenario-chip"
+                    disabled={listening || transcribing}
+                    onClick={() =>
+                      submitPhrase(
+                        "Teen din painting, saat sau rupaye roz, paanch sau advance.",
+                        "SAMPLE",
+                      )
+                    }
+                  >
+                    🎨 पुताई (₹700/दिन · 3 दिन)
+                  </button>
+                  <button
+                    type="button"
+                    className="scenario-chip"
+                    disabled={listening || transcribing}
+                    onClick={() =>
+                      submitPhrase(
+                        "Paanch din furniture carpentry, aath sau rupaye roz, ek hazaar advance.",
+                        "SAMPLE",
+                      )
+                    }
+                  >
+                    🪚 बढ़ई (₹800/दिन · 5 दिन)
+                  </button>
+                  <button
+                    type="button"
+                    className="scenario-chip"
+                    disabled={listening || transcribing}
+                    onClick={() =>
+                      submitPhrase(
+                        "Do din loading aur safai, paanch sau rupaye roz, do sau advance.",
+                        "SAMPLE",
+                      )
+                    }
+                  >
+                    🏪 किराना हेल्पर (₹500/दिन · 2 दिन)
+                  </button>
+                </div>
               </div>
               <label htmlFor="proposal-phrase">Or type what was proposed</label>
               <textarea

@@ -163,6 +163,9 @@ export function AppShell({ children }: { children: ReactNode }) {
             <a href="/help">
               <Icon name="help" /> Help and limits
             </a>
+            <a href="/pitch">
+              <Icon name="sparkles" /> Pitch Deck (प्रस्तुति)
+            </a>
             <button
               className="drawer-action-btn secondary"
               onClick={() => {
@@ -214,6 +217,13 @@ export function AppShell({ children }: { children: ReactNode }) {
           )}
 
           <div className="header-actions actions">
+            <a
+              className="button-link secondary pitch-header-btn"
+              href="/pitch"
+              title="View & Print Pitch Deck"
+            >
+              📑 Pitch Deck
+            </a>
             <button
               className="secondary glossary-header-btn"
               onClick={() => setGlossaryOpen(true)}

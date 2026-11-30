@@ -5,6 +5,7 @@ export type Route =
   | "RECORDS"
   | "RECORD"
   | "VERIFY"
+  | "PITCH_DECK"
   | "SETTINGS"
   | "VOICE_DIAGNOSTICS"
   | "HELP"
