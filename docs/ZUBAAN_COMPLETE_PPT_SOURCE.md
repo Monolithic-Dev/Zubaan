@@ -5,7 +5,7 @@
 **Evidence snapshot:** 30 November 2026 (Asia/Kolkata)  
 **Repository:** `Monolithic-Dev/Zubaan`  
 **Current baseline:** `main`, merge commit `eb5ed6d087c9e71b7ea613ada40e9541e7ab5246` (PR #26)  
-**Product status:** Functional browser prototype; deployment configuration is merged; Render services are not yet deployed.  
+**Product status:** Functional browser prototype; Cloudflare Workers deployment path is implemented in a follow-up branch and awaits its PR and deployment setup.
 **Recording status:** Demo recording is intentionally deferred until after deployment and deployed-app verification.
 
 > This report distinguishes implemented behavior from automated evidence, human evidence, deployment configuration, and future ideas. Do not turn an untested capability, product hypothesis, or proposal into a verified result.
@@ -14,7 +14,7 @@
 
 Use the opening sections as the product narrative and the slide storyboard as the recommended deck structure. The technical sections provide backup detail for architecture, implementation, safety, testing, and Q&A. The final section gives a ready-to-use instruction prompt for generating a polished presentation.
 
-When the deck is created, preserve the status labels in this document. In particular, do not call the app a production service, claim that a live Render deployment exists, or describe mocked/test speech as a successful real-provider speech test.
+When the deck is created, preserve the status labels in this document. In particular, do not call the app a production service, claim that a live hosted deployment exists, or describe mocked/test speech as a successful real-provider speech test.
 
 ## 1. Executive summary
 
@@ -24,7 +24,7 @@ The product focuses on making specific details easier to inspect together: the w
 
 The current app is a **local-first, guest-oriented prototype**, not an account-backed workforce platform. It does not establish identity, legal consent, enforceability, work completion, payment, dispute prevention, or market impact. Records remain in the browser's IndexedDB. Speech provider calls, when used, send audio or text to the selected external provider under that provider's policies.
 
-The approved seven implementation phases have been completed in the repository. The latest work adds a Render Blueprint for a public web app and private voice gateway. Local Docker verification and GitHub CI passed for that configuration. **The Blueprint still needs to be created in Render; there is no deployed Render URL yet.** Real microphone/provider operation, manual accessibility review, and a final recorded demo remain outstanding.
+The approved seven implementation phases have been completed in the repository. A follow-up replaces the paid Render two-service Blueprint with a single Cloudflare Worker deployment path for the static app and voice API. The Cloudflare setup is not yet deployed; there is no public deployment URL. Real microphone/provider operation, manual accessibility review, and a final recorded demo remain outstanding.
 
 ### One-sentence pitch
 
@@ -202,8 +202,7 @@ flowchart LR
 - The browser uses explicit save boundaries; there is no server-side user agreement database.
 - The Node voice gateway holds provider keys and exposes bounded health, capability, transcription, and synthesis endpoints.
 - Nginx serves the built frontend, proxies only `/api/voice/*`, applies security headers, and returns a simple health response.
-- The voice service is private in the Render Blueprint; the public web service is the only intended public endpoint.
-- Docker Compose remains the local two-service setup. Render uses its own Blueprint with separate services rather than running Compose.
+- Local Docker Compose remains available as a two-service setup. The Cloudflare deployment combines static assets and API routing in one Worker; it does not run Docker Compose.
 
 ### Repository map for presentation/Q&A
 
@@ -220,7 +219,7 @@ flowchart LR
 | UI components and styles | `src/ui/`, `src/styles.css` |
 | Playwright browser checks | `tests/e2e/` |
 | Unit tests | `tests/unit/` |
-| Render infrastructure | `render.yaml`, `Dockerfile`, `Dockerfile.voice`, `nginx/default.conf.template` |
+| Cloudflare deployment | `wrangler.jsonc`, `worker/index.mjs`, `docs/release/CLOUDFLARE_DEPLOYMENT.md` |
 
 ## 8. Technology stack
 
@@ -239,7 +238,7 @@ Versions below are taken from the current repository package declarations at thi
 | Integrity | Web Crypto SHA-256 and canonical export representation |
 | Runtime | Node.js 24.13.0, npm 11.6.2 (pinned project target) |
 | Web runtime | Nginx unprivileged 1.29.4 Alpine image (digest pinned) |
-| Containers | Docker Compose v2 locally; Render Blueprint for hosted split services |
+| Containers / hosting | Docker Compose v2 locally; Cloudflare Workers for hosted app and API |
 | Tests | Vitest 5.1.2, Node built-in test runner, Playwright 1.65.1 |
 | Code quality | ESLint 10.15.0, Prettier 3.10.1 |
 
@@ -288,7 +287,7 @@ Do not add fake analytics charts, user counts, adoption metrics, impact percenta
 ### Security controls represented in code/deployment configuration
 
 - Provider credentials are server-side and excluded from the built browser bundle.
-- Render configuration declares keys as dashboard-only secrets and places them on the private gateway.
+- Cloudflare configuration keeps provider keys in encrypted Worker secrets; they are not exposed to browser code.
 - The web proxy exposes only the intended voice API route; other `/api/*` paths are denied.
 - Nginx includes CSP and other response headers (including Permissions-Policy, X-Content-Type-Options, Referrer-Policy, and frame protection as covered by the existing config/tests).
 - Voice request body/text sizes and route rates are bounded.
@@ -309,29 +308,15 @@ The approved implementation plan contains seven phases and currently stops at Ph
 | 04 — Trust, security and persistence assurance | Exports, integrity, storage and threat boundaries | Canonical export snapshots, digest verification, print projection, local data boundaries, record limit and deletion safeguards. |
 | 05 — Evaluation and benchmarking | Synthetic metrics and controlled evaluation approach | Deterministic scoring helpers and documented protocol. The frozen live 40-attempt speech benchmark and measured latency/quality evidence remain pending. |
 | 06 — Product experience and UI/UX | Responsive polished screens, accessibility-oriented behaviors and themes | Branded marketing/workflow experience, visual tokens, dark/light, responsive layouts, voice studio, settings/help, screenshots and browser checks. Manual accessibility review remains pending. |
-| 07 — Integration, Docker and release readiness | Container deployment, integration, CI, release evidence | Docker Compose and separate Dockerfiles, health/security behavior, docs and test workflows. Render Blueprint was added as a deployment follow-up and merged in PR #26; service creation remains pending. |
+| 07 — Integration, Docker and release readiness | Container deployment, integration, CI, release evidence | Docker Compose and separate Dockerfiles, health/security behavior, docs and test workflows. A follow-up adds a Cloudflare Workers deployment path; deployment remains pending. |
 
 No feature in a handoff marked “pending” should be represented as complete unless the current source and current evidence confirm it. Historical handoff files can contain old status snapshots; use this report's evidence date and current commit as the deck snapshot.
 
 ## 12. Verification and quality evidence
 
-### Latest Render-preparation evidence
+### Cloudflare deployment preparation
 
-For PR #26, merged as `eb5ed6d`:
-
-- `npm run format:check` — passed.
-- `npm run typecheck` — passed.
-- `npm run lint` — passed.
-- `npm test` — 86 Vitest tests plus 6 Node voice-gateway tests passed locally.
-- `npm run build` — passed locally.
-- `docker compose config --quiet` — passed.
-- `docker compose build` — both images built.
-- Isolated Compose smoke — homepage HTTP 200; `/healthz` HTTP 200 with `ok`; proxied `/api/voice/capabilities` HTTP 200.
-- GitHub CI and Phase 01 checks — both passed on PR #26; the Phase 01 workflow included Playwright, audit, Compose startup, service checks, and browser tests against the container.
-
-The 86+6 local test counts are from the local `npm test` run on the Render configuration branch. The GitHub Actions workflow provided additional CI/browser validation; do not add test counts across suites unless you have checked their exact reports and overlap.
-
-Earlier current-source verification included 27 Playwright E2E tests in the local suite (not all on the PR #26 smoke command) and a responsive route/theme screenshot matrix. Refer to current workflow reports for authoritative per-run counts.
+The current deployment proposal is a single Cloudflare Worker serving the built SPA and proxying voice APIs. Unit tests mock provider calls; a live deployment and real-browser/provider test are still pending. Cloudflare Free limits and provider billing must be rechecked before release.
 
 ### What these results establish
 
@@ -342,7 +327,7 @@ Earlier current-source verification included 27 Playwright E2E tests in the loca
 
 ### What these results do not establish
 
-- Successful Render service creation or a hosted public URL.
+- Successful Cloudflare deployment or a hosted public URL.
 - Working live provider credentials, quota, account status, speech quality, or acoustic performance.
 - Real microphone and speaker behavior on a target device/browser.
 - A complete two-person live rehearsal.
@@ -355,47 +340,22 @@ Earlier current-source verification included 27 Playwright E2E tests in the loca
 
 ### What is already prepared
 
-- Root `render.yaml` defines `zubaan-web` (public) and `zubaan-voice` (private) in Singapore.
-- The two services use the current `starter` compute plan declaration; Render may display current aliases/prices differently.
-- `zubaan-web` is built from `Dockerfile` and has `/healthz` health check.
-- `zubaan-voice` is built from `Dockerfile.voice` and has no public URL.
-- `DEEPGRAM_API_KEY` and `SARVAM_API_KEY` are marked `sync: false` so values are entered in Render, not committed.
-- Nginx uses `ZUBAAN_VOICE_GATEWAY_HOST` from the private service reference at deploy time.
-- `docs/release/RENDER_DEPLOYMENT.md` contains a concise operational procedure.
+- The former `render.yaml` defined `zubaan-web` (public) and `zubaan-voice` (private) in Singapore. It has been removed because the Render Blueprint flow required payment information.
+- The former two-service setup was not deployed. Do not create it.
+- The former Render configuration marked provider keys as dashboard-only values; current deployment uses encrypted Cloudflare Worker secrets.
+- The former `docs/release/RENDER_DEPLOYMENT.md` is superseded by `docs/release/CLOUDFLARE_DEPLOYMENT.md`.
 
-### User steps remaining in Render
+### User steps remaining for Cloudflare
 
-1. Refresh the open Render New Blueprint page.
-2. Keep repository `Monolithic-Dev/Zubaan` and branch `main`.
-3. Change Blueprint Path from `docker-compose.yml` to `render.yaml`.
-4. Review the planned services, region, compute plan, and current costs shown by Render before confirming creation. The Blueprint config creates two running services and may incur recurring charges.
-5. Enter `DEEPGRAM_API_KEY` and `SARVAM_API_KEY` as secrets for the private `zubaan-voice` service only. Do not paste keys in chat or add them to source control.
-6. Create the Blueprint and wait for both services to deploy.
-7. Verify the public web URL, `/healthz`, app routes, and private voice gateway configuration.
-8. Run a consented fictional-content smoke for Hindi STT, Indian English STT, TTS, cancellation, and provider failure before recording speech claims.
-
-**Deployment is not yet live.** The repository's public status was reported by the owner in the conversation; this report does not claim an independent visibility audit. The app has no custom domain configured in the Blueprint.
-
-## 14. Release and recording status
-
-The video has not been recorded. This is intentional: recording is deferred until after deployment, as requested.
-
-The repository contains a prepared three-minute voiceover and capture plan:
-
-- `docs/release/THREE_MINUTE_DEMO_VOICEOVER.md`
-- `docs/release/DEMO_SCRIPT.md`
-
-The planned walkthrough uses the fictional built-in sample, avoids microphone capture, uses no real VPA, and does not open a payment intent. The voice segment should reflect the actual deployed gateway status. If the gateway is unavailable, narrate the limitation accurately rather than implying live speech works.
-
-No final public/unlisted video, pitch PDF, release tag, or competition submission is claimed in this snapshot. The demo script and existing pitch outline are planning assets, not completed media.
-
-## 15. Remaining work and roadmap
+1. Connect the public repository to Cloudflare Workers Builds using the instructions in `docs/release/CLOUDFLARE_DEPLOYMENT.md`.
+2. Add `SARVAM_API_KEY` and `DEEPGRAM_API_KEY` as encrypted Worker secrets in Cloudflare.
+3. Deploy and verify health, the UI, API capabilities, and consented fictional speech tests.
 
 ### Immediate before recording
 
-1. Create the Render Blueprint and review its cost.
-2. Add the provider keys securely to the private gateway service.
-3. Wait for deploy completion and verify health, web UI, proxy, and capabilities.
+1. Configure Cloudflare Workers deployment and review the current free-plan limits.
+2. Add the provider keys as encrypted Cloudflare Worker secrets.
+3. Wait for deployment and verify health, web UI, API routing, and capabilities.
 4. Test the real provider paths using fictional terms and consent; capture failures/cancellation as well as success.
 5. Conduct a final browser walkthrough of the deployed release and record its commit/version.
 6. Record the video only after the deployed build is stable.
@@ -427,11 +387,11 @@ Target a clear 5–7 minute product/engineering presentation unless the organize
 | 3 | What Zubaan does | Turns supported input into visible, reviewable terms | Before/after: fictional phrase → structured term cards | Mention typed/sample fallback and bounded parsing. |
 | 4 | A guided review journey | Clarify, read back, revise, make separate choices, then optionally save | Five-step horizontal journey using screenshots/icons | Role choice is self-declared; teach-back is narrow and not proof of full comprehension. |
 | 5 | Built for voice, with a fallback | Hindi/English agreement flow plus broader voice studio; typed/sample still work | Voice studio screen with locale selector and status | Provider configured/available must not be confused with measured accuracy. |
-| 6 | Trust boundaries are part of the design | Local storage, explicit save, honest labels, and no invented evidence | Privacy boundary diagram: browser ↔ private gateway ↔ providers | Explain audio can leave device for provider processing; records remain browser-local. |
+| 6 | Trust boundaries are part of the design | Local storage, explicit save, honest labels, and no invented evidence | Privacy boundary diagram: browser → local gateway or hosted Worker → providers | Explain audio can leave device for provider processing; records remain browser-local. |
 | 7 | Product experience | A branded responsive web experience across landing, workflow, records, settings and help | Desktop + mobile screenshot pair, light/dark | Screenshots are product state, not accessibility certification. |
-| 8 | How it is built | Deterministic client flow, local IndexedDB, private speech gateway, containerized web | Architecture diagram from Section 7 | No LLM interpretation, account service, server record database, or payment processor. |
+| 8 | How it is built | Deterministic client flow, local IndexedDB, server-side speech adapter, Docker local setup and optional Cloudflare Worker hosting | Architecture diagram from Section 7 | No LLM interpretation, account service, server record database, or payment processor. |
 | 9 | Engineering evidence | CI, tests, Docker builds, health and browser checks passed on the merged deployment config | Simple checklist or pipeline graphic; no invented chart | Cite PR #26 checks and local smoke. Clearly separate from live provider/human validation. |
-| 10 | Deployment: prepared, not yet live | Render Blueprint has two services; service creation is the remaining operational step | Blueprint topology: public web → private gateway → providers | Do not show a fake public URL. Mention current service plan cost must be reviewed. |
+| 10 | Deployment: prepared, not yet live | Cloudflare Worker deployment path is prepared; connect the repository, add encrypted provider secrets, and deploy | Cloudflare Worker: static app and voice API → speech providers | Do not show a fake public URL. Recheck Cloudflare free-plan limits and speech-provider billing. |
 | 11 | What remains to prove | Live speech quality, manual accessibility, independent use, and user fit need evidence | Evidence ladder with “automated”, “manual”, “research” rows | Be candid: passing CI is not product validation or release sign-off. |
 | 12 | Next: deploy, validate, learn | Deploy the prototype, verify voice paths, record the demo, then research with intended users | Clear three-step next-action sequence | End with an evidence-driven next step, not an impact promise. |
 
@@ -474,7 +434,7 @@ Use only the final deployed version and fictional data. Do not include unredacte
 - “Speech can be routed to configured Sarvam and Deepgram services.”
 - “Saved records are stored locally in this browser.”
 - “Automated tests cover deterministic app and mocked provider flows.”
-- “Render deployment configuration is merged; service creation and live-provider validation remain.”
+- “Cloudflare deployment configuration is prepared; deployment and live-provider validation remain.”
 
 ### Do not claim
 
@@ -496,7 +456,7 @@ Use these repository files for deeper research and screenshot source material:
 - Phase map and specifications: `phases/00_IMPLEMENTATION_INDEX.md`, `phases/PHASE_01_...` through `PHASE_07_...`.
 - Implementation/release evidence: `docs/release/ROUND2_FINAL_VERIFICATION.md`, `docs/release/REVAMP_VERIFICATION.md`, `docs/release/IMPLEMENTATION_REAUDIT.md`, `docs/release/RELEASE_CHECKLIST.md`, `docs/release/RTM_EVIDENCE.md`, `docs/release/SECURITY_SCAN.md`.
 - Threat boundaries: `docs/security/THREAT_REVIEW.md`.
-- Current Render procedure: `docs/release/RENDER_DEPLOYMENT.md`, `render.yaml`.
+- Current Cloudflare procedure: `docs/release/CLOUDFLARE_DEPLOYMENT.md`, `wrangler.jsonc`.
 - Demo materials: `docs/release/THREE_MINUTE_DEMO_VOICEOVER.md`, `docs/release/DEMO_SCRIPT.md`, `docs/release/PITCH_DECK_OUTLINE.md`.
 - Screenshot matrix: `artifacts/revamp/current/` and baseline comparison images: `artifacts/revamp/baseline/`.
 - README: `README.md` (some older release-status statements may predate the public-repository change and PR #26; use this report's timestamp and latest merged commit for current status).
@@ -507,7 +467,7 @@ The detailed phase handoffs and release reports are historical evidence snapshot
 
 Copy the following prompt into ChatGPT together with this Markdown file:
 
-> Create a polished, premium 12-slide presentation about Zubaan using the attached `ZUBAAN_COMPLETE_PPT_SOURCE.md` as the content source. The audience is a hackathon/demo panel unfamiliar with the project. Use a clean Apple-inspired editorial visual system: deep ink backgrounds, restrained teal/green gradients, warm light surfaces, generous negative space, crisp typography, and authentic screenshots from the repository. Use concise slide copy, strong visual storytelling, and speaker notes with the longer explanation. Include the product hypothesis, fictional sample flow, architecture, stack, implementation phases, exact verification evidence, Render deployment status, safety/privacy boundaries, and remaining validation work. Clearly distinguish implemented features, automated tests, real-provider tests, and future proposals. Do not invent market size, user interviews, impact, accuracy/latency, testimonials, customer logos, deployment URLs, or live speech results. State plainly that Render configuration is merged but the services are not yet deployed, and that the demo video is deferred until after deployment. Include a final appendix with voice locales, routes, tech stack, limitations, and citations/links to repository evidence. Use no fake dashboard metrics or visualizations; diagrams must reflect the architecture in this brief. Deliver an editable PowerPoint and a PDF only if the environment supports creating and visually verifying both.
+> Create a polished, premium 12-slide presentation about Zubaan using the attached `ZUBAAN_COMPLETE_PPT_SOURCE.md` as the content source. The audience is a hackathon/demo panel unfamiliar with the project. Use a clean Apple-inspired editorial visual system: deep ink backgrounds, restrained teal/green gradients, warm light surfaces, generous negative space, crisp typography, and authentic screenshots from the repository. Use concise slide copy, strong visual storytelling, and speaker notes with the longer explanation. Include the product hypothesis, fictional sample flow, architecture, stack, implementation phases, exact verification evidence, Cloudflare deployment status, safety/privacy boundaries, and remaining validation work. Clearly distinguish implemented features, automated tests, real-provider tests, and future proposals. Do not invent market size, user interviews, impact, accuracy/latency, testimonials, customer logos, deployment URLs, or live speech results. State plainly that Cloudflare deployment configuration is prepared but not yet deployed, and that the demo video is deferred until after deployment. Include a final appendix with voice locales, routes, tech stack, limitations, and citations/links to repository evidence. Use no fake dashboard metrics or visualizations; diagrams must reflect the architecture in this brief. Deliver an editable PowerPoint and a PDF only if the environment supports creating and visually verifying both.
 
 ## Final status summary
 
@@ -518,8 +478,8 @@ Copy the following prompt into ChatGPT together with this Markdown file:
 | Voice adapters and provider gateway | Implemented; provider credentials are environment configuration |
 | Live external STT/TTS quality | Not verified in this report |
 | Browser-local persistence/export | Implemented with limits and regression tests |
-| Render Blueprint | Merged to `main` in PR #26; local build/proxy smoke and CI passed |
-| Render services and public URL | Not created / not deployed yet |
+| Former Render Blueprint | PR #26 merged; configuration later removed because the dashboard required payment information |
+| Cloudflare Worker and public URL | Deployment configuration in follow-up; not deployed yet |
 | Repository visibility | Owner reported public; independently recheck if the deck relies on it |
 | Manual accessibility and user research | Pending evidence |
 | Final demo video | Not recorded, intentionally deferred until after deployment |
