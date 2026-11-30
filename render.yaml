@@ -1,0 +1,36 @@
+services:
+  - type: pserv
+    name: zubaan-voice
+    runtime: docker
+    region: singapore
+    plan: starter
+    dockerfilePath: ./Dockerfile.voice
+    dockerContext: .
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "8081"
+      - key: TRUST_PROXY
+        value: "true"
+      - key: DEEPGRAM_API_KEY
+        sync: false
+      - key: SARVAM_API_KEY
+        sync: false
+
+  - type: web
+    name: zubaan-web
+    runtime: docker
+    region: singapore
+    plan: starter
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /healthz
+    envVars:
+      - key: NGINX_ENVSUBST_FILTER
+        value: "^(PORT|ZUBAAN_VOICE_GATEWAY_HOST)$"
+      - key: ZUBAAN_VOICE_GATEWAY_HOST
+        fromService:
+          type: pserv
+          name: zubaan-voice
+          property: hostport
