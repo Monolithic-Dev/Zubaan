@@ -138,16 +138,39 @@ export function AppShell({ children }: { children: ReactNode }) {
         {isMarketing ? (
           <nav aria-label="Mobile site navigation" className="drawer-links">
             <a href="#experience" onClick={() => setDrawerOpen(false)}>
+              <Icon name="grid" />
               How it works
             </a>
             <a href="#trust" onClick={() => setDrawerOpen(false)}>
+              <Icon name="shield" />
               Trust and privacy
             </a>
             <a href="#faq" onClick={() => setDrawerOpen(false)}>
+              <Icon name="help" />
               Questions
             </a>
-            <a href="/help">Product guide</a>
-            <a href="/app/new?demo=1">Try the fictional demo</a>
+            <a href="/pitch" onClick={() => setDrawerOpen(false)}>
+              <Icon name="presentation" /> Pitch deck
+            </a>
+            <a href="/help" onClick={() => setDrawerOpen(false)}>
+              <Icon name="help" /> Product guide
+            </a>
+            <a href="/app/new?demo=1" onClick={() => setDrawerOpen(false)}>
+              <Icon name="audio" /> Try the fictional demo
+            </a>
+            <a href="/app/new" onClick={() => setDrawerOpen(false)}>
+              <Icon name="file-plus" /> Start a conversation
+            </a>
+            <button
+              className="drawer-action-btn secondary"
+              onClick={() => {
+                setDrawerOpen(false);
+                setGlossaryOpen(true);
+              }}
+              type="button"
+            >
+              <Icon name="book" /> Vernacular terms
+            </button>
           </nav>
         ) : (
           <nav aria-label="More app navigation" className="drawer-links">
@@ -164,7 +187,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <Icon name="help" /> Help and limits
             </a>
             <a href="/pitch">
-              <Icon name="sparkles" /> Pitch Deck (प्रस्तुति)
+              <Icon name="presentation" /> Pitch deck
             </a>
             <button
               className="drawer-action-btn secondary"
@@ -174,7 +197,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               }}
               type="button"
             >
-              📚 Vernacular Terms (शब्दावली)
+              <Icon name="book" /> Vernacular terms
             </button>
           </nav>
         )}
@@ -213,24 +236,21 @@ export function AppShell({ children }: { children: ReactNode }) {
               <a href="#experience">How it works</a>
               <a href="#trust">Trust</a>
               <a href="#faq">FAQ</a>
+              <a href="/pitch">
+                <Icon name="presentation" size={16} /> Pitch deck
+              </a>
             </nav>
           )}
 
           <div className="header-actions actions">
-            <a
-              className="button-link secondary pitch-header-btn"
-              href="/pitch"
-              title="View & Print Pitch Deck"
-            >
-              📑 Pitch Deck
-            </a>
             <button
-              className="secondary glossary-header-btn"
+              aria-label="Open Hindi and English glossary"
+              className="icon-button header-icon-action glossary-header-btn"
               onClick={() => setGlossaryOpen(true)}
               type="button"
-              title="Vernacular Terms Glossary"
+              title="Hindi and English glossary"
             >
-              📚 शब्दावली
+              <Icon name="book" size={19} />
             </button>
             {!isMarketing && (
               <span className="guest-state">
@@ -246,6 +266,11 @@ export function AppShell({ children }: { children: ReactNode }) {
               className="theme-toggle secondary"
               onClick={toggleTheme}
               type="button"
+              title={
+                theme === "dark"
+                  ? "Switch to light theme"
+                  : "Switch to dark theme"
+              }
             >
               <Icon name={theme === "dark" ? "sun" : "moon"} size={17} />
               <span>{theme === "dark" ? "Light" : "Dark"}</span>
