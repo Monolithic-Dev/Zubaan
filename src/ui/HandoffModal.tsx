@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { Role, Terms } from "../domain/types";
 import { createHandoffPayload, encodeHandoffUrl } from "../domain/handoff";
 import { generateQrSvg } from "../utils/qrEncoder";
+import { buildWhatsAppShareUrl } from "../domain/whatsapp";
 import { Icon } from "./Icon";
 
 export interface HandoffModalProps {
@@ -115,6 +116,22 @@ export function HandoffModal({
         </div>
 
         <div className="handoff-actions-row">
+          {handoffUrl && (
+            <a
+              className="button-link whatsapp-button"
+              href={buildWhatsAppShareUrl({
+                terms,
+                workerName: terms.workerAlias,
+                contractorName: terms.hirerAlias,
+                revisionDigest,
+                verificationUrl: handoffUrl,
+              })}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              💬 WhatsApp पर भेजें
+            </a>
+          )}
           <button className="primary" onClick={copyUrl}>
             {copied ? "Link Copied!" : "Copy Verification Link"}
           </button>

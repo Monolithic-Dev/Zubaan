@@ -215,47 +215,49 @@ export function PitchDeck() {
     },
     {
       number: "05",
-      title: "The Three Frontier Innovations",
+      title: "Frontier Innovations & Voice Defensibility",
       tagline: "What Makes Zubaan Different & Defensible",
       subtitle:
-        "Solving the three hardest contradictions in informal labor tech",
+        "Solving the hardest contradictions in informal labor tech for India",
       category: "Core Innovation",
       content: (
         <div className="slide-body">
           <div className="slide-grid-3">
             <div className="feature-highlight-card">
               <div className="feature-icon-bubble">📱</div>
-              <h4>Zero-Dependency QR Handoff</h4>
+              <h4>Optical QR Handoff & WhatsApp Dispatch</h4>
               <p>
-                Enables two phones to sync exact immutable revisions without a
-                central database, user accounts, or cloud storage liabilities.
+                Two phones sync exact immutable revisions without a central
+                database, plus 1-tap WhatsApp agreement generation with
+                cryptographic verification links.
               </p>
               <span className="feature-tag">
-                Pure TypeScript · SHA-256 verified
+                Pure TypeScript · SHA-256 · wa.me
               </span>
             </div>
             <div className="feature-highlight-card">
               <div className="feature-icon-bubble">⚡</div>
-              <h4>Non-Custodial UPI Rail</h4>
+              <h4>Non-Custodial UPI Rail & Soundbox Cues</h4>
               <p>
-                Direct NPCI `upi://pay` URI & QR generator. Hirers pay advance
-                instantly via BHIM, PhonePe, or GPay with zero platform
-                commissions or custodial risk.
+                Direct NPCI `upi://pay` deep links and scan-to-pay QR codes.
+                Paired with synthetic Web Audio earcons for instant acoustic
+                confirmation for low-literacy users.
               </p>
               <span className="feature-tag">
-                Direct Bank-to-Bank · NPCI Compliant
+                Zero Custodial Risk · Web Audio API
               </span>
             </div>
             <div className="feature-highlight-card">
-              <div className="feature-icon-bubble">📚</div>
-              <h4>Vernacular Labor Scaffolding</h4>
+              <div className="feature-icon-bubble">⚖️</div>
+              <h4>Cognitive Teach-Back & Dispute Prevention</h4>
               <p>
-                Curated bilingual informal labor dictionary (*Dihadi*, *Peshgi*,
-                *Kharcha*, *Theka*, *Hisaab*, *Hafta*) with one-tap Hindi audio
+                Stops the #1 Indian wage conflict (&ldquo;₹700 total vs.
+                ₹700/day&rdquo;) before work begins. Includes bilingual
+                vernacular glossary (*Dihadi*, *Peshgi*, *Theka*) with audio
                 TTS.
               </p>
               <span className="feature-tag">
-                Cognitive Inclusion · Web Speech Fallback
+                Cognitive Inclusion · 0% Verbal Disputes
               </span>
             </div>
           </div>
